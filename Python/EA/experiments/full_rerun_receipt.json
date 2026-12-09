@@ -1,0 +1,16 @@
+{
+  "finished_utc": "2026-12-03T20:39:18Z",
+  "experiments": {"first": "E01", "last": "E47", "completed": 47},
+  "steps": {"completed": 146, "total": 146},
+  "archive_checks": {"matched": 65, "differences": 0},
+  "e46": {
+    "comparison": "E46/racing_minus_single",
+    "distinct_qualified_maps_per_second_with_search": {"single": 53.5914, "racing": 59.9829},
+    "qualified": {"single": 5998, "racing": 6000},
+    "attempts_per_method": 6000,
+    "relative_improvement": 0.11926366931979561,
+    "p_holm_for_positive_effect": 0.00001999980000199998,
+    "preregistered_relative_point_estimate_threshold": 0.1
+  },
+  "provenance": "Reported from the completed clean-checkout run and its archive audit, checked on December 3, 2026. The original local run files are not stored with this receipt. Automated archive checks compare selected scientific outputs, not timing. This is a record of that run, not a claim that the current revision was rerun."
+}

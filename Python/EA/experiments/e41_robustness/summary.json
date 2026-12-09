@@ -1,0 +1,659 @@
+{
+  "name": "e41_robustness",
+  "command": "python -m Python.EA.robustness --output .cache/e41/robustness",
+  "git": {
+    "commit": "db88bcba95b4a66d4c7535271393df1b30087ea9",
+    "branch": "ewfc-e40-e43",
+    "dirty": true
+  },
+  "started": "2026-11-27T20:51:53-08:00",
+  "note": "The paper's claims across tested WFC and search settings (synthesis)",
+  "output": ".cache/e41/robustness",
+  "preregistration": "doc/E40-E43-preregistration.md",
+  "headline": "robust across tested settings: 1/zelda, 5/maze/random, 5/maze/ea, 8, 9, 1/zelda_search_only | not robust: 1/maze, 2_direction, 2_holds, 3_better, 3_consistent, 5/zelda/random, 6",
+  "robust": {
+    "1/maze": false,
+    "1/zelda": true,
+    "2_direction": false,
+    "2_holds": false,
+    "3_better": false,
+    "3_consistent": false,
+    "5/maze/random": true,
+    "5/zelda/random": false,
+    "5/maze/ea": true,
+    "6": false,
+    "8": true,
+    "9": true,
+    "1/zelda_search_only": true
+  },
+  "settings": {
+    "symmetry 1, input wraps": {
+      "1/maze": {
+        "difference": 0.07474537040980411,
+        "ci95": [
+          0.019508150214846403,
+          0.13378493119135423
+        ],
+        "holds": true
+      },
+      "1/zelda": {
+        "difference": 0.01701242248275736,
+        "ci95": [
+          0.004269913794955663,
+          0.028085746294848984
+        ],
+        "holds": true
+      },
+      "2": {
+        "difference": 0.05773294792704657,
+        "ci95": [
+          0.00860951624672053,
+          0.11275664481218507
+        ],
+        "direction": true,
+        "holds": true
+      },
+      "3": {
+        "ea_single_region": 0.5266666666666667,
+        "difference": 0.18111111111111122,
+        "ci95": [
+          0.06888888888888883,
+          0.2922222222222222
+        ],
+        "better_than_random": true,
+        "consistent": false
+      },
+      "5/maze/ea": {
+        "mean": 0.25927340561087686,
+        "ci95": [
+          0.23690623416038759,
+          0.2881412039908104
+        ],
+        "holds": true
+      },
+      "5/maze/random": {
+        "mean": 0.30645318957301215,
+        "ci95": [
+          0.2595270386428158,
+          0.35949757294711543
+        ],
+        "holds": true
+      },
+      "5/zelda/ea": {
+        "mean": 0.03883025955568035,
+        "ci95": [
+          0.027956532827812488,
+          0.05204917822509
+        ],
+        "holds": true
+      },
+      "5/zelda/random": {
+        "mean": 0.004952238066905841,
+        "ci95": [
+          0.0005856461677194244,
+          0.010569783867995345
+        ],
+        "holds": true
+      },
+      "6": {
+        "ea_static_solvable": 0.0011111111111111111,
+        "holds": true
+      }
+    },
+    "symmetry 1, input does not wrap": {
+      "1/maze": {
+        "difference": 0.024337705750211658,
+        "ci95": [
+          -0.012163692856683091,
+          0.05953891782691366
+        ],
+        "holds": false
+      },
+      "1/zelda": {
+        "difference": 0.1137741912054524,
+        "ci95": [
+          0.05713722365712486,
+          0.16863850561237206
+        ],
+        "holds": true
+      },
+      "2": {
+        "difference": -0.08943648545524065,
+        "ci95": [
+          -0.15185538105974045,
+          -0.029830092324895863
+        ],
+        "direction": false,
+        "holds": false
+      },
+      "3": {
+        "ea_single_region": 0.4077777777777778,
+        "difference": 0.02888888888888891,
+        "ci95": [
+          -0.10222222222222221,
+          0.1588888888888889
+        ],
+        "better_than_random": false,
+        "consistent": false
+      },
+      "5/maze/ea": {
+        "mean": 0.2181712966265274,
+        "ci95": [
+          0.1972137831205108,
+          0.2446479876732638
+        ],
+        "holds": true
+      },
+      "5/maze/random": {
+        "mean": 0.22167566904991617,
+        "ci95": [
+          0.19072228678807493,
+          0.2553149276961246
+        ],
+        "holds": true
+      },
+      "5/zelda/ea": {
+        "mean": 0.19382400428923283,
+        "ci95": [
+          0.15406688674989388,
+          0.23249427589315383
+        ],
+        "holds": true
+      },
+      "5/zelda/random": {
+        "mean": 0.12193498712403966,
+        "ci95": [
+          0.09404114205579109,
+          0.15087018988757708
+        ],
+        "holds": true
+      },
+      "6": {
+        "ea_static_solvable": 0.09,
+        "holds": false
+      }
+    },
+    "symmetry 8, input wraps": {
+      "1/maze": {
+        "difference": 0.07047968111649006,
+        "ci95": [
+          0.01911681778340915,
+          0.11841761516414982
+        ],
+        "holds": true
+      },
+      "1/zelda": {
+        "difference": 0.032231214102756645,
+        "ci95": [
+          0.021399064914415875,
+          0.04355579941727189
+        ],
+        "holds": true
+      },
+      "2": {
+        "difference": 0.03824846701373352,
+        "ci95": [
+          -0.0068484138322386584,
+          0.08532842960851544
+        ],
+        "direction": true,
+        "holds": false
+      },
+      "3": {
+        "ea_single_region": 0.46666666666666673,
+        "difference": 0.18111111111111117,
+        "ci95": [
+          0.05663888888888884,
+          0.3011388888888885
+        ],
+        "better_than_random": true,
+        "consistent": false
+      },
+      "5/maze/ea": {
+        "mean": 0.2860468109594306,
+        "ci95": [
+          0.2558142684948921,
+          0.3204981515886069
+        ],
+        "holds": true
+      },
+      "5/maze/random": {
+        "mean": 0.3294431587406342,
+        "ci95": [
+          0.29315936888651767,
+          0.36674136797003243
+        ],
+        "holds": true
+      },
+      "5/zelda/ea": {
+        "mean": 0.03061432957436901,
+        "ci95": [
+          0.023909275106922166,
+          0.03820722099010433
+        ],
+        "holds": true
+      },
+      "5/zelda/random": {
+        "mean": 0.03227959001747741,
+        "ci95": [
+          0.024333182067038984,
+          0.0422557013755404
+        ],
+        "holds": true
+      },
+      "6": {
+        "ea_static_solvable": 0.0,
+        "holds": true
+      }
+    },
+    "symmetry 8, input does not wrap": {
+      "1/maze": {
+        "difference": 0.09534786528122374,
+        "ci95": [
+          0.034080648794020015,
+          0.1570808096164922
+        ],
+        "holds": true
+      },
+      "1/zelda": {
+        "difference": 0.052771023966240116,
+        "ci95": [
+          0.03115715438969961,
+          0.07660968459084405
+        ],
+        "holds": true
+      },
+      "2": {
+        "difference": 0.042576841314983654,
+        "ci95": [
+          -0.017340396243854393,
+          0.10289092245518011
+        ],
+        "direction": true,
+        "holds": false
+      },
+      "3": {
+        "ea_single_region": 0.5144444444444445,
+        "difference": 0.23222222222222227,
+        "ci95": [
+          0.08777777777777784,
+          0.37002777777777734
+        ],
+        "better_than_random": true,
+        "consistent": false
+      },
+      "5/maze/ea": {
+        "mean": 0.27351273170998336,
+        "ci95": [
+          0.23774779791604356,
+          0.3138017942254835
+        ],
+        "holds": true
+      },
+      "5/maze/random": {
+        "mean": 0.3485480969923463,
+        "ci95": [
+          0.2968904645326024,
+          0.4035723382398703
+        ],
+        "holds": true
+      },
+      "5/zelda/ea": {
+        "mean": 0.042663992874432316,
+        "ci95": [
+          0.03335601555098011,
+          0.05303517999026452
+        ],
+        "holds": true
+      },
+      "5/zelda/random": {
+        "mean": 0.07076775598929298,
+        "ci95": [
+          0.05154308179892018,
+          0.09261226059403911
+        ],
+        "holds": true
+      },
+      "6": {
+        "ea_static_solvable": 0.0,
+        "holds": true
+      }
+    },
+    "symmetry 1, output wraps": {
+      "1/maze": {
+        "difference": 0.038007330307148424,
+        "ci95": [
+          -0.014153838687373826,
+          0.08785993769835988
+        ],
+        "holds": false
+      },
+      "1/zelda": {
+        "difference": 0.01986354600291762,
+        "ci95": [
+          0.007290446116883819,
+          0.03121804146349772
+        ],
+        "holds": true
+      },
+      "2": {
+        "difference": 0.01814378430423079,
+        "ci95": [
+          -0.025580645517310784,
+          0.06045304414510615
+        ],
+        "direction": true,
+        "holds": false
+      },
+      "3": {
+        "ea_single_region": 0.5266666666666666,
+        "difference": 0.13555555555555548,
+        "ci95": [
+          0.013333333333333308,
+          0.25555555555555554
+        ],
+        "better_than_random": true,
+        "consistent": false
+      },
+      "5/maze/ea": {
+        "mean": 0.26088798887428044,
+        "ci95": [
+          0.22680574863957162,
+          0.30268119874122107
+        ],
+        "holds": true
+      },
+      "5/maze/random": {
+        "mean": 0.2701723254050539,
+        "ci95": [
+          0.23724832850615468,
+          0.3092874552811685
+        ],
+        "holds": true
+      },
+      "5/zelda/ea": {
+        "mean": 0.02744441659318397,
+        "ci95": [
+          0.014005219644741811,
+          0.04283273310754409
+        ],
+        "holds": true
+      },
+      "5/zelda/random": {
+        "mean": 0.0025138542284169935,
+        "ci95": [
+          -1.0031689535191143e-05,
+          0.005399948999553041
+        ],
+        "holds": false
+      },
+      "6": {
+        "ea_static_solvable": 0.0044444444444444444,
+        "holds": true
+      }
+    },
+    "symmetry 8, output wraps": {
+      "1/maze": {
+        "difference": 0.054913194447879454,
+        "ci95": [
+          0.0024639756475360913,
+          0.10684727049314433
+        ],
+        "holds": true
+      },
+      "1/zelda": {
+        "difference": 0.056826381462018905,
+        "ci95": [
+          0.04059615171436112,
+          0.07398191077486234
+        ],
+        "holds": true
+      },
+      "2": {
+        "difference": -0.0019131870141391796,
+        "ci95": [
+          -0.05651509639314923,
+          0.05364082401092881
+        ],
+        "direction": false,
+        "holds": false
+      },
+      "3": {
+        "ea_single_region": 0.41222222222222216,
+        "difference": 0.10444444444444445,
+        "ci95": [
+          -0.02999999999999997,
+          0.23333333333333336
+        ],
+        "better_than_random": false,
+        "consistent": false
+      },
+      "5/maze/ea": {
+        "mean": 0.29695730480453425,
+        "ci95": [
+          0.26797731825833143,
+          0.3279121820048148
+        ],
+        "holds": true
+      },
+      "5/maze/random": {
+        "mean": 0.3362454992520883,
+        "ci95": [
+          0.29715952958736785,
+          0.3791259969471628
+        ],
+        "holds": true
+      },
+      "5/zelda/ea": {
+        "mean": 0.03178153099895308,
+        "ci95": [
+          0.023875644931564226,
+          0.040821596359083036
+        ],
+        "holds": true
+      },
+      "5/zelda/random": {
+        "mean": 0.062254674192349875,
+        "ci95": [
+          0.04705676000142216,
+          0.07817933130090124
+        ],
+        "holds": true
+      },
+      "6": {
+        "ea_static_solvable": 0.0,
+        "holds": true
+      }
+    },
+    "symmetry 8, new seeds (E36 default)": {
+      "1/maze": {
+        "difference": 0.09166975314293702,
+        "ci95": [
+          0.06283676700175071,
+          0.12089177284186838
+        ],
+        "holds": true
+      },
+      "1/zelda": {
+        "difference": 0.02470924242544348,
+        "ci95": [
+          0.019243235964015174,
+          0.029913976531130697
+        ],
+        "holds": true
+      },
+      "2": {
+        "difference": 0.06696051071749357,
+        "ci95": [
+          0.03778303094706148,
+          0.09664296766274466
+        ],
+        "direction": true,
+        "holds": true
+      },
+      "3": {
+        "ea_single_region": 0.48700000000000004,
+        "difference": 0.22900000000000004,
+        "ci95": [
+          0.15899999999999997,
+          0.29767499999999997
+        ],
+        "better_than_random": true,
+        "consistent": false
+      },
+      "5/maze/ea": {
+        "mean": 0.27991358047730314,
+        "ci95": [
+          0.2625066697792373,
+          0.2983532940444148
+        ],
+        "holds": true
+      },
+      "5/maze/random": {
+        "mean": 0.34985300955922827,
+        "ci95": [
+          0.3264313708713328,
+          0.37382603231180866
+        ],
+        "holds": true
+      },
+      "5/zelda/ea": {
+        "mean": 0.030014985148699925,
+        "ci95": [
+          0.02616764453729763,
+          0.03404340003298051
+        ],
+        "holds": true
+      },
+      "5/zelda/random": {
+        "mean": 0.02706807783715868,
+        "ci95": [
+          0.023446909462301352,
+          0.030770208110203916
+        ],
+        "holds": true
+      },
+      "6": {
+        "ea_static_solvable": 0.0,
+        "holds": true
+      }
+    },
+    "symmetry 8, E36 frozen rule": {
+      "1/maze": {
+        "difference": 0.07727430559223047,
+        "ci95": [
+          0.0465445746716143,
+          0.10738123074248317
+        ],
+        "holds": true
+      },
+      "1/zelda": {
+        "difference": 0.029553915628238392,
+        "ci95": [
+          0.023695427066161193,
+          0.03493202139122173
+        ],
+        "holds": true
+      },
+      "2": {
+        "difference": 0.047720389963992,
+        "ci95": [
+          0.020888435179982196,
+          0.07465757482041656
+        ],
+        "direction": true,
+        "holds": true
+      },
+      "3": {
+        "ea_single_region": 0.43599999999999994,
+        "difference": 0.17799999999999994,
+        "ci95": [
+          0.10833333333333334,
+          0.2469999999999999
+        ],
+        "better_than_random": true,
+        "consistent": false
+      },
+      "5/maze/ea": {
+        "mean": 0.2908599539644099,
+        "ci95": [
+          0.2715663293443741,
+          0.3110000870955353
+        ],
+        "holds": true
+      },
+      "5/maze/random": {
+        "mean": 0.34985300955922827,
+        "ci95": [
+          0.3264313708713328,
+          0.37382603231180866
+        ],
+        "holds": true
+      },
+      "5/zelda/ea": {
+        "mean": 0.026662290556552545,
+        "ci95": [
+          0.022473916225445582,
+          0.03149282130482696
+        ],
+        "holds": true
+      },
+      "5/zelda/random": {
+        "mean": 0.02706807783715868,
+        "ci95": [
+          0.023446909462301352,
+          0.030770208110203916
+        ],
+        "holds": true
+      },
+      "6": {
+        "ea_static_solvable": 0.0,
+        "holds": true
+      }
+    }
+  },
+  "single_setting_claims": {
+    "8": {
+      "symmetry 1": {
+        "difference": 0.04770576155444484,
+        "ci95": [
+          0.024918837029758393,
+          0.07875752340678212
+        ],
+        "holds": true
+      },
+      "symmetry 8": {
+        "difference": 0.09217528318893276,
+        "ci95": [
+          0.0596014662997404,
+          0.12960357217763666
+        ],
+        "holds": true
+      }
+    },
+    "9": {
+      "symmetry 1": {
+        "ea_solvable": 0.9788888888888888,
+        "elites": 30,
+        "holds": true
+      },
+      "symmetry 8": {
+        "ea_solvable": 0.9988888888888889,
+        "elites": 30,
+        "holds": true
+      }
+    },
+    "1/zelda_search_only": {
+      "Zelda enemies 15-25 (E05)": {
+        "ea_median": 0.6797549019409899,
+        "random_median": 0.6409402851791894,
+        "holds": true
+      },
+      "Zelda 6 tiles (E06)": {
+        "ea_median": 0.6975980392020549,
+        "random_median": 0.6597682709219616,
+        "holds": true
+      }
+    }
+  }
+}

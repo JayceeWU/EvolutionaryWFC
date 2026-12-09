@@ -1,0 +1,616 @@
+{
+  "started": "2026-11-26T23:16:28-08:00",
+  "finished": "2026-11-26T23:16:38-08:00",
+  "command": "python -m Python.EA.exhaustive_size --tables runs/e29_exhaustive --output runs/e29_maze_cross_size",
+  "git": {
+    "commit": "baeb7660bf2d6ba56992970632f328c6bcd5ee95",
+    "branch": "ewfc-next",
+    "dirty": true
+  },
+  "conditions": {
+    "size8_sym1_seeds30_59": {
+      "source": "runs\\e29_exhaustive\\size8_sym1_seeds30_59",
+      "verification": {
+        "rows_checked": 65536,
+        "python_genotypes": 52,
+        "python_evaluations": 1560,
+        "metric_evaluations_checked": 1966080,
+        "summary_sha256": "af5f6f7ea3d31ccfc9cb5cffb20ef99323409e2845991487610c7798635105b7"
+      },
+      "matching_legacy_scores": "runs/maze_enumeration_path32_seeds_30_59",
+      "checkpoint": {
+        "binary_sha256": "bc12b3d82aab5313b32459bc95e1518a6156da8deeaf4e90bd22c4588ec72ee8",
+        "ids_per_shard": 4096,
+        "work_seconds": 23.4595979
+      },
+      "timing": {
+        "cpus": 14,
+        "evaluation_seconds": 240.95654,
+        "mean_evaluation_microseconds": 122.5568339029948,
+        "note": "evaluation_seconds sums the time of every generation and scoring across workers; wall_seconds is the elapsed time of the parallel run, excluding output files",
+        "wall_seconds": 23.9790451,
+        "workers": 11
+      },
+      "target": 32,
+      "best_mean": 0.7552469134743692,
+      "best_ids": [
+        20303
+      ],
+      "best_path": "runs\\e29_exhaustive\\size8_sym1_seeds30_59\\best_outputs.json",
+      "metrics": {
+        "generations": 1966080,
+        "successes": 1966060,
+        "connected": 189162,
+        "failure_rate": 1.0172526041666666e-05,
+        "connected_rate": 0.0962127685546875,
+        "path_quantiles_success": {
+          "0.5": 8.0,
+          "0.9": 16.0,
+          "0.99": 22.0,
+          "1": 36.0
+        },
+        "thresholds": {
+          "16": {
+            "path_rate": 0.10347798665364584,
+            "connected_and_path_rate": 0.03403065999348958
+          },
+          "24": {
+            "path_rate": 0.0041768391927083336,
+            "connected_and_path_rate": 0.0017771402994791667
+          },
+          "32": {
+            "path_rate": 1.8310546875e-05,
+            "connected_and_path_rate": 1.220703125e-05
+          }
+        }
+      }
+    },
+    "size8_sym8_seeds30_59": {
+      "source": "runs\\e29_exhaustive\\size8_sym8_seeds30_59",
+      "verification": {
+        "rows_checked": 65536,
+        "python_genotypes": 52,
+        "python_evaluations": 1560,
+        "metric_evaluations_checked": 1966080,
+        "summary_sha256": "2902f371f91248370f50ce58f06d5fe6cfbd639fab76dfb87e07c35da9b3867e"
+      },
+      "matching_legacy_scores": "runs/maze_enumeration_path32_symmetry8_seeds_30_59",
+      "checkpoint": {
+        "binary_sha256": "bc12b3d82aab5313b32459bc95e1518a6156da8deeaf4e90bd22c4588ec72ee8",
+        "ids_per_shard": 4096,
+        "work_seconds": 29.7265271
+      },
+      "timing": {
+        "cpus": 14,
+        "evaluation_seconds": 308.1026613,
+        "mean_evaluation_microseconds": 156.70911712646483,
+        "note": "evaluation_seconds sums the time of every generation and scoring across workers; wall_seconds is the elapsed time of the parallel run, excluding output files",
+        "wall_seconds": 30.2256174,
+        "workers": 11
+      },
+      "target": 32,
+      "best_mean": 0.7489583332555338,
+      "best_ids": [
+        63472
+      ],
+      "best_path": "runs\\e29_exhaustive\\size8_sym8_seeds30_59\\best_outputs.json",
+      "metrics": {
+        "generations": 1966080,
+        "successes": 1966080,
+        "connected": 159145,
+        "failure_rate": 0.0,
+        "connected_rate": 0.08094533284505208,
+        "path_quantiles_success": {
+          "0.5": 9.0,
+          "0.9": 16.0,
+          "0.99": 22.0,
+          "1": 33.0
+        },
+        "thresholds": {
+          "16": {
+            "path_rate": 0.10881856282552084,
+            "connected_and_path_rate": 0.02615814208984375
+          },
+          "24": {
+            "path_rate": 0.00392913818359375,
+            "connected_and_path_rate": 0.0016042073567708334
+          },
+          "32": {
+            "path_rate": 5.086263020833333e-07,
+            "connected_and_path_rate": 5.086263020833333e-07
+          }
+        }
+      }
+    },
+    "size16_sym1_seeds30_59": {
+      "source": "runs\\e29_exhaustive\\size16_sym1_seeds30_59",
+      "verification": {
+        "rows_checked": 65536,
+        "python_genotypes": 52,
+        "python_evaluations": 1560,
+        "metric_evaluations_checked": 1966080,
+        "summary_sha256": "7b9fc88bc4a65eb528191d1be6292ca700b639289b55935c86814e9eff4570d0"
+      },
+      "matching_legacy_scores": "runs/e25_maze_size16_sym1_seeds_30_59",
+      "checkpoint": {
+        "binary_sha256": "bc12b3d82aab5313b32459bc95e1518a6156da8deeaf4e90bd22c4588ec72ee8",
+        "ids_per_shard": 4096,
+        "work_seconds": 147.1062312
+      },
+      "timing": {
+        "cpus": 14,
+        "evaluation_seconds": 1579.3086866,
+        "mean_evaluation_microseconds": 803.2779368082682,
+        "note": "evaluation_seconds sums the time of every generation and scoring across workers; wall_seconds is the elapsed time of the parallel run, excluding output files",
+        "wall_seconds": 147.6661718,
+        "workers": 11
+      },
+      "target": 128,
+      "best_mean": 0.6594787432059204,
+      "best_ids": [
+        60078
+      ],
+      "best_path": "runs\\e29_exhaustive\\size16_sym1_seeds30_59\\best_outputs.json",
+      "metrics": {
+        "generations": 1966080,
+        "successes": 1965064,
+        "connected": 147758,
+        "failure_rate": 0.0005167643229166667,
+        "connected_rate": 0.07515360514322916,
+        "path_quantiles_success": {
+          "0.5": 17.0,
+          "0.9": 35.0,
+          "0.99": 48.0,
+          "1": 77.0
+        },
+        "thresholds": {
+          "64": {
+            "path_rate": 0.00018107096354166667,
+            "connected_and_path_rate": 1.3224283854166667e-05
+          },
+          "96": {
+            "path_rate": 0.0,
+            "connected_and_path_rate": 0.0
+          },
+          "128": {
+            "path_rate": 0.0,
+            "connected_and_path_rate": 0.0
+          }
+        }
+      }
+    },
+    "size16_sym8_seeds30_59": {
+      "source": "runs\\e29_exhaustive\\size16_sym8_seeds30_59",
+      "verification": {
+        "rows_checked": 65536,
+        "python_genotypes": 52,
+        "python_evaluations": 1560,
+        "metric_evaluations_checked": 1966080,
+        "summary_sha256": "b8bb2d95d231a5ac4ffc6ca2a1a94dc86c68fb6d694a379948bc3cf5d21d4b0d"
+      },
+      "matching_legacy_scores": "runs/e25_maze_size16_sym8_seeds_30_59",
+      "checkpoint": {
+        "binary_sha256": "bc12b3d82aab5313b32459bc95e1518a6156da8deeaf4e90bd22c4588ec72ee8",
+        "ids_per_shard": 4096,
+        "work_seconds": 182.51136689999998
+      },
+      "timing": {
+        "cpus": 14,
+        "evaluation_seconds": 1970.3487736,
+        "mean_evaluation_microseconds": 1002.1712102254231,
+        "note": "evaluation_seconds sums the time of every generation and scoring across workers; wall_seconds is the elapsed time of the parallel run, excluding output files",
+        "wall_seconds": 183.0604433,
+        "workers": 11
+      },
+      "target": 128,
+      "best_mean": 0.6290364583232525,
+      "best_ids": [
+        47786
+      ],
+      "best_path": "runs\\e29_exhaustive\\size16_sym8_seeds30_59\\best_outputs.json",
+      "metrics": {
+        "generations": 1966080,
+        "successes": 1966080,
+        "connected": 71501,
+        "failure_rate": 0.0,
+        "connected_rate": 0.03636728922526042,
+        "path_quantiles_success": {
+          "0.5": 18.0,
+          "0.9": 35.0,
+          "0.99": 49.0,
+          "1": 74.0
+        },
+        "thresholds": {
+          "64": {
+            "path_rate": 0.00013529459635416667,
+            "connected_and_path_rate": 3.0517578125e-06
+          },
+          "96": {
+            "path_rate": 0.0,
+            "connected_and_path_rate": 0.0
+          },
+          "128": {
+            "path_rate": 0.0,
+            "connected_and_path_rate": 0.0
+          }
+        }
+      }
+    },
+    "size32_sym1_seeds0_29": {
+      "source": "runs\\e29_exhaustive\\size32_sym1_seeds0_29",
+      "verification": {
+        "rows_checked": 65536,
+        "python_genotypes": 52,
+        "python_evaluations": 1560,
+        "metric_evaluations_checked": 1966080,
+        "summary_sha256": "c0ca516a6eee9eca464a2081f1f42799f24eb941bc6876fe2aa2987011d871d5"
+      },
+      "matching_legacy_scores": null,
+      "checkpoint": {
+        "binary_sha256": "bc12b3d82aab5313b32459bc95e1518a6156da8deeaf4e90bd22c4588ec72ee8",
+        "ids_per_shard": 4096,
+        "work_seconds": 1677.5740935000003
+      },
+      "timing": {
+        "cpus": 14,
+        "evaluation_seconds": 16735.3944593,
+        "mean_evaluation_microseconds": 8512.061797587077,
+        "note": "evaluation_seconds sums the time of every generation and scoring across workers; wall_seconds is the elapsed time of the parallel run, excluding output files",
+        "wall_seconds": 1298.9799095,
+        "workers": 10
+      },
+      "target": 512,
+      "best_mean": 0.5848958333316753,
+      "best_ids": [
+        21853,
+        21973
+      ],
+      "best_path": "runs\\e29_exhaustive\\size32_sym1_seeds0_29\\best_outputs.json",
+      "metrics": {
+        "generations": 1966080,
+        "successes": 1953532,
+        "connected": 132876,
+        "failure_rate": 0.0063822428385416664,
+        "connected_rate": 0.067584228515625,
+        "path_quantiles_success": {
+          "0.5": 30.0,
+          "0.9": 75.0,
+          "0.99": 106.0,
+          "1": 186.0
+        },
+        "thresholds": {
+          "256": {
+            "path_rate": 0.0,
+            "connected_and_path_rate": 0.0
+          },
+          "384": {
+            "path_rate": 0.0,
+            "connected_and_path_rate": 0.0
+          },
+          "512": {
+            "path_rate": 0.0,
+            "connected_and_path_rate": 0.0
+          }
+        }
+      }
+    },
+    "size32_sym1_seeds30_59": {
+      "source": "runs\\e29_exhaustive\\size32_sym1_seeds30_59",
+      "verification": {
+        "rows_checked": 65536,
+        "python_genotypes": 52,
+        "python_evaluations": 1560,
+        "metric_evaluations_checked": 1966080,
+        "summary_sha256": "245202acec75ed5eb61181d1faa4bf2097af18378b25ed053e3ece49d36b9fdd"
+      },
+      "matching_legacy_scores": null,
+      "checkpoint": {
+        "binary_sha256": "bc12b3d82aab5313b32459bc95e1518a6156da8deeaf4e90bd22c4588ec72ee8",
+        "ids_per_shard": 4096,
+        "work_seconds": 1722.4505982000003
+      },
+      "timing": {
+        "cpus": 14,
+        "evaluation_seconds": 15475.185768,
+        "mean_evaluation_microseconds": 7871.086511230469,
+        "note": "evaluation_seconds sums the time of every generation and scoring across workers; wall_seconds is the elapsed time of the parallel run, excluding output files",
+        "wall_seconds": 1723.0071139,
+        "workers": 9
+      },
+      "target": 512,
+      "best_mean": 0.5780273437484761,
+      "best_ids": [
+        3919
+      ],
+      "best_path": "runs\\e29_exhaustive\\size32_sym1_seeds30_59\\best_outputs.json",
+      "metrics": {
+        "generations": 1966080,
+        "successes": 1954000,
+        "connected": 133076,
+        "failure_rate": 0.006144205729166667,
+        "connected_rate": 0.06768595377604167,
+        "path_quantiles_success": {
+          "0.5": 30.0,
+          "0.9": 75.0,
+          "0.99": 106.0,
+          "1": 185.0
+        },
+        "thresholds": {
+          "256": {
+            "path_rate": 0.0,
+            "connected_and_path_rate": 0.0
+          },
+          "384": {
+            "path_rate": 0.0,
+            "connected_and_path_rate": 0.0
+          },
+          "512": {
+            "path_rate": 0.0,
+            "connected_and_path_rate": 0.0
+          }
+        }
+      }
+    },
+    "size32_sym8_seeds0_29": {
+      "source": "runs\\e29_exhaustive\\size32_sym8_seeds0_29",
+      "verification": {
+        "rows_checked": 65536,
+        "python_genotypes": 52,
+        "python_evaluations": 1560,
+        "metric_evaluations_checked": 1966080,
+        "summary_sha256": "e7689ca62cc37fb04c7fe138806100f0e8d491febdfffc6d5129629c02bd5924"
+      },
+      "matching_legacy_scores": null,
+      "checkpoint": {
+        "binary_sha256": "bc12b3d82aab5313b32459bc95e1518a6156da8deeaf4e90bd22c4588ec72ee8",
+        "ids_per_shard": 4096,
+        "work_seconds": 1907.0685606000002
+      },
+      "timing": {
+        "cpus": 14,
+        "evaluation_seconds": 19043.7875178,
+        "mean_evaluation_microseconds": 9686.171222432455,
+        "note": "evaluation_seconds sums the time of every generation and scoring across workers; wall_seconds is the elapsed time of the parallel run, excluding output files",
+        "wall_seconds": 1907.6038976,
+        "workers": 10
+      },
+      "target": 512,
+      "best_mean": 0.561230468748804,
+      "best_ids": [
+        7951,
+        12047
+      ],
+      "best_path": "runs\\e29_exhaustive\\size32_sym8_seeds0_29\\best_outputs.json",
+      "metrics": {
+        "generations": 1966080,
+        "successes": 1966062,
+        "connected": 40876,
+        "failure_rate": 9.1552734375e-06,
+        "connected_rate": 0.020790608723958333,
+        "path_quantiles_success": {
+          "0.5": 32.0,
+          "0.9": 76.0,
+          "0.99": 106.0,
+          "1": 173.0
+        },
+        "thresholds": {
+          "256": {
+            "path_rate": 0.0,
+            "connected_and_path_rate": 0.0
+          },
+          "384": {
+            "path_rate": 0.0,
+            "connected_and_path_rate": 0.0
+          },
+          "512": {
+            "path_rate": 0.0,
+            "connected_and_path_rate": 0.0
+          }
+        }
+      }
+    },
+    "size32_sym8_seeds30_59": {
+      "source": "runs\\e29_exhaustive\\size32_sym8_seeds30_59",
+      "verification": {
+        "rows_checked": 65536,
+        "python_genotypes": 52,
+        "python_evaluations": 1560,
+        "metric_evaluations_checked": 1966080,
+        "summary_sha256": "bd217a99f67665e5910e7004d80e07a9ec1e4b821ae005611325f2cc4d0454b9"
+      },
+      "matching_legacy_scores": null,
+      "checkpoint": {
+        "binary_sha256": "bc12b3d82aab5313b32459bc95e1518a6156da8deeaf4e90bd22c4588ec72ee8",
+        "ids_per_shard": 4096,
+        "work_seconds": 1728.5031405
+      },
+      "timing": {
+        "cpus": 14,
+        "evaluation_seconds": 18984.9235024,
+        "mean_evaluation_microseconds": 9656.231436157226,
+        "note": "evaluation_seconds sums the time of every generation and scoring across workers; wall_seconds is the elapsed time of the parallel run, excluding output files",
+        "wall_seconds": 1729.0125779,
+        "workers": 11
+      },
+      "target": 512,
+      "best_mean": 0.5615885416654637,
+      "best_ids": [
+        63728
+      ],
+      "best_path": "runs\\e29_exhaustive\\size32_sym8_seeds30_59\\best_outputs.json",
+      "metrics": {
+        "generations": 1966080,
+        "successes": 1966068,
+        "connected": 41552,
+        "failure_rate": 6.103515625e-06,
+        "connected_rate": 0.021134440104166666,
+        "path_quantiles_success": {
+          "0.5": 32.0,
+          "0.9": 76.0,
+          "0.99": 106.0,
+          "1": 185.0
+        },
+        "thresholds": {
+          "256": {
+            "path_rate": 0.0,
+            "connected_and_path_rate": 0.0
+          },
+          "384": {
+            "path_rate": 0.0,
+            "connected_and_path_rate": 0.0
+          },
+          "512": {
+            "path_rate": 0.0,
+            "connected_and_path_rate": 0.0
+          }
+        }
+      }
+    }
+  },
+  "existing_8x8_training": {
+    "1": {
+      "source": "runs/maze_enumeration_path32_seeds_0_29",
+      "scores_sha256": "428f6cbd8cc0f734704f105f9239ba46a35de740d8e7d528f7d19dfd4675b593"
+    },
+    "8": {
+      "source": "runs/maze_enumeration_path32_symmetry8_seeds_0_29",
+      "scores_sha256": "85fb512ef1a3310fc88299551c7da52471768fc554e0dca860ad567406739390"
+    }
+  },
+  "rankings": {
+    "sym1/seeds0-29/8-vs-32": {
+      "spearman": 0.9835908673169492,
+      "top_k_overlap": {
+        "10": 0,
+        "20": 1,
+        "100": 6,
+        "1000": 83
+      }
+    },
+    "sym1/seeds30-59/8-vs-16": {
+      "spearman": 0.9877094278343637,
+      "top_k_overlap": {
+        "10": 0,
+        "20": 0,
+        "100": 3,
+        "1000": 166
+      }
+    },
+    "sym1/seeds30-59/8-vs-32": {
+      "spearman": 0.9829052898962022,
+      "top_k_overlap": {
+        "10": 0,
+        "20": 0,
+        "100": 0,
+        "1000": 68
+      }
+    },
+    "sym8/seeds0-29/8-vs-32": {
+      "spearman": 0.9828597707440896,
+      "top_k_overlap": {
+        "10": 0,
+        "20": 1,
+        "100": 24,
+        "1000": 887
+      }
+    },
+    "sym8/seeds30-59/8-vs-16": {
+      "spearman": 0.9848784252341097,
+      "top_k_overlap": {
+        "10": 0,
+        "20": 0,
+        "100": 41,
+        "1000": 796
+      }
+    },
+    "sym8/seeds30-59/8-vs-32": {
+      "spearman": 0.9798258610399947,
+      "top_k_overlap": {
+        "10": 0,
+        "20": 0,
+        "100": 6,
+        "1000": 846
+      }
+    }
+  },
+  "transfers": [
+    {
+      "symmetry": 1,
+      "source_size": 8,
+      "target_size": 32,
+      "id": 22357,
+      "genotype": "0101011101010101",
+      "train_source_mean": 0.7642939812730751,
+      "test_source_mean": 0.68462577124103,
+      "test_source_rank": 5189,
+      "test_target_mean": 0.5751627604151986,
+      "test_target_rank": 13
+    },
+    {
+      "symmetry": 1,
+      "source_size": 32,
+      "target_size": 8,
+      "id": 21853,
+      "genotype": "0101010101011101",
+      "train_source_mean": 0.5848958333316752,
+      "test_source_mean": 0.5775065104151529,
+      "test_source_rank": 2,
+      "test_target_mean": 0.7151620366398306,
+      "test_target_rank": 1438
+    },
+    {
+      "symmetry": 1,
+      "source_size": 32,
+      "target_size": 8,
+      "id": 21973,
+      "genotype": "0101010111010101",
+      "train_source_mean": 0.5848958333316752,
+      "test_source_mean": 0.5775065104151529,
+      "test_source_rank": 2,
+      "test_target_mean": 0.7151620366398306,
+      "test_target_rank": 1438
+    },
+    {
+      "symmetry": 8,
+      "source_size": 8,
+      "target_size": 32,
+      "id": 56661,
+      "genotype": "1101110101010101",
+      "train_source_mean": 0.7588927468065632,
+      "test_source_mean": 0.7304012343653352,
+      "test_source_rank": 63,
+      "test_target_mean": 0.5605143229154846,
+      "test_target_rank": 29
+    },
+    {
+      "symmetry": 8,
+      "source_size": 32,
+      "target_size": 8,
+      "id": 7951,
+      "genotype": "0001111100001111",
+      "train_source_mean": 0.561230468748804,
+      "test_source_mean": 0.5604801656982071,
+      "test_source_rank": 46,
+      "test_target_mean": 0.7087577156969017,
+      "test_target_rank": 1133
+    },
+    {
+      "symmetry": 8,
+      "source_size": 32,
+      "target_size": 8,
+      "id": 12047,
+      "genotype": "0010111100001111",
+      "train_source_mean": 0.561230468748804,
+      "test_source_mean": 0.5604801656982071,
+      "test_source_rank": 46,
+      "test_target_mean": 0.7087577156969017,
+      "test_target_rank": 1133
+    }
+  ],
+  "policy": {
+    "qualification": "all generations in denominators; failures have no region/path data",
+    "rank": "Spearman with average ranks for ties; top-k chooses IDs ascending among ties; transfers use competition rank",
+    "transfer": "all tied optima chosen on source-size seeds 0-29; test on seeds 30-59 at both sizes",
+    "path": "pinned Benchmark 4-neighbour longest-path heuristic; thresholds are 1/4, 3/8, and 1/2 of area"
+  }
+}

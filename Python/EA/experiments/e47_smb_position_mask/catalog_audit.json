@@ -1,0 +1,71 @@
+{
+  "scope": "Descriptive catalog check after the pilot",
+  "criterion": "A four-ground edge needs three adjacent bottom-ground windows with matching upper tiles at each overlap.",
+  "elites": [
+    {
+      "search_seed": 0,
+      "uniform_air_pattern": true,
+      "tiles_above_ground_pairs": [],
+      "ground_edge_supported": false
+    },
+    {
+      "search_seed": 1,
+      "uniform_air_pattern": true,
+      "tiles_above_ground_pairs": [],
+      "ground_edge_supported": false
+    },
+    {
+      "search_seed": 2,
+      "uniform_air_pattern": true,
+      "tiles_above_ground_pairs": [],
+      "ground_edge_supported": false
+    },
+    {
+      "search_seed": 3,
+      "uniform_air_pattern": true,
+      "tiles_above_ground_pairs": [],
+      "ground_edge_supported": false
+    },
+    {
+      "search_seed": 4,
+      "uniform_air_pattern": true,
+      "tiles_above_ground_pairs": [
+        [
+          0,
+          8
+        ]
+      ],
+      "ground_edge_supported": false
+    },
+    {
+      "search_seed": 5,
+      "uniform_air_pattern": true,
+      "tiles_above_ground_pairs": [],
+      "ground_edge_supported": false
+    },
+    {
+      "search_seed": 6,
+      "uniform_air_pattern": true,
+      "tiles_above_ground_pairs": [],
+      "ground_edge_supported": false
+    },
+    {
+      "search_seed": 7,
+      "uniform_air_pattern": true,
+      "tiles_above_ground_pairs": [],
+      "ground_edge_supported": false
+    },
+    {
+      "search_seed": 8,
+      "uniform_air_pattern": true,
+      "tiles_above_ground_pairs": [],
+      "ground_edge_supported": false
+    },
+    {
+      "search_seed": 9,
+      "uniform_air_pattern": true,
+      "tiles_above_ground_pairs": [],
+      "ground_edge_supported": false
+    }
+  ]
+}

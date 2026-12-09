@@ -1,0 +1,84 @@
+{
+  "note": "Exploratory (not preregistered): the unique 4x4 input (up to translation, rotation and reflection) that can produce each Fig. 1 Zelda level, generated on WFC seeds 0-999 with symmetry 8 and a wrapping input, scored by the reproduction. Tiles: 0 wall, 1 floor, 2 player, 3 key, 4 door, 5 bat, 6 scorpion, 7 spider.",
+  "command": "Go/cmd/finalquality -seed-range 0:1000 on the two inputs below",
+  "zelda/ea": {
+    "input": [
+      [
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        7,
+        1
+      ],
+      [
+        1,
+        0,
+        4,
+        7
+      ],
+      [
+        2,
+        3,
+        5,
+        1
+      ]
+    ],
+    "paper_endpoint": 0.6947,
+    "seeds": [
+      0,
+      999
+    ],
+    "mean": 0.6615690641445398,
+    "median": 0.6627584669965217,
+    "q95": 0.6757794117375019,
+    "max": 0.685374331523221,
+    "share_reaching_paper_endpoint": 0.0,
+    "generation_success": 0.999,
+    "statically_solvable": 0
+  },
+  "zelda/random": {
+    "input": [
+      [
+        0,
+        0,
+        1,
+        6
+      ],
+      [
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        3,
+        6,
+        2,
+        0
+      ],
+      [
+        4,
+        3,
+        0,
+        6
+      ]
+    ],
+    "paper_endpoint": 0.662,
+    "seeds": [
+      0,
+      999
+    ],
+    "mean": 0.6487518092431374,
+    "median": 0.6516354723445577,
+    "q95": 0.6662054366933423,
+    "max": 0.6773529411567705,
+    "share_reaching_paper_endpoint": 0.142,
+    "generation_success": 0.999,
+    "statically_solvable": 0
+  }
+}

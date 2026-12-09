@@ -1,0 +1,204 @@
+{
+  "figure1": {
+    "Fig. 1(c) Zelda EA": {
+      "tile_classes": 7,
+      "distinct_2x2_windows": 49,
+      "distinct_up_to_rotation_reflection": 14,
+      "symmetry1_maximum": 16,
+      "symmetry1_maximum_nonperiodic_input": 9
+    },
+    "Fig. 1(d) Zelda random": {
+      "tile_classes": 6,
+      "distinct_2x2_windows": 48,
+      "distinct_up_to_rotation_reflection": 15,
+      "symmetry1_maximum": 16,
+      "symmetry1_maximum_nonperiodic_input": 9
+    }
+  },
+  "tiling": {
+    "symmetry_1": {
+      "samples": 300,
+      "succeeded": 300,
+      "exact_tilings": 256,
+      "fraction": 0.8533333333333334
+    },
+    "symmetry_8": {
+      "samples": 300,
+      "succeeded": 300,
+      "exact_tilings": 0,
+      "fraction": 0.0
+    }
+  },
+  "fig3_plateaus": {
+    "ea": [
+      {
+        "generation": 1,
+        "value": 0.61,
+        "nearest_tiling_score": 0.6089,
+        "on_lattice": false,
+        "note": "first point, read to ~0.002 only"
+      },
+      {
+        "generation": 5,
+        "value": 0.6161,
+        "nearest_tiling_score": 0.6165,
+        "on_lattice": true,
+        "note": ""
+      },
+      {
+        "generation": 7,
+        "value": 0.6186,
+        "nearest_tiling_score": 0.6188,
+        "on_lattice": true,
+        "note": ""
+      },
+      {
+        "generation": 11,
+        "value": 0.6288,
+        "nearest_tiling_score": 0.6286,
+        "on_lattice": true,
+        "note": ""
+      },
+      {
+        "generation": 12,
+        "value": 0.6388,
+        "nearest_tiling_score": 0.6396,
+        "on_lattice": false,
+        "note": ""
+      },
+      {
+        "generation": 13,
+        "value": 0.6436,
+        "nearest_tiling_score": 0.6419,
+        "on_lattice": false,
+        "note": ""
+      },
+      {
+        "generation": 15,
+        "value": 0.6708,
+        "nearest_tiling_score": 0.6691,
+        "on_lattice": false,
+        "note": ""
+      },
+      {
+        "generation": 16,
+        "value": 0.6851,
+        "nearest_tiling_score": 0.6691,
+        "on_lattice": false,
+        "note": ""
+      },
+      {
+        "generation": 20,
+        "value": 0.6896,
+        "nearest_tiling_score": 0.6691,
+        "on_lattice": false,
+        "note": ""
+      },
+      {
+        "generation": 27,
+        "value": 0.6947,
+        "nearest_tiling_score": 0.6691,
+        "on_lattice": false,
+        "note": ""
+      }
+    ],
+    "random": [
+      {
+        "generation": 1,
+        "value": 0.5992,
+        "nearest_tiling_score": 0.5979,
+        "on_lattice": false,
+        "note": "first point, read to ~0.002 only"
+      },
+      {
+        "generation": 2,
+        "value": 0.6196,
+        "nearest_tiling_score": 0.6199,
+        "on_lattice": true,
+        "note": ""
+      },
+      {
+        "generation": 9,
+        "value": 0.6263,
+        "nearest_tiling_score": 0.6252,
+        "on_lattice": false,
+        "note": ""
+      },
+      {
+        "generation": 17,
+        "value": 0.6356,
+        "nearest_tiling_score": 0.6362,
+        "on_lattice": false,
+        "note": ""
+      },
+      {
+        "generation": 46,
+        "value": 0.6388,
+        "nearest_tiling_score": 0.6396,
+        "on_lattice": false,
+        "note": ""
+      },
+      {
+        "generation": 78,
+        "value": 0.6516,
+        "nearest_tiling_score": 0.6517,
+        "on_lattice": true,
+        "note": ""
+      },
+      {
+        "generation": 94,
+        "value": 0.662,
+        "nearest_tiling_score": 0.6638,
+        "on_lattice": false,
+        "note": ""
+      }
+    ]
+  },
+  "tiling_scores": {
+    "count": 422,
+    "between_0.59_and_0.70": [
+      0.5911,
+      0.5922,
+      0.5923,
+      0.5934,
+      0.5945,
+      0.5945,
+      0.5957,
+      0.5968,
+      0.5979,
+      0.6032,
+      0.6032,
+      0.6032,
+      0.6043,
+      0.6055,
+      0.6066,
+      0.6066,
+      0.6078,
+      0.6089,
+      0.6089,
+      0.6142,
+      0.6153,
+      0.6165,
+      0.6176,
+      0.6188,
+      0.6188,
+      0.6199,
+      0.6252,
+      0.6275,
+      0.6286,
+      0.6297,
+      0.6309,
+      0.6362,
+      0.6362,
+      0.6396,
+      0.6407,
+      0.6419,
+      0.6472,
+      0.6517,
+      0.6528,
+      0.6581,
+      0.6638,
+      0.6691
+    ]
+  }
+}

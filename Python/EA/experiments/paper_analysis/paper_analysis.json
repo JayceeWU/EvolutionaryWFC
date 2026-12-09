@@ -1,0 +1,534 @@
+{
+  "search_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29
+  ],
+  "heldout_generation_seeds": [
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59
+  ],
+  "paper_figures": {
+    "maze": "Fig. 2 Maze",
+    "zelda": "Fig. 3 Zelda"
+  },
+  "symmetry": 8,
+  "output_periodic": false,
+  "early_auc": "Arithmetic mean of best-so-far after each of the first 27 populations, with equal generation weights.",
+  "numbering": "Paper generation 1 is archive generation 0; missing hits are right-censored at generation 100.",
+  "trajectory_statistics": "Descriptive empirical intervals over search seeds; published scores are digitized from Fig. 2\u20133.",
+  "cross_domain_statistics": "Exploratory 95% percentile bootstrap: pair EA and random by search seed within each domain, then resample domains independently (10,000 draws, RNG 2026).",
+  "trajectories": {
+    "maze/periodic/ea": {
+      "initial": {
+        "median": 0.7187499999316407,
+        "quantiles_05_95": [
+          0.50622106417201,
+          0.8075520828846962
+        ],
+        "paper": 0.7201388888888887,
+        "paper_midrank_percentile": 60.0
+      },
+      "early_auc": {
+        "median": 0.8399884258196796,
+        "quantiles_05_95": [
+          0.8011766974332386,
+          0.9001103822321215
+        ],
+        "paper": 0.7870370370370369,
+        "paper_midrank_percentile": 3.3333333333333335
+      },
+      "generation_27": {
+        "median": 0.8749999998828125,
+        "quantiles_05_95": [
+          0.8351562498952637,
+          0.9390624998627929
+        ],
+        "paper": 0.8747685185185187,
+        "paper_midrank_percentile": 51.666666666666664
+      },
+      "terminal": {
+        "median": 0.9062499998730469,
+        "quantiles_05_95": [
+          0.8749999998828125,
+          0.9789062499362792
+        ],
+        "paper": 0.8747685185185187,
+        "paper_midrank_percentile": 6.666666666666667
+      },
+      "target": 0.875,
+      "paper_target": {
+        "first_generation": 22,
+        "digitization_range": [
+          22,
+          22
+        ]
+      },
+      "searches": 30,
+      "hits_by_generation": {
+        "22": 15,
+        "27": 17,
+        "100": 29
+      },
+      "right_censored_at_100": 1,
+      "median_first_generation": 22
+    },
+    "maze/periodic/random": {
+      "initial": {
+        "median": 0.7187499999316407,
+        "quantiles_05_95": [
+          0.50622106417201,
+          0.8075520828846962
+        ],
+        "paper": 0.7655092592592592,
+        "paper_midrank_percentile": 83.33333333333333
+      },
+      "early_auc": {
+        "median": 0.814493312484835,
+        "quantiles_05_95": [
+          0.779489240229224,
+          0.899999999875
+        ],
+        "paper": 0.7840277777777779,
+        "paper_midrank_percentile": 8.333333333333334
+      },
+      "generation_27": {
+        "median": 0.8593749998876953,
+        "quantiles_05_95": [
+          0.8124999999023437,
+          0.9460937498605956
+        ],
+        "paper": 0.7967592592592592,
+        "paper_midrank_percentile": 0.0
+      },
+      "terminal": {
+        "median": 0.882812499880371,
+        "quantiles_05_95": [
+          0.8437499998925782,
+          0.9460937498605956
+        ],
+        "paper": 0.8592592592592594,
+        "paper_midrank_percentile": 20.0
+      },
+      "target": 0.875,
+      "paper_target": {
+        "first_generation": null,
+        "digitization_range": [
+          null,
+          null
+        ]
+      },
+      "searches": 30,
+      "hits_by_generation": {
+        "22": 8,
+        "27": 13,
+        "100": 22
+      },
+      "right_censored_at_100": 8,
+      "median_first_generation": 34
+    },
+    "zelda/periodic/ea": {
+      "initial": {
+        "median": 0.6146345810805428,
+        "quantiles_05_95": [
+          0.583127450957049,
+          0.6289349375861989
+        ],
+        "paper": 0.6099856347410437,
+        "paper_midrank_percentile": 40.0
+      },
+      "early_auc": {
+        "median": 0.6534673532492811,
+        "quantiles_05_95": [
+          0.6411521588182151,
+          0.6710128077917638
+        ],
+        "paper": 0.6531251524337129,
+        "paper_midrank_percentile": 48.333333333333336
+      },
+      "generation_27": {
+        "median": 0.6755525846430448,
+        "quantiles_05_95": [
+          0.658809269135686,
+          0.6860904634304984
+        ],
+        "paper": 0.6947012534641887,
+        "paper_midrank_percentile": 98.33333333333333
+      },
+      "terminal": {
+        "median": 0.6889126559475427,
+        "quantiles_05_95": [
+          0.6802054366969242,
+          0.697632352930632
+        ],
+        "paper": 0.6947012534641887,
+        "paper_midrank_percentile": 86.66666666666667
+      },
+      "target": 0.69,
+      "paper_target": {
+        "first_generation": 27,
+        "digitization_range": [
+          20,
+          27
+        ]
+      },
+      "searches": 30,
+      "hits_by_generation": {
+        "22": 0,
+        "27": 1,
+        "100": 11
+      },
+      "right_censored_at_100": 19,
+      "median_first_generation": null
+    },
+    "zelda/periodic/random": {
+      "initial": {
+        "median": 0.6146345810805428,
+        "quantiles_05_95": [
+          0.583127450957049,
+          0.6289349375861989
+        ],
+        "paper": 0.5992142330477228,
+        "paper_midrank_percentile": 13.333333333333334
+      },
+      "early_auc": {
+        "median": 0.6437347329266361,
+        "quantiles_05_95": [
+          0.6280150689660312,
+          0.6502311348524172
+        ],
+        "paper": 0.6273449507833326,
+        "paper_midrank_percentile": 5.0
+      },
+      "generation_27": {
+        "median": 0.6516755793001694,
+        "quantiles_05_95": [
+          0.6341653297427802,
+          0.6670209447177982
+        ],
+        "paper": 0.6356041036332662,
+        "paper_midrank_percentile": 6.666666666666667
+      },
+      "terminal": {
+        "median": 0.6617647058557392,
+        "quantiles_05_95": [
+          0.6465953653929385,
+          0.6705762031815854
+        ],
+        "paper": 0.6619503699371997,
+        "paper_midrank_percentile": 50.0
+      },
+      "target": 0.69,
+      "paper_target": {
+        "first_generation": null,
+        "digitization_range": [
+          null,
+          null
+        ]
+      },
+      "searches": 30,
+      "hits_by_generation": {
+        "22": 0,
+        "27": 0,
+        "100": 0
+      },
+      "right_censored_at_100": 30,
+      "median_first_generation": null
+    },
+    "maze/open/ea": {
+      "initial": {
+        "median": 0.7109374999340821,
+        "quantiles_05_95": [
+          0.5249710641661506,
+          0.7656249999169922
+        ],
+        "paper": 0.7201388888888887,
+        "paper_midrank_percentile": 66.66666666666667
+      },
+      "early_auc": {
+        "median": 0.8495370369278068,
+        "quantiles_05_95": [
+          0.809701860244316,
+          0.8788483795112395
+        ],
+        "paper": 0.7870370370370369,
+        "paper_midrank_percentile": 0.0
+      },
+      "generation_27": {
+        "median": 0.882812499880371,
+        "quantiles_05_95": [
+          0.8437499998925782,
+          0.9148437498703613
+        ],
+        "paper": 0.8747685185185187,
+        "paper_midrank_percentile": 36.666666666666664
+      },
+      "terminal": {
+        "median": 0.9062499998730469,
+        "quantiles_05_95": [
+          0.8749999998828125,
+          0.95468749985791
+        ],
+        "paper": 0.8747685185185187,
+        "paper_midrank_percentile": 6.666666666666667
+      },
+      "target": 0.875,
+      "paper_target": {
+        "first_generation": 22,
+        "digitization_range": [
+          22,
+          22
+        ]
+      },
+      "searches": 30,
+      "hits_by_generation": {
+        "22": 22,
+        "27": 23,
+        "100": 30
+      },
+      "right_censored_at_100": 0,
+      "median_first_generation": 11
+    },
+    "maze/open/random": {
+      "initial": {
+        "median": 0.7109374999340821,
+        "quantiles_05_95": [
+          0.5249710641661506,
+          0.7656249999169922
+        ],
+        "paper": 0.7655092592592592,
+        "paper_midrank_percentile": 91.66666666666667
+      },
+      "early_auc": {
+        "median": 0.8151470334973305,
+        "quantiles_05_95": [
+          0.7735168036593744,
+          0.8733217591425964
+        ],
+        "paper": 0.7840277777777779,
+        "paper_midrank_percentile": 20.0
+      },
+      "generation_27": {
+        "median": 0.8287037032092871,
+        "quantiles_05_95": [
+          0.7882812499099121,
+          0.9304687498654785
+        ],
+        "paper": 0.7967592592592592,
+        "paper_midrank_percentile": 8.333333333333334
+      },
+      "terminal": {
+        "median": 0.8906249998779296,
+        "quantiles_05_95": [
+          0.8351562498952637,
+          0.9687499998535156
+        ],
+        "paper": 0.8592592592592594,
+        "paper_midrank_percentile": 21.666666666666668
+      },
+      "target": 0.875,
+      "paper_target": {
+        "first_generation": null,
+        "digitization_range": [
+          null,
+          null
+        ]
+      },
+      "searches": 30,
+      "hits_by_generation": {
+        "22": 6,
+        "27": 9,
+        "100": 22
+      },
+      "right_censored_at_100": 8,
+      "median_first_generation": 50
+    },
+    "zelda/open/ea": {
+      "initial": {
+        "median": 0.6109447415083575,
+        "quantiles_05_95": [
+          0.5787473261799758,
+          0.6397771835822711
+        ],
+        "paper": 0.6099856347410437,
+        "paper_midrank_percentile": 45.0
+      },
+      "early_auc": {
+        "median": 0.64940945399273,
+        "quantiles_05_95": [
+          0.6328085264191814,
+          0.6729993892945815
+        ],
+        "paper": 0.6531251524337129,
+        "paper_midrank_percentile": 63.333333333333336
+      },
+      "generation_27": {
+        "median": 0.6735784313529969,
+        "quantiles_05_95": [
+          0.6515231728792729,
+          0.6902205882188639
+        ],
+        "paper": 0.6947012534641887,
+        "paper_midrank_percentile": 98.33333333333333
+      },
+      "terminal": {
+        "median": 0.6927941176336159,
+        "quantiles_05_95": [
+          0.6847450980150658,
+          0.6986274509735831
+        ],
+        "paper": 0.6947012534641887,
+        "paper_midrank_percentile": 63.333333333333336
+      },
+      "target": 0.69,
+      "paper_target": {
+        "first_generation": 27,
+        "digitization_range": [
+          20,
+          27
+        ]
+      },
+      "searches": 30,
+      "hits_by_generation": {
+        "22": 1,
+        "27": 2,
+        "100": 22
+      },
+      "right_censored_at_100": 8,
+      "median_first_generation": 68
+    },
+    "zelda/open/random": {
+      "initial": {
+        "median": 0.6109447415083575,
+        "quantiles_05_95": [
+          0.5787473261799758,
+          0.6397771835822711
+        ],
+        "paper": 0.5992142330477228,
+        "paper_midrank_percentile": 30.0
+      },
+      "early_auc": {
+        "median": 0.6445822604905007,
+        "quantiles_05_95": [
+          0.6364532910558985,
+          0.6610462962736443
+        ],
+        "paper": 0.6273449507833326,
+        "paper_midrank_percentile": 0.0
+      },
+      "generation_27": {
+        "median": 0.6558155079987732,
+        "quantiles_05_95": [
+          0.6463480391930897,
+          0.6712009803693041
+        ],
+        "paper": 0.6356041036332662,
+        "paper_midrank_percentile": 0.0
+      },
+      "terminal": {
+        "median": 0.6678119429321416,
+        "quantiles_05_95": [
+          0.6528128342021419,
+          0.6802152406143344
+        ],
+        "paper": 0.6619503699371997,
+        "paper_midrank_percentile": 30.0
+      },
+      "target": 0.69,
+      "paper_target": {
+        "first_generation": null,
+        "digitization_range": [
+          null,
+          null
+        ]
+      },
+      "searches": 30,
+      "hits_by_generation": {
+        "22": 0,
+        "27": 0,
+        "100": 0
+      },
+      "right_censored_at_100": 30,
+      "median_first_generation": null
+    }
+  },
+  "heldout_cross_domain": {
+    "periodic": {
+      "maze_ea_minus_random": 0.07047968111649007,
+      "zelda_ea_minus_random": 0.03223121410275655,
+      "maze_minus_zelda": {
+        "difference": 0.03824846701373352,
+        "ci95": [
+          -0.0068484138322386584,
+          0.08532842960851544
+        ]
+      }
+    },
+    "open": {
+      "maze_ea_minus_random": 0.0953478652812237,
+      "zelda_ea_minus_random": 0.05277102396624005,
+      "maze_minus_zelda": {
+        "difference": 0.042576841314983654,
+        "ci95": [
+          -0.017340396243854393,
+          0.10289092245518011
+        ]
+      }
+    }
+  }
+}

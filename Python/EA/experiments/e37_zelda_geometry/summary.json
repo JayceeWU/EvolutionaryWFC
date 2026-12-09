@@ -1,0 +1,201 @@
+{
+  "name": "e37_zelda_geometry",
+  "search": "runs\\go_e17_zelda_symmetry8",
+  "archive": "Python\\EA\\experiments\\e34_input_periodic\\per_seed.csv",
+  "wfc": {
+    "pattern_size": 2,
+    "input_periodic": true,
+    "output_periodic": false,
+    "symmetry": 8,
+    "max_steps": null
+  },
+  "search_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29
+  ],
+  "generation_seeds": [
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59
+  ],
+  "levels_checked": 1800,
+  "elites_checked_against_e34": 60,
+  "max_score_error": 0.0,
+  "metrics": {
+    "walkable_density": "Non-wall tiles divided by all map tiles.",
+    "open_patch_share": "Non-wall tiles in at least one entirely walkable 3\u00d73 window, divided by non-wall tiles.",
+    "straight_corridor_share": "Non-wall tiles with exactly two opposite 4-neighbors, divided by non-wall tiles.",
+    "largest_component_share": "Tiles in the largest 4-connected non-wall component, divided by non-wall tiles."
+  },
+  "policy": "Exploratory geometry proxies. Average successful maps per frozen elite, then compare methods by paired search seed using 10,000 bootstrap draws at seed 2026. Failures have no geometry.",
+  "groups": {
+    "ea": {
+      "statuses": {
+        "success": 899,
+        "contradiction": 1
+      },
+      "walkable_density": {
+        "mean": 0.6611105124521072,
+        "median": 0.6298828125,
+        "std": 0.15784175739710637,
+        "q25": 0.5412434895833333,
+        "q75": 0.7502604166666667,
+        "min": 0.4015625,
+        "max": 0.9475260416666667
+      },
+      "open_patch_share": {
+        "mean": 0.34101780742188337,
+        "median": 0.2634267260020011,
+        "std": 0.28042230874270085,
+        "q25": 0.09737967313996004,
+        "q75": 0.5526344357479841,
+        "min": 0.0,
+        "max": 0.9065805621431734
+      },
+      "straight_corridor_share": {
+        "mean": 0.18416969242579428,
+        "median": 0.1823728763536978,
+        "std": 0.08164462231835325,
+        "q25": 0.15052815215810994,
+        "q75": 0.2198741073329129,
+        "min": 0.03152365069069145,
+        "max": 0.41026658749426265
+      },
+      "largest_component_share": {
+        "mean": 0.7459140867931991,
+        "median": 0.8393005556547324,
+        "std": 0.257079911972754,
+        "q25": 0.612530139521754,
+        "q75": 0.9817833905472341,
+        "min": 0.17780875818400463,
+        "max": 1.0
+      }
+    },
+    "random": {
+      "statuses": {
+        "success": 900
+      },
+      "walkable_density": {
+        "mean": 0.7254904513888889,
+        "median": 0.7079427083333334,
+        "std": 0.11888733265651474,
+        "q25": 0.6576171875,
+        "q75": 0.7718424479166667,
+        "min": 0.5057291666666667,
+        "max": 1.0
+      },
+      "open_patch_share": {
+        "mean": 0.44069770878955516,
+        "median": 0.4461063420760072,
+        "std": 0.2411561305007682,
+        "q25": 0.25131660706451386,
+        "q75": 0.5837123969041941,
+        "min": 0.10340924766013866,
+        "max": 1.0
+      },
+      "straight_corridor_share": {
+        "mean": 0.17312504998405648,
+        "median": 0.17706633050224327,
+        "std": 0.07608688169478985,
+        "q25": 0.13102019539938586,
+        "q75": 0.20567610400240136,
+        "min": 0.0,
+        "max": 0.33646869459125245
+      },
+      "largest_component_share": {
+        "mean": 0.8561449776920061,
+        "median": 0.9019063864317189,
+        "std": 0.14695279131864444,
+        "q25": 0.8114939169662007,
+        "q75": 0.9663573814140799,
+        "min": 0.43245491395723085,
+        "max": 1.0
+      }
+    }
+  },
+  "ea_minus_random": {
+    "walkable_density": {
+      "difference": -0.0643799389367816,
+      "ci95": [
+        -0.14516961132064177,
+        0.010696506076388891
+      ]
+    },
+    "open_patch_share": {
+      "difference": -0.09967990136767176,
+      "ci95": [
+        -0.24450956350821024,
+        0.045274232217797965
+      ]
+    },
+    "straight_corridor_share": {
+      "difference": 0.011044642441737806,
+      "ci95": [
+        -0.025771304233719303,
+        0.04928453290739512
+      ]
+    },
+    "largest_component_share": {
+      "difference": -0.11023089089880697,
+      "ci95": [
+        -0.22013922284665716,
+        -0.009676231397750803
+      ]
+    }
+  }
+}

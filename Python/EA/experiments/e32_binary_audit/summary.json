@@ -1,0 +1,212 @@
+{
+  "name": "e31_binary_saturation_audit",
+  "git": {
+    "commit": "7a2fa30f40e59cfe44ecae60bdd82c13e305de73",
+    "branch": "ewfc-e32-e33",
+    "dirty": true
+  },
+  "engine": {
+    "name": "go",
+    "sha256": "61c9550cdafe7fa8c320855f655f4fd7afc17d50bbf89d521a567cd0ae479967",
+    "python": "3.13.13 (tags/v3.13.13:01104ce, Apr  7 2026, 19:25:48) [MSC v.1944 64 bit (AMD64)]",
+    "numpy": "2.5.4",
+    "benchmark": "0.1.0",
+    "benchmark_source": {
+      "url": "https://github.com/amidos2006/pcg_benchmark.git",
+      "vcs_info": {
+        "vcs": "git",
+        "commit_id": "657aec8b3ad06b033bde4d88f02c3145bb7848fe",
+        "requested_revision": "657aec8b3ad06b033bde4d88f02c3145bb7848fe"
+      }
+    },
+    "source_sha256": {
+      "Python/EA/benchmark_domains.py": "5804dff053a8698d77b03c0edd5f78067a73baf347242463b0ce1ed1fecb1dcd",
+      "Python/EA/search.py": "d048928ebfc26379056190af614ddcedc89eff90e5986b0ef3cb2b980e285e9b",
+      "Python/WFC/core.py": "67c8242a0f20088a32921e03ecd0007695bfac25e026231652b227d89632a4a4",
+      "uv.lock": "2542586e8b65de1d3b4d2c89bc0808e76162f3d0a48947572c000d54af3f1c3a"
+    }
+  },
+  "command": "python -m Python.EA.binary_experiment audit --output runs/e32_binary_search --workers 2",
+  "archive": "runs\\e31_benchmark_domains",
+  "runs_replayed": 120,
+  "evaluation_calls": 120000,
+  "groups": {
+    "sym1/ea": {
+      "runs": 30,
+      "runs_with_hit": 30,
+      "censored_runs": 0,
+      "first_hit_call_conditional": {
+        "mean": 47.1,
+        "median": 33.0,
+        "std": 33.57613239589495,
+        "q25": 21.25,
+        "q75": 75.25,
+        "min": 3.0,
+        "max": 109.0
+      },
+      "full_score_calls": 7272,
+      "distinct_full_score_genotypes_per_run": {
+        "mean": 30.633333333333333,
+        "median": 31.0,
+        "std": 7.413875879427411,
+        "q25": 25.0,
+        "q75": 37.0,
+        "min": 17.0,
+        "max": 44.0
+      },
+      "heldout": {
+        "attempts": 900,
+        "outcomes": {
+          "connected_short": 333,
+          "disconnected_long": 231,
+          "disconnected_short": 160,
+          "pass": 176
+        },
+        "quality_mean": 0.9822628788070575,
+        "generation_success": 1.0,
+        "native_pass": 0.19555555555555557
+      }
+    },
+    "sym1/random": {
+      "runs": 30,
+      "runs_with_hit": 30,
+      "censored_runs": 0,
+      "first_hit_call_conditional": {
+        "mean": 104.23333333333333,
+        "median": 78.0,
+        "std": 114.98019636248476,
+        "q25": 34.25,
+        "q75": 117.5,
+        "min": 3.0,
+        "max": 569.0
+      },
+      "full_score_calls": 387,
+      "distinct_full_score_genotypes_per_run": {
+        "mean": 12.833333333333334,
+        "median": 12.5,
+        "std": 3.7954651303306104,
+        "q25": 10.0,
+        "q75": 15.0,
+        "min": 7.0,
+        "max": 20.0
+      },
+      "heldout": {
+        "attempts": 900,
+        "outcomes": {
+          "connected_short": 259,
+          "disconnected_long": 192,
+          "disconnected_short": 230,
+          "pass": 218,
+          "wfc_contradiction": 1
+        },
+        "quality_mean": 0.980408309673647,
+        "generation_success": 0.9988888888888889,
+        "native_pass": 0.24222222222222223
+      }
+    },
+    "sym8/ea": {
+      "runs": 30,
+      "runs_with_hit": 30,
+      "censored_runs": 0,
+      "first_hit_call_conditional": {
+        "mean": 97.23333333333333,
+        "median": 73.5,
+        "std": 83.26491191105383,
+        "q25": 42.5,
+        "q75": 126.25,
+        "min": 6.0,
+        "max": 326.0
+      },
+      "full_score_calls": 786,
+      "distinct_full_score_genotypes_per_run": {
+        "mean": 10.133333333333333,
+        "median": 9.0,
+        "std": 3.2013885876114583,
+        "q25": 8.0,
+        "q75": 12.0,
+        "min": 5.0,
+        "max": 19.0
+      },
+      "heldout": {
+        "attempts": 900,
+        "outcomes": {
+          "connected_short": 223,
+          "disconnected_long": 214,
+          "disconnected_short": 414,
+          "pass": 49
+        },
+        "quality_mean": 0.9690114483606577,
+        "generation_success": 1.0,
+        "native_pass": 0.05444444444444444
+      }
+    },
+    "sym8/random": {
+      "runs": 30,
+      "runs_with_hit": 25,
+      "censored_runs": 5,
+      "first_hit_call_conditional": {
+        "mean": 233.6,
+        "median": 151.0,
+        "std": 212.88344228708817,
+        "q25": 88.0,
+        "q75": 346.0,
+        "min": 6.0,
+        "max": 926.0
+      },
+      "full_score_calls": 63,
+      "distinct_full_score_genotypes_per_run": {
+        "mean": 2.1,
+        "median": 2.0,
+        "std": 1.468559384794046,
+        "q25": 1.0,
+        "q75": 3.0,
+        "min": 0.0,
+        "max": 5.0
+      },
+      "heldout": {
+        "attempts": 900,
+        "outcomes": {
+          "connected_short": 117,
+          "disconnected_long": 326,
+          "disconnected_short": 402,
+          "pass": 55
+        },
+        "quality_mean": 0.970480266296829,
+        "generation_success": 1.0,
+        "native_pass": 0.06111111111111111
+      }
+    }
+  },
+  "pilot": {
+    "1": {
+      "attempts": 160,
+      "outcomes": {
+        "connected_short": 13,
+        "disconnected_long": 19,
+        "disconnected_short": 124,
+        "pass": 3,
+        "wfc_contradiction": 1
+      },
+      "quality_mean": 0.49986820545852967,
+      "generation_success": 0.99375,
+      "native_pass": 0.01875
+    },
+    "8": {
+      "attempts": 160,
+      "outcomes": {
+        "connected_short": 2,
+        "disconnected_long": 30,
+        "disconnected_short": 128
+      },
+      "quality_mean": 0.4870971183418639,
+      "generation_success": 1.0,
+      "native_pass": 0.0
+    }
+  },
+  "policy": {
+    "first_hit": "1-based raw evaluation; no-hit searches censored at 1,000",
+    "distinct": "unique row-major Binary input IDs that scored exactly 1 in that run",
+    "heldout": "all archived E31 maps on seeds 30\u201359; failures stay in denominator",
+    "pilot": "original no-search RNG2060 32 common inputs and seeds60\u201364, scored natively"
+  }
+}

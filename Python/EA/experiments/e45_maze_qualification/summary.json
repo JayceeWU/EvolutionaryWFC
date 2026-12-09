@@ -1,0 +1,180 @@
+{
+  "name": "e45_maze_qualification",
+  "git": {
+    "commit": "c3cf794f24cdb342e83c92b4988ce4a71d5afb93",
+    "branch": "ewfc-e44-e47",
+    "dirty": true
+  },
+  "manifest": {
+    "preregistration": {
+      "path": "doc/E44-E47-preregistration.md",
+      "commit": "c3cf794f24cdb342e83c92b4988ce4a71d5afb93",
+      "sha256": "4c31f9705031750e483cf8d657e2998412fcf282c01eb86cdb92f72be40a1a90"
+    },
+    "search_config": {
+      "population": 10,
+      "generations": 20,
+      "tournament": 3,
+      "min_mutations": 1,
+      "max_mutations": 5,
+      "std_reference": 0.25,
+      "initial_p": 0.5,
+      "p_decay": 0.9,
+      "p_min": 0.1,
+      "p_max": 1.0,
+      "wfc": {
+        "pattern_size": 2,
+        "input_periodic": true,
+        "output_periodic": false,
+        "symmetry": 8,
+        "max_steps": null
+      },
+      "repeats": 5
+    },
+    "search_seeds": [
+      13000,
+      13001,
+      13002,
+      13003,
+      13004,
+      13005,
+      13006,
+      13007,
+      13008,
+      13009,
+      13010,
+      13011,
+      13012,
+      13013,
+      13014,
+      13015,
+      13016,
+      13017,
+      13018,
+      13019,
+      13020,
+      13021,
+      13022,
+      13023,
+      13024,
+      13025,
+      13026,
+      13027,
+      13028,
+      13029,
+      13030,
+      13031,
+      13032,
+      13033,
+      13034,
+      13035,
+      13036,
+      13037,
+      13038,
+      13039,
+      13040,
+      13041,
+      13042,
+      13043,
+      13044,
+      13045,
+      13046,
+      13047,
+      13048,
+      13049,
+      13050,
+      13051,
+      13052,
+      13053,
+      13054,
+      13055,
+      13056,
+      13057,
+      13058,
+      13059
+    ],
+    "generation_seed_start": 14000,
+    "generation_attempts_per_elite": 200,
+    "go_program_sha256": {
+      "mazequalification": "1f9b7d86383da022334892161cdc9ce009ae94770dce0df24490bb2718448c2c",
+      "finalquality": "9c822d5beba28ca74944b790cc80f2177289b1a2143711d5ce87766bf3f63fbb"
+    }
+  },
+  "primary": {
+    "strategy": "shaped",
+    "baseline": "paper",
+    "metric": "path_32",
+    "practical_difference": 0.01,
+    "observed_difference": -8.333333333333333e-05
+  },
+  "groups": {
+    "paper": {
+      "search_runs": 60,
+      "search_evaluations": 60000,
+      "training_hits": 2,
+      "generation_attempts": 12000,
+      "counts": {
+        "generated": 12000,
+        "connected": 9137,
+        "path_16": 2936,
+        "path_24": 76,
+        "path_32": 1
+      },
+      "rates": {
+        "generated": 1.0,
+        "connected": 0.7614166666666666,
+        "path_16": 0.24466666666666667,
+        "path_24": 0.006333333333333333,
+        "path_32": 8.333333333333333e-05
+      },
+      "elites_with_qualifying_map": 1,
+      "heldout_mean_paper_score": 0.7023573492997319
+    },
+    "strict": {
+      "search_runs": 60,
+      "search_evaluations": 60000,
+      "training_hits": 0,
+      "generation_attempts": 12000,
+      "counts": {
+        "generated": 12000,
+        "connected": 724,
+        "path_16": 167,
+        "path_24": 13,
+        "path_32": 0
+      },
+      "rates": {
+        "generated": 1.0,
+        "connected": 0.060333333333333336,
+        "path_16": 0.013916666666666667,
+        "path_24": 0.0010833333333333333,
+        "path_32": 0.0
+      },
+      "elites_with_qualifying_map": 0,
+      "heldout_mean_paper_score": 0.21182706389985012,
+      "any_hit_block_probability_upper95": 0.04870291331009746
+    },
+    "shaped": {
+      "search_runs": 60,
+      "search_evaluations": 60000,
+      "training_hits": 0,
+      "generation_attempts": 12000,
+      "counts": {
+        "generated": 12000,
+        "connected": 8536,
+        "path_16": 2924,
+        "path_24": 97,
+        "path_32": 0
+      },
+      "rates": {
+        "generated": 1.0,
+        "connected": 0.7113333333333334,
+        "path_16": 0.24366666666666667,
+        "path_24": 0.008083333333333333,
+        "path_32": 0.0
+      },
+      "elites_with_qualifying_map": 0,
+      "heldout_mean_paper_score": 0.6922876636990832,
+      "any_hit_block_probability_upper95": 0.04870291331009746
+    }
+  }
+}

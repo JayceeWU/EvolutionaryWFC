@@ -1,0 +1,70 @@
+{
+  "name": "e26_cost_amortization",
+  "command": "python -m Python.EA.cost --go .cache/cost.exe --go-scorer runs/e24_search_shards/finalquality.exe --output runs/e26_cost_amortization --workers 4",
+  "git": {
+    "commit": "c1fd4f3f32ceebe150d5afe2e6d3b0f31837ca23",
+    "branch": "global-processing",
+    "dirty": true
+  },
+  "started": "2026-11-26T20:40:21-08:00",
+  "note": "Go single-process timings and cost at the 1,000-call search budget",
+  "output": "runs/e26_cost_amortization/result",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "cpu": "Intel64 Family 6 Model 197 Stepping 2, GenuineIntel",
+  "timed_search_seeds": [
+    0,
+    6,
+    12,
+    18,
+    24
+  ],
+  "timed_generation_seeds": [
+    30,
+    44,
+    59
+  ],
+  "qualified_generation_seeds": [
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59
+  ],
+  "repetitions": 5,
+  "warmup_passes": 1,
+  "budget": 1000,
+  "search_setup": "mean of five search seeds; T extrapolates from 256 uniformly sampled genotype IDs (rng 2026)",
+  "attempt_cost": "mean of five timed passes over fixed genotype and generation-seed samples",
+  "expected_levels": "per fixed WFC exemplar: setup/N + mean attempt cost/p; direct: fresh search and check per attempt",
+  "zero_success": "no finite point estimate; excluded from finite medians and counted in support share",
+  "headline": {
+    "condition_metrics": 268,
+    "per_exemplar_metrics": 16620,
+    "timed_jobs": 228
+  }
+}

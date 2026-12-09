@@ -1,0 +1,1108 @@
+{
+  "name": "e12_representation_comparison",
+  "command": "python -m Python.EA.compare_representations --go-root runs/direct_validation_20261115 --output runs/e12_representation_comparison",
+  "note": "Frozen 1000-evaluation representation comparison; no post-evaluation reselection",
+  "started": "2026-11-16T02:35:28.640810+00:00",
+  "finished": "2026-11-16T02:36:47.319662+00:00",
+  "git": {
+    "commit": "bdc04bdc045887e710b1407af55be9ae7b33fa86",
+    "branch": "main",
+    "dirty": true
+  },
+  "domain": "maze+zelda",
+  "search_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29
+  ],
+  "generation_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29
+  ],
+  "budget": 1000,
+  "output": "runs\\e12_representation_comparison",
+  "sources": {
+    "wfc_maze": {
+      "python": {
+        "directory": "runs\\python_validation_20261113_e02_maze_path32",
+        "summary_sha256": "0e39272f52d10a4e8c87af66c10359c0d9eb69392f1dde08bc9cb409799ff338",
+        "command": "python -m Python.EA --seed-range 0 30 --output runs/python_validation_20261113_e02_maze_path32 --record-dir runs/validation_20261113_reference_records --note 'Rebuild missing full E02 records for exact Go parity verification; preserve historical experiment'",
+        "git": {
+          "commit": "0170f1eb0a04c3ad7fe7c460d9789ca30d991725",
+          "branch": "main",
+          "dirty": true
+        },
+        "environment": {
+          "python": "3.13.13",
+          "numpy": "2.5.4",
+          "pillow": "12.3.0",
+          "pcg-benchmark": "0.1.0"
+        }
+      },
+      "go": {
+        "directory": "runs\\direct_validation_20261115\\e02_maze_path32",
+        "summary_sha256": "4876e95ab42d0b2fb64e0de422c7fa91f0b6358f4bda4390c3d0b444c59944d1",
+        "command": "go run ./cmd/ea -seed-range 0:30 -output ..\\runs\\direct_validation_20261115\\e02_maze_path32",
+        "environment": {
+          "go": "go1.26.5",
+          "implementation": "ewfc-go 0.1.0"
+        }
+      }
+    },
+    "wfc_maze_nonperiodic": {
+      "python": {
+        "directory": "runs\\python_validation_20261113_e03_maze_path32_nonperiodic_input",
+        "summary_sha256": "a5926b5336e79204879501af3f20bfccff60ff3cacc6c87cea541e807d7f226e",
+        "command": "python -m Python.EA --seed-range 0 30 --no-input-periodic --output runs/python_validation_20261113_e03_maze_path32_nonperiodic_input --record-dir runs/validation_20261113_reference_records --note 'Rebuild missing full E03 records for exact Go parity verification; preserve historical experiment'",
+        "git": {
+          "commit": "0170f1eb0a04c3ad7fe7c460d9789ca30d991725",
+          "branch": "main",
+          "dirty": true
+        },
+        "environment": {
+          "python": "3.13.13",
+          "numpy": "2.5.4",
+          "pillow": "12.3.0",
+          "pcg-benchmark": "0.1.0"
+        }
+      },
+      "go": {
+        "directory": "runs\\direct_validation_20261115\\e03_maze_path32_nonperiodic_input",
+        "summary_sha256": "648eae0fe6583eedd192ad6f3a7f42229f75b4380b29f75cc00bb2fc9074ee5c",
+        "command": "go run ./cmd/ea -input-periodic=false -seed-range 0:30 -output ..\\runs\\direct_validation_20261115\\e03_maze_path32_nonperiodic_input",
+        "environment": {
+          "go": "go1.26.5",
+          "implementation": "ewfc-go 0.1.0"
+        }
+      }
+    },
+    "wfc_zelda": {
+      "python": {
+        "directory": "runs\\e04_zelda",
+        "summary_sha256": "c39c7a6cf915637df37979e2856f3f3c0ea533b39278a77cadd16ce0e92cb2c5",
+        "command": "python -m Python.EA --domain zelda --seed-range 0 30 --output runs/e04_zelda --note 'Paper Zelda score: 8 tiles (bat, scorpion, spider as in Fig. 1), enemies 1-25, Rplay path target 128 = 16x16/2'",
+        "git": {
+          "commit": "206fdda798f21bfc4fc2f7358b795e8227b148fb",
+          "branch": "main",
+          "dirty": true
+        },
+        "environment": {
+          "python": "3.13.13",
+          "numpy": "2.5.4",
+          "pillow": "12.3.0",
+          "pcg-benchmark": "0.1.0"
+        }
+      },
+      "go": {
+        "directory": "runs\\direct_validation_20261115\\e04_zelda",
+        "summary_sha256": "d5b8cc6abfb93b0040bf013ad79c4c4b4c93b36a3ad1c9920036062268005258",
+        "command": "go run ./cmd/ea -domain zelda -seed-range 0:30 -output ..\\runs\\direct_validation_20261115\\e04_zelda",
+        "environment": {
+          "go": "go1.26.5",
+          "implementation": "ewfc-go 0.1.0"
+        }
+      }
+    },
+    "direct_maze": {
+      "python": {
+        "directory": "runs\\e10_direct_maze",
+        "summary_sha256": "5bc41449e384988e30dd2a3f8cd4d56bdabf8c7253edec0cd58daf08254daf6a",
+        "command": "python -m Python.EA --representation direct --domain maze --seed-range 0 30 --output runs/e10_direct_maze --note 'Direct 8x8 Maze EA and random search; 1000 scores, unchanged mutation rules; no WFC or repair'",
+        "git": {
+          "commit": "bdc04bdc045887e710b1407af55be9ae7b33fa86",
+          "branch": "main",
+          "dirty": true
+        },
+        "environment": {
+          "python": "3.13.13",
+          "numpy": "2.5.4",
+          "pillow": "12.3.0",
+          "pcg-benchmark": "0.1.0"
+        }
+      },
+      "go": {
+        "directory": "runs\\direct_validation_20261115\\e10_direct_maze",
+        "summary_sha256": "6866d296ced88e8de088d4b216592b24988c8b9a8ff79e0828355d33d5ac4c54",
+        "command": "go run ./cmd/ea -representation direct -seed-range 0:30 -output ..\\runs\\direct_validation_20261115\\e10_direct_maze",
+        "environment": {
+          "go": "go1.26.5",
+          "implementation": "ewfc-go 0.1.0"
+        }
+      }
+    },
+    "direct_zelda": {
+      "python": {
+        "directory": "runs\\e11_direct_zelda",
+        "summary_sha256": "3672ef83a32d68c4113db5b22c5822f16583724d8d9e56d79d9af74c7be44a24",
+        "command": "python -m Python.EA --representation direct --domain zelda --seed-range 0 30 --output runs/e11_direct_zelda --note 'Direct 16x16 eight-tile Zelda EA and random search; 1000 scores, unchanged mutation rules; no WFC or repair'",
+        "git": {
+          "commit": "bdc04bdc045887e710b1407af55be9ae7b33fa86",
+          "branch": "main",
+          "dirty": true
+        },
+        "environment": {
+          "python": "3.13.13",
+          "numpy": "2.5.4",
+          "pillow": "12.3.0",
+          "pcg-benchmark": "0.1.0"
+        }
+      },
+      "go": {
+        "directory": "runs\\direct_validation_20261115\\e11_direct_zelda",
+        "summary_sha256": "96b757ce29f99b115bc43eb41e468b18f307d92db0b8e030006d98b549b5d0fa",
+        "command": "go run ./cmd/ea -representation direct -domain zelda -seed-range 0:30 -output ..\\runs\\direct_validation_20261115\\e11_direct_zelda",
+        "environment": {
+          "go": "go1.26.5",
+          "implementation": "ewfc-go 0.1.0"
+        }
+      }
+    },
+    "enumeration_maze": {
+      "directory": "runs\\maze_enumeration_path32_seeds_0_29",
+      "summary_sha256": "43868f36c7e0de35d3aedbbf9993154cbb03d651cb2c48d3bd2c485fa5cc90fd",
+      "command": "go run ./cmd/enumerate -output ../runs/maze_enumeration_path32_seeds_0_29",
+      "environment": {
+        "go": "go1.26.5",
+        "implementation": "ewfc-go 0.1.0",
+        "os": "windows/amd64"
+      },
+      "scores_sha256": "428f6cbd8cc0f734704f105f9239ba46a35de740d8e7d528f7d19dfd4675b593"
+    },
+    "enumeration_maze_nonperiodic": {
+      "directory": "runs\\maze_enumeration_path32_nonperiodic_seeds_0_29",
+      "summary_sha256": "84166fd9298dffed4af3c945d2937b00d14d86c6437a37682c97bd63b8fd3a71",
+      "command": "go run ./cmd/enumerate -input-periodic=false -output ../runs/maze_enumeration_path32_nonperiodic_seeds_0_29",
+      "environment": {
+        "go": "go1.26.5",
+        "implementation": "ewfc-go 0.1.0",
+        "os": "windows/amd64"
+      },
+      "scores_sha256": "4e89809239223c9213ebdab1fe647d26a93acdf54f41df93b99ef2f9ce3b272f"
+    }
+  },
+  "parity": {
+    "wfc_maze": {
+      "passed": true,
+      "runs_compared": 60,
+      "domain": "maze-path32",
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29
+      ],
+      "config": {
+        "population": 10,
+        "generations": 100,
+        "tournament": 3,
+        "min_mutations": 1,
+        "max_mutations": 5,
+        "std_reference": 0.25,
+        "initial_p": 0.5,
+        "p_decay": 0.9,
+        "p_min": 0.1,
+        "p_max": 1.0,
+        "wfc": {
+          "pattern_size": 2,
+          "input_periodic": true,
+          "output_periodic": false,
+          "symmetry": 1,
+          "max_steps": null
+        }
+      },
+      "results": {
+        "ea": {
+          "final_best": {
+            "mean": 0.9291666665429688,
+            "median": 0.9218749998681641,
+            "std": 0.033689503404698916,
+            "min": 0.8749999998828125,
+            "max": 1.0
+          },
+          "mean_success_rate": 1.0
+        },
+        "random": {
+          "final_best": {
+            "mean": 0.9016010800953002,
+            "median": 0.8906249998779296,
+            "std": 0.02933690407294273,
+            "min": 0.8449074065162305,
+            "max": 0.9687499998535156
+          },
+          "mean_success_rate": 1.0
+        }
+      },
+      "sources": {
+        "python": {
+          "directory": "runs\\python_validation_20261113_e02_maze_path32",
+          "summary_sha256": "0e39272f52d10a4e8c87af66c10359c0d9eb69392f1dde08bc9cb409799ff338",
+          "command": "python -m Python.EA --seed-range 0 30 --output runs/python_validation_20261113_e02_maze_path32 --record-dir runs/validation_20261113_reference_records --note 'Rebuild missing full E02 records for exact Go parity verification; preserve historical experiment'",
+          "git": {
+            "commit": "0170f1eb0a04c3ad7fe7c460d9789ca30d991725",
+            "branch": "main",
+            "dirty": true
+          },
+          "environment": {
+            "python": "3.13.13",
+            "numpy": "2.5.4",
+            "pillow": "12.3.0",
+            "pcg-benchmark": "0.1.0"
+          }
+        },
+        "go": {
+          "directory": "runs\\direct_validation_20261115\\e02_maze_path32",
+          "summary_sha256": "4876e95ab42d0b2fb64e0de422c7fa91f0b6358f4bda4390c3d0b444c59944d1",
+          "command": "go run ./cmd/ea -seed-range 0:30 -output ..\\runs\\direct_validation_20261115\\e02_maze_path32",
+          "environment": {
+            "go": "go1.26.5",
+            "implementation": "ewfc-go 0.1.0"
+          }
+        }
+      },
+      "policy": {
+        "run_comparison": "exact",
+        "summary_absolute_tolerance": 1e-12,
+        "ignored_fields": [
+          "elapsed_seconds",
+          "mean_elapsed_seconds"
+        ]
+      },
+      "max_summary_abs_difference": 1.1102230246251565e-16,
+      "differences": []
+    },
+    "wfc_maze_nonperiodic": {
+      "passed": true,
+      "runs_compared": 60,
+      "domain": "maze-path32",
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29
+      ],
+      "config": {
+        "population": 10,
+        "generations": 100,
+        "tournament": 3,
+        "min_mutations": 1,
+        "max_mutations": 5,
+        "std_reference": 0.25,
+        "initial_p": 0.5,
+        "p_decay": 0.9,
+        "p_min": 0.1,
+        "p_max": 1.0,
+        "wfc": {
+          "pattern_size": 2,
+          "input_periodic": false,
+          "output_periodic": false,
+          "symmetry": 1,
+          "max_steps": null
+        }
+      },
+      "results": {
+        "ea": {
+          "final_best": {
+            "mean": 0.8937885801029499,
+            "median": 0.9062499998730469,
+            "std": 0.029752625185173902,
+            "min": 0.8281249998974609,
+            "max": 1.0
+          },
+          "mean_success_rate": 0.9802666666666666
+        },
+        "random": {
+          "final_best": {
+            "mean": 0.8729552467761269,
+            "median": 0.8749999998828125,
+            "std": 0.03224812502902311,
+            "min": 0.8281249998974609,
+            "max": 0.9531249998583984
+          },
+          "mean_success_rate": 0.9524
+        }
+      },
+      "sources": {
+        "python": {
+          "directory": "runs\\python_validation_20261113_e03_maze_path32_nonperiodic_input",
+          "summary_sha256": "a5926b5336e79204879501af3f20bfccff60ff3cacc6c87cea541e807d7f226e",
+          "command": "python -m Python.EA --seed-range 0 30 --no-input-periodic --output runs/python_validation_20261113_e03_maze_path32_nonperiodic_input --record-dir runs/validation_20261113_reference_records --note 'Rebuild missing full E03 records for exact Go parity verification; preserve historical experiment'",
+          "git": {
+            "commit": "0170f1eb0a04c3ad7fe7c460d9789ca30d991725",
+            "branch": "main",
+            "dirty": true
+          },
+          "environment": {
+            "python": "3.13.13",
+            "numpy": "2.5.4",
+            "pillow": "12.3.0",
+            "pcg-benchmark": "0.1.0"
+          }
+        },
+        "go": {
+          "directory": "runs\\direct_validation_20261115\\e03_maze_path32_nonperiodic_input",
+          "summary_sha256": "648eae0fe6583eedd192ad6f3a7f42229f75b4380b29f75cc00bb2fc9074ee5c",
+          "command": "go run ./cmd/ea -input-periodic=false -seed-range 0:30 -output ..\\runs\\direct_validation_20261115\\e03_maze_path32_nonperiodic_input",
+          "environment": {
+            "go": "go1.26.5",
+            "implementation": "ewfc-go 0.1.0"
+          }
+        }
+      },
+      "policy": {
+        "run_comparison": "exact",
+        "summary_absolute_tolerance": 1e-12,
+        "ignored_fields": [
+          "elapsed_seconds",
+          "mean_elapsed_seconds"
+        ]
+      },
+      "max_summary_abs_difference": 1.7763568394002505e-14,
+      "differences": []
+    },
+    "wfc_zelda": {
+      "passed": true,
+      "runs_compared": 60,
+      "domain": "zelda-8tiles-enemies1to25-path128",
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29
+      ],
+      "config": {
+        "population": 10,
+        "generations": 100,
+        "tournament": 3,
+        "min_mutations": 1,
+        "max_mutations": 5,
+        "std_reference": 0.25,
+        "initial_p": 0.5,
+        "p_decay": 0.9,
+        "p_min": 0.1,
+        "p_max": 1.0,
+        "wfc": {
+          "pattern_size": 2,
+          "input_periodic": true,
+          "output_periodic": false,
+          "symmetry": 1,
+          "max_steps": null
+        }
+      },
+      "results": {
+        "ea": {
+          "final_best": {
+            "mean": 0.6926542585632033,
+            "median": 0.6927941176267531,
+            "std": 0.017752275510986328,
+            "min": 0.6684313725296692,
+            "max": 0.7749999999999999
+          },
+          "mean_success_rate": 0.9948
+        },
+        "random": {
+          "final_best": {
+            "mean": 0.6417638145916714,
+            "median": 0.6409402851791894,
+            "std": 0.00842377432059867,
+            "min": 0.6297326202955181,
+            "max": 0.6581372548830141
+          },
+          "mean_success_rate": 0.9995666666666667
+        }
+      },
+      "sources": {
+        "python": {
+          "directory": "runs\\e04_zelda",
+          "summary_sha256": "c39c7a6cf915637df37979e2856f3f3c0ea533b39278a77cadd16ce0e92cb2c5",
+          "command": "python -m Python.EA --domain zelda --seed-range 0 30 --output runs/e04_zelda --note 'Paper Zelda score: 8 tiles (bat, scorpion, spider as in Fig. 1), enemies 1-25, Rplay path target 128 = 16x16/2'",
+          "git": {
+            "commit": "206fdda798f21bfc4fc2f7358b795e8227b148fb",
+            "branch": "main",
+            "dirty": true
+          },
+          "environment": {
+            "python": "3.13.13",
+            "numpy": "2.5.4",
+            "pillow": "12.3.0",
+            "pcg-benchmark": "0.1.0"
+          }
+        },
+        "go": {
+          "directory": "runs\\direct_validation_20261115\\e04_zelda",
+          "summary_sha256": "d5b8cc6abfb93b0040bf013ad79c4c4b4c93b36a3ad1c9920036062268005258",
+          "command": "go run ./cmd/ea -domain zelda -seed-range 0:30 -output ..\\runs\\direct_validation_20261115\\e04_zelda",
+          "environment": {
+            "go": "go1.26.5",
+            "implementation": "ewfc-go 0.1.0"
+          }
+        }
+      },
+      "policy": {
+        "run_comparison": "exact",
+        "summary_absolute_tolerance": 1e-12,
+        "ignored_fields": [
+          "elapsed_seconds",
+          "mean_elapsed_seconds"
+        ]
+      },
+      "max_summary_abs_difference": 2.55351295663786e-15,
+      "differences": []
+    },
+    "direct_maze": {
+      "passed": true,
+      "runs_compared": 60,
+      "domain": "direct-maze-path32",
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29
+      ],
+      "config": {
+        "population": 10,
+        "generations": 100,
+        "tournament": 3,
+        "min_mutations": 1,
+        "max_mutations": 5,
+        "std_reference": 0.25,
+        "initial_p": 0.5,
+        "p_decay": 0.9,
+        "p_min": 0.1,
+        "p_max": 1.0,
+        "wfc": {
+          "pattern_size": 2,
+          "input_periodic": true,
+          "output_periodic": false,
+          "symmetry": 1,
+          "max_steps": null
+        }
+      },
+      "results": {
+        "ea": {
+          "final_best": {
+            "mean": 0.9552083332171224,
+            "median": 0.9531249998583984,
+            "std": 0.03169817514085741,
+            "min": 0.9062499998730469,
+            "max": 1.0
+          },
+          "mean_success_rate": 1.0
+        },
+        "random": {
+          "final_best": {
+            "mean": 0.809722221890416,
+            "median": 0.8052662032166114,
+            "std": 0.04937316064978051,
+            "min": 0.7042824065601758,
+            "max": 0.9062499998730469
+          },
+          "mean_success_rate": 1.0
+        }
+      },
+      "sources": {
+        "python": {
+          "directory": "runs\\e10_direct_maze",
+          "summary_sha256": "5bc41449e384988e30dd2a3f8cd4d56bdabf8c7253edec0cd58daf08254daf6a",
+          "command": "python -m Python.EA --representation direct --domain maze --seed-range 0 30 --output runs/e10_direct_maze --note 'Direct 8x8 Maze EA and random search; 1000 scores, unchanged mutation rules; no WFC or repair'",
+          "git": {
+            "commit": "bdc04bdc045887e710b1407af55be9ae7b33fa86",
+            "branch": "main",
+            "dirty": true
+          },
+          "environment": {
+            "python": "3.13.13",
+            "numpy": "2.5.4",
+            "pillow": "12.3.0",
+            "pcg-benchmark": "0.1.0"
+          }
+        },
+        "go": {
+          "directory": "runs\\direct_validation_20261115\\e10_direct_maze",
+          "summary_sha256": "6866d296ced88e8de088d4b216592b24988c8b9a8ff79e0828355d33d5ac4c54",
+          "command": "go run ./cmd/ea -representation direct -seed-range 0:30 -output ..\\runs\\direct_validation_20261115\\e10_direct_maze",
+          "environment": {
+            "go": "go1.26.5",
+            "implementation": "ewfc-go 0.1.0"
+          }
+        }
+      },
+      "policy": {
+        "run_comparison": "exact",
+        "summary_absolute_tolerance": 1e-12,
+        "ignored_fields": [
+          "elapsed_seconds",
+          "mean_elapsed_seconds"
+        ]
+      },
+      "max_summary_abs_difference": 2.220446049250313e-16,
+      "differences": []
+    },
+    "direct_zelda": {
+      "passed": true,
+      "runs_compared": 60,
+      "domain": "direct-zelda-8tiles-enemies1to25-path128",
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29
+      ],
+      "config": {
+        "population": 10,
+        "generations": 100,
+        "tournament": 3,
+        "min_mutations": 1,
+        "max_mutations": 5,
+        "std_reference": 0.25,
+        "initial_p": 0.5,
+        "p_decay": 0.9,
+        "p_min": 0.1,
+        "p_max": 1.0,
+        "wfc": {
+          "pattern_size": 2,
+          "input_periodic": true,
+          "output_periodic": false,
+          "symmetry": 1,
+          "max_steps": null
+        }
+      },
+      "results": {
+        "ea": {
+          "final_best": {
+            "mean": 0.6201226975389502,
+            "median": 0.6189260249305601,
+            "std": 0.004357389321015429,
+            "min": 0.6123351158399125,
+            "max": 0.6281907308125497
+          },
+          "mean_success_rate": 1.0
+        },
+        "random": {
+          "final_best": {
+            "mean": 0.5994456327745371,
+            "median": 0.5989349375873788,
+            "std": 0.0020511200545603224,
+            "min": 0.5964260249315103,
+            "max": 0.605303030278728
+          },
+          "mean_success_rate": 1.0
+        }
+      },
+      "sources": {
+        "python": {
+          "directory": "runs\\e11_direct_zelda",
+          "summary_sha256": "3672ef83a32d68c4113db5b22c5822f16583724d8d9e56d79d9af74c7be44a24",
+          "command": "python -m Python.EA --representation direct --domain zelda --seed-range 0 30 --output runs/e11_direct_zelda --note 'Direct 16x16 eight-tile Zelda EA and random search; 1000 scores, unchanged mutation rules; no WFC or repair'",
+          "git": {
+            "commit": "bdc04bdc045887e710b1407af55be9ae7b33fa86",
+            "branch": "main",
+            "dirty": true
+          },
+          "environment": {
+            "python": "3.13.13",
+            "numpy": "2.5.4",
+            "pillow": "12.3.0",
+            "pcg-benchmark": "0.1.0"
+          }
+        },
+        "go": {
+          "directory": "runs\\direct_validation_20261115\\e11_direct_zelda",
+          "summary_sha256": "96b757ce29f99b115bc43eb41e468b18f307d92db0b8e030006d98b549b5d0fa",
+          "command": "go run ./cmd/ea -representation direct -domain zelda -seed-range 0:30 -output ..\\runs\\direct_validation_20261115\\e11_direct_zelda",
+          "environment": {
+            "go": "go1.26.5",
+            "implementation": "ewfc-go 0.1.0"
+          }
+        }
+      },
+      "policy": {
+        "run_comparison": "exact",
+        "summary_absolute_tolerance": 1e-12,
+        "ignored_fields": [
+          "elapsed_seconds",
+          "mean_elapsed_seconds"
+        ]
+      },
+      "max_summary_abs_difference": 2.220446049250313e-16,
+      "differences": []
+    }
+  },
+  "groups": {
+    "Maze periodic": {
+      "wfc_optimum": 0.7642939812730752,
+      "methods": {
+        "wfc_ea": {
+          "search_best": {
+            "mean": 0.9291666665429688,
+            "median": 0.9218749998681641,
+            "std": 0.03368950340469891,
+            "q25": 0.9062499998730469,
+            "q75": 0.9374999998632813,
+            "min": 0.8749999998828125,
+            "max": 1.0
+          },
+          "final_quality": {
+            "mean": 0.6654501024812853,
+            "median": 0.6818094132682482,
+            "std": 0.07790824300875916,
+            "q25": 0.6654706785375035,
+            "q75": 0.6944830242733219,
+            "min": 0.31749614168319706,
+            "max": 0.7370177468133992
+          },
+          "within_seed_std_median": 0.0920593794068908,
+          "generation_success_rate_mean": 1.0
+        },
+        "wfc_random": {
+          "search_best": {
+            "mean": 0.9016010800953003,
+            "median": 0.8906249998779296,
+            "std": 0.029336904072942725,
+            "q25": 0.8749999998828125,
+            "q75": 0.9218749998681641,
+            "min": 0.8449074065162305,
+            "max": 0.9687499998535156
+          },
+          "final_quality": {
+            "mean": 0.6024202670486904,
+            "median": 0.6437596444993282,
+            "std": 0.12298324683288943,
+            "q25": 0.5467785488821653,
+            "q75": 0.6927131554526442,
+            "min": 0.26057098743796175,
+            "max": 0.7364583332594402
+          },
+          "within_seed_std_median": 0.11714246979484275,
+          "generation_success_rate_mean": 1.0
+        },
+        "direct_ea": {
+          "search_best": {
+            "mean": 0.9552083332171224,
+            "median": 0.9531249998583984,
+            "std": 0.03169817514085741,
+            "q25": 0.9257812498669434,
+            "q75": 0.9843749998486329,
+            "min": 0.9062499998730469,
+            "max": 1.0
+          },
+          "final_quality": {
+            "mean": 0.9552083332171224,
+            "median": 0.9531249998583984,
+            "std": 0.03169817514085741,
+            "q25": 0.9257812498669434,
+            "q75": 0.9843749998486329,
+            "min": 0.9062499998730469,
+            "max": 1.0
+          },
+          "within_seed_std_median": 0.0,
+          "generation_success_rate_mean": 1.0
+        },
+        "direct_random": {
+          "search_best": {
+            "mean": 0.809722221890416,
+            "median": 0.8052662032166114,
+            "std": 0.04937316064978051,
+            "q25": 0.7812499999121094,
+            "q75": 0.8398437498937988,
+            "min": 0.7042824065601758,
+            "max": 0.9062499998730469
+          },
+          "final_quality": {
+            "mean": 0.809722221890416,
+            "median": 0.8052662032166114,
+            "std": 0.04937316064978051,
+            "q25": 0.7812499999121094,
+            "q75": 0.8398437498937988,
+            "min": 0.7042824065601758,
+            "max": 0.9062499998730469
+          },
+          "within_seed_std_median": 0.0,
+          "generation_success_rate_mean": 1.0
+        }
+      }
+    },
+    "Maze nonperiodic": {
+      "wfc_optimum": 0.7860146603522212,
+      "methods": {
+        "wfc_ea": {
+          "search_best": {
+            "mean": 0.8937885801029499,
+            "median": 0.9062499998730469,
+            "std": 0.029752625185173902,
+            "q25": 0.8749999998828125,
+            "q75": 0.9062499998730469,
+            "min": 0.8281249998974609,
+            "max": 1.0
+          },
+          "final_quality": {
+            "mean": 0.6835474532589825,
+            "median": 0.698292823506492,
+            "std": 0.062374652305954015,
+            "q25": 0.6722318668675363,
+            "q75": 0.7160011569862013,
+            "min": 0.38807870343841766,
+            "max": 0.7475501541391759
+          },
+          "within_seed_std_median": 0.09689735342973244,
+          "generation_success_rate_mean": 1.0
+        },
+        "wfc_random": {
+          "search_best": {
+            "mean": 0.8729552467761271,
+            "median": 0.8749999998828125,
+            "std": 0.03224812502902311,
+            "q25": 0.8437499998925782,
+            "q75": 0.9023437498742676,
+            "min": 0.8281249998974609,
+            "max": 0.9531249998583984
+          },
+          "final_quality": {
+            "mean": 0.6600880910793747,
+            "median": 0.6759741506680305,
+            "std": 0.07620933845974766,
+            "q25": 0.6437596445275882,
+            "q75": 0.708521411550519,
+            "min": 0.4102623453421791,
+            "max": 0.7505979936966225
+          },
+          "within_seed_std_median": 0.10226251389142872,
+          "generation_success_rate_mean": 0.9977777777777778
+        },
+        "direct_ea": {
+          "search_best": {
+            "mean": 0.9552083332171224,
+            "median": 0.9531249998583984,
+            "std": 0.03169817514085741,
+            "q25": 0.9257812498669434,
+            "q75": 0.9843749998486329,
+            "min": 0.9062499998730469,
+            "max": 1.0
+          },
+          "final_quality": {
+            "mean": 0.9552083332171224,
+            "median": 0.9531249998583984,
+            "std": 0.03169817514085741,
+            "q25": 0.9257812498669434,
+            "q75": 0.9843749998486329,
+            "min": 0.9062499998730469,
+            "max": 1.0
+          },
+          "within_seed_std_median": 0.0,
+          "generation_success_rate_mean": 1.0
+        },
+        "direct_random": {
+          "search_best": {
+            "mean": 0.809722221890416,
+            "median": 0.8052662032166114,
+            "std": 0.04937316064978051,
+            "q25": 0.7812499999121094,
+            "q75": 0.8398437498937988,
+            "min": 0.7042824065601758,
+            "max": 0.9062499998730469
+          },
+          "final_quality": {
+            "mean": 0.809722221890416,
+            "median": 0.8052662032166114,
+            "std": 0.04937316064978051,
+            "q25": 0.7812499999121094,
+            "q75": 0.8398437498937988,
+            "min": 0.7042824065601758,
+            "max": 0.9062499998730469
+          },
+          "within_seed_std_median": 0.0,
+          "generation_success_rate_mean": 1.0
+        }
+      }
+    },
+    "Zelda": {
+      "wfc_optimum": null,
+      "methods": {
+        "wfc_ea": {
+          "search_best": {
+            "mean": 0.6926542585632034,
+            "median": 0.6927941176267531,
+            "std": 0.017752275510986324,
+            "q25": 0.6840441176270963,
+            "q75": 0.6986274509667204,
+            "min": 0.6684313725296692,
+            "max": 0.7749999999999999
+          },
+          "final_quality": {
+            "mean": 0.6478089587462904,
+            "median": 0.6606421568439291,
+            "std": 0.034661247112701694,
+            "q25": 0.6353815359296008,
+            "q75": 0.6709344919555726,
+            "min": 0.5226209150174462,
+            "max": 0.6781307189345177
+          },
+          "within_seed_std_median": 0.028083482746707536,
+          "generation_success_rate_mean": 0.9888888888888888
+        },
+        "wfc_random": {
+          "search_best": {
+            "mean": 0.6417638145916714,
+            "median": 0.6409402851791894,
+            "std": 0.008423774320598668,
+            "q25": 0.6361764705701498,
+            "q75": 0.6512477718097858,
+            "min": 0.6297326202955181,
+            "max": 0.6581372548830141
+          },
+          "final_quality": {
+            "mean": 0.6396992473505644,
+            "median": 0.6407130124519502,
+            "std": 0.00878019502859373,
+            "q25": 0.6308923796537118,
+            "q75": 0.6431486927846983,
+            "min": 0.6204587046689986,
+            "max": 0.65285710038963
+          },
+          "within_seed_std_median": 0.00012319004460282677,
+          "generation_success_rate_mean": 1.0
+        },
+        "direct_ea": {
+          "search_best": {
+            "mean": 0.6201226975389502,
+            "median": 0.6189260249305601,
+            "std": 0.004357389321015429,
+            "q25": 0.6171390374083516,
+            "q75": 0.6242580213652732,
+            "min": 0.6123351158399125,
+            "max": 0.6281907308125497
+          },
+          "final_quality": {
+            "mean": 0.6201226975389502,
+            "median": 0.6189260249305601,
+            "std": 0.004357389321015429,
+            "q25": 0.6171390374083516,
+            "q75": 0.6242580213652732,
+            "min": 0.6123351158399125,
+            "max": 0.6281907308125497
+          },
+          "within_seed_std_median": 0.0,
+          "generation_success_rate_mean": 1.0
+        },
+        "direct_random": {
+          "search_best": {
+            "mean": 0.5994456327745371,
+            "median": 0.5989349375873788,
+            "std": 0.0020511200545603224,
+            "q25": 0.5981840463218064,
+            "q75": 0.6003832441826991,
+            "min": 0.5964260249315103,
+            "max": 0.605303030278728
+          },
+          "final_quality": {
+            "mean": 0.5994456327745371,
+            "median": 0.5989349375873788,
+            "std": 0.0020511200545603224,
+            "q25": 0.5981840463218064,
+            "q75": 0.6003832441826991,
+            "min": 0.5964260249315103,
+            "max": 0.605303030278728
+          },
+          "within_seed_std_median": 0.0,
+          "generation_success_rate_mean": 1.0
+        }
+      }
+    }
+  },
+  "environment": {
+    "python": "3.13.13",
+    "platform": "Windows-11-10.0.26200-SP0"
+  },
+  "policy": {
+    "selection": "original search elite; never reselected by final quality",
+    "timing": "fresh single-build Go searches; Python post-evaluation listed separately, never added for a speedup claim",
+    "cache": "Maze uses verified enumeration lookup; direct Maze runs reused across the two WFC conditions",
+    "representatives": "closest final mean to median, tie by search seed; WFC image uses generation seed 0",
+    "scope": "fixed generation seeds 0-29; no held-out generalization claim; direct mutations remain 1-5 cells",
+    "visualization_only_generations": 4
+  }
+}

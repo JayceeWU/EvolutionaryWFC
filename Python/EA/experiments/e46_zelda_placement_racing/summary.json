@@ -1,0 +1,191 @@
+{
+  "name": "e46_zelda_placement_racing",
+  "methods": {
+    "single": {
+      "attempts": 6000,
+      "generated": 5998,
+      "qualified": 5998,
+      "distinct_qualified": 5998,
+      "distinct_walls": 5998,
+      "changed_cells": 17994,
+      "setup_seconds": 121.6679848,
+      "generation_seconds": 8.2417264,
+      "total_seconds": 129.9097112,
+      "search_evaluations": 60000,
+      "groups": 60,
+      "qualification_rate": 0.9996666666666667,
+      "unique_per_second": 46.17052831997982,
+      "hot_unique_per_second": 727.7601450103949,
+      "mean_wall_distance": 0.45301445209921026,
+      "mean_changed_cells_per_generation_success": 3.0,
+      "mean_score": 0.9045484907575105,
+      "path_lengths_qualified_only": {
+        "player_key": {
+          "mean": 26.130376792264087,
+          "median": 26.0,
+          "p10": 17.0,
+          "p90": 35.0
+        },
+        "key_door": {
+          "mean": 24.878792930976992,
+          "median": 25.0,
+          "p10": 16.0,
+          "p90": 34.0
+        }
+      }
+    },
+    "fixed5": {
+      "attempts": 6000,
+      "generated": 5999,
+      "qualified": 5999,
+      "distinct_qualified": 5999,
+      "distinct_walls": 5999,
+      "changed_cells": 17997,
+      "setup_seconds": 129.8761442,
+      "generation_seconds": 9.3412868,
+      "total_seconds": 139.217431,
+      "search_evaluations": 60000,
+      "groups": 60,
+      "qualification_rate": 0.9998333333333334,
+      "unique_per_second": 43.09086841287856,
+      "hot_unique_per_second": 642.2027423459474,
+      "mean_wall_distance": 0.4536511812426991,
+      "mean_changed_cells_per_generation_success": 3.0,
+      "mean_score": 0.896890015377566,
+      "path_lengths_qualified_only": {
+        "player_key": {
+          "mean": 25.802133688948157,
+          "median": 26.0,
+          "p10": 17.0,
+          "p90": 34.0
+        },
+        "key_door": {
+          "mean": 24.75712618769795,
+          "median": 25.0,
+          "p10": 16.0,
+          "p90": 34.0
+        }
+      }
+    },
+    "racing": {
+      "attempts": 6000,
+      "generated": 6000,
+      "qualified": 6000,
+      "distinct_qualified": 6000,
+      "distinct_walls": 6000,
+      "changed_cells": 18000,
+      "setup_seconds": 109.5458793,
+      "generation_seconds": 7.872055899999999,
+      "total_seconds": 117.4179352,
+      "search_evaluations": 60000,
+      "groups": 60,
+      "qualification_rate": 1.0,
+      "unique_per_second": 51.099518908930705,
+      "hot_unique_per_second": 762.1897095522404,
+      "mean_wall_distance": 0.451898029776936,
+      "mean_changed_cells_per_generation_success": 3.0,
+      "mean_score": 0.9073757260012301,
+      "path_lengths_qualified_only": {
+        "player_key": {
+          "mean": 26.788166666666665,
+          "median": 27.0,
+          "p10": 18.0,
+          "p90": 35.0
+        },
+        "key_door": {
+          "mean": 25.715833333333332,
+          "median": 25.0,
+          "p10": 17.0,
+          "p90": 35.0
+        }
+      }
+    },
+    "uniform": {
+      "attempts": 6000,
+      "generated": 5992,
+      "qualified": 5756,
+      "distinct_qualified": 5756,
+      "distinct_walls": 5556,
+      "changed_cells": 17268,
+      "setup_seconds": 7.07e-05,
+      "generation_seconds": 13.943454299999999,
+      "total_seconds": 13.943525,
+      "search_evaluations": 0,
+      "groups": 60,
+      "qualification_rate": 0.9593333333333334,
+      "unique_per_second": 412.80809551386756,
+      "hot_unique_per_second": 412.8101886488774,
+      "mean_wall_distance": 0.3003185059571967,
+      "mean_changed_cells_per_generation_success": 2.881842456608812,
+      "mean_score": 0.7645645852996906,
+      "path_lengths_qualified_only": {
+        "player_key": {
+          "mean": 19.400972897845726,
+          "median": 19.0,
+          "p10": 13.0,
+          "p90": 27.0
+        },
+        "key_door": {
+          "mean": 17.13186240444753,
+          "median": 17.0,
+          "p10": 8.0,
+          "p90": 25.0
+        }
+      }
+    },
+    "direct": {
+      "attempts": 6000,
+      "generated": 6000,
+      "qualified": 6000,
+      "distinct_qualified": 6000,
+      "distinct_walls": 6000,
+      "changed_cells": 18000,
+      "setup_seconds": 0,
+      "generation_seconds": 0.4720846,
+      "total_seconds": 0.4720846,
+      "search_evaluations": 0,
+      "groups": 60,
+      "qualification_rate": 1.0,
+      "unique_per_second": 12709.586374984483,
+      "hot_unique_per_second": 12709.586374984483,
+      "mean_wall_distance": 0.2389426425715488,
+      "mean_changed_cells_per_generation_success": 3.0,
+      "mean_score": 0.8971345703088176,
+      "path_lengths_qualified_only": {
+        "player_key": {
+          "mean": 21.716666666666665,
+          "median": 23.0,
+          "p10": 15.0,
+          "p90": 26.0
+        },
+        "key_door": {
+          "mean": 18.504833333333334,
+          "median": 17.0,
+          "p10": 14.0,
+          "p90": 25.0
+        }
+      }
+    }
+  },
+  "contrasts_vs_single": {
+    "fixed5": {
+      "difference": -3.0796599071012665,
+      "relative_improvement": -0.06670185547278162,
+      "ci95": [
+        -5.124807091614561,
+        -1.0317795572163806
+      ]
+    },
+    "racing": {
+      "difference": 4.928990588950882,
+      "relative_improvement": 0.10675620938948427,
+      "ci95": [
+        2.587765782715479,
+        7.362740679821667
+      ]
+    }
+  },
+  "primary": "racing minus single, D4-distinct statically solvable maps per second including search",
+  "practical_threshold_relative": 0.1,
+  "interval_note": "Nominal paired 95% group-bootstrap intervals (10,000 draws, RNG 2026)"
+}

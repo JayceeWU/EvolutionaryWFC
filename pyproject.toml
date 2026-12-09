@@ -1,0 +1,18 @@
+[project]
+name = "ewfc-baseline"
+version = "1.0.0"
+description = "Reproduction of Evolutionary Wave Function Collapse: WFC, Maze/Zelda scoring, EA and random search"
+requires-python = ">=3.13,<3.14"
+dependencies = ["numpy>=2.2,<3", "pillow>=11,<13", "pcg-benchmark"]
+
+[tool.uv.sources]
+pcg-benchmark = { git = "https://github.com/amidos2006/pcg_benchmark.git", rev = "657aec8b3ad06b033bde4d88f02c3145bb7848fe" }
+
+[dependency-groups]
+dev = ["pytest>=8,<10"]
+
+[tool.pytest.ini_options]
+testpaths = ["Python/WFC/tests", "Python/evaluation/tests", "Python/EA/tests", "Python/globalfix/tests"]
+pythonpath = ["."]
+# Experiment tests write checkout-relative provenance paths.
+addopts = "--basetemp=.pytest-tmp"

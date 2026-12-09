@@ -1,0 +1,2487 @@
+{
+  "preregistration_commit": "648154dc1102aa30d2584dcd51d3b7870d1eb754",
+  "verified_e31_rows": 3630,
+  "baseline_map_sha256": "5097bc2a5c4da0632f315565d95339f2aa9a3e090158f36c2d778d6a30ba2a84",
+  "groups": {
+    "raw": {
+      "0/ea": {
+        "attempts": 30,
+        "generated": 30,
+        "generation_status": {
+          "success": 30
+        },
+        "mean_quality": 0.12014722162899098,
+        "native_passes": 0,
+        "native_gates": {
+          "failures": {
+            "empty": 30,
+            "pipes": 30,
+            "noise": 30,
+            "enemies": 30
+          },
+          "only_failed": {
+            "empty": 0,
+            "pipes": 0,
+            "noise": 0,
+            "enemies": 0
+          },
+          "joint_failure_counts": {
+            "empty+pipes+noise+enemies": 30
+          }
+        },
+        "split_noise_gates": {
+          "failures": {
+            "empty": 30,
+            "pipes": 30,
+            "top_noise": 30,
+            "lower_noise": 30,
+            "enemies": 30
+          },
+          "only_failed": {
+            "empty": 0,
+            "pipes": 0,
+            "top_noise": 0,
+            "lower_noise": 0,
+            "enemies": 0
+          },
+          "joint_failure_counts": {
+            "empty+pipes+top_noise+lower_noise+enemies": 30
+          }
+        },
+        "simulator_entries": 0,
+        "completions": 0,
+        "simulator_status": {},
+        "completion_distribution_on_entry": null,
+        "terminal_sites_by_status": {},
+        "falls": 0,
+        "entry_rate": 0.0,
+        "completion_rate": 0.0,
+        "edits": {
+          "mean": 0.0,
+          "median": 0.0,
+          "q90": 0.0
+        },
+        "edited_maps": 0
+      },
+      "4/ea": {
+        "attempts": 900,
+        "generated": 899,
+        "generation_status": {
+          "success": 899,
+          "contradiction": 1
+        },
+        "mean_quality": 0.3435870724102435,
+        "native_passes": 4,
+        "native_gates": {
+          "failures": {
+            "empty": 657,
+            "pipes": 157,
+            "noise": 879,
+            "enemies": 347
+          },
+          "only_failed": {
+            "empty": 4,
+            "pipes": 0,
+            "noise": 146,
+            "enemies": 0
+          },
+          "joint_failure_counts": {
+            "empty": 4,
+            "empty+noise": 269,
+            "empty+noise+enemies": 243,
+            "empty+pipes+noise": 101,
+            "empty+pipes+noise+enemies": 40,
+            "noise": 146,
+            "noise+enemies": 64,
+            "none": 16,
+            "pipes+noise": 16
+          }
+        },
+        "split_noise_gates": {
+          "failures": {
+            "empty": 657,
+            "pipes": 157,
+            "top_noise": 879,
+            "lower_noise": 856,
+            "enemies": 347
+          },
+          "only_failed": {
+            "empty": 4,
+            "pipes": 0,
+            "top_noise": 15,
+            "lower_noise": 0,
+            "enemies": 0
+          },
+          "joint_failure_counts": {
+            "empty": 4,
+            "empty+pipes+top_noise+lower_noise": 101,
+            "empty+pipes+top_noise+lower_noise+enemies": 40,
+            "empty+top_noise": 3,
+            "empty+top_noise+lower_noise": 266,
+            "empty+top_noise+lower_noise+enemies": 243,
+            "none": 16,
+            "pipes+top_noise": 3,
+            "pipes+top_noise+lower_noise": 13,
+            "top_noise": 15,
+            "top_noise+enemies": 2,
+            "top_noise+lower_noise": 131,
+            "top_noise+lower_noise+enemies": 62
+          }
+        },
+        "simulator_entries": 16,
+        "completions": 4,
+        "simulator_status": {
+          "LOSE": 11,
+          "WIN": 4,
+          "TIME_OUT": 1
+        },
+        "completion_distribution_on_entry": {
+          "mean": 0.3451336956611266,
+          "median": 0.1328015741794983,
+          "std": 0.3786680166634645,
+          "q25": 0.1328015741794983,
+          "q75": 0.3599316084109907,
+          "min": 0.04754791090172131,
+          "max": 1.0
+        },
+        "terminal_sites_by_status": {
+          "LOSE": {
+            "count": 11,
+            "map_x": {
+              "mean": 4.23890235113822,
+              "median": 4.171285005692909,
+              "std": 0.21382482094159458,
+              "q25": 4.171285005692909,
+              "q75": 4.171285005692909,
+              "min": 4.171285005692909,
+              "max": 4.915075805591329
+            },
+            "map_y": {
+              "mean": 18.219175136402658,
+              "median": 18.166449628467188,
+              "std": 0.1667326958653764,
+              "q25": 18.166449628467188,
+              "q75": 18.166449628467188,
+              "min": 18.166449628467188,
+              "max": 18.74643021575739
+            },
+            "remaining_game_ms": {
+              "mean": 4438.181818181818,
+              "median": 4490.0,
+              "std": 163.86347875417965,
+              "q25": 4490.0,
+              "q75": 4490.0,
+              "min": 3920.0,
+              "max": 4490.0
+            },
+            "most_common_cells": [
+              {
+                "row": 18,
+                "col": 4,
+                "count": 11
+              }
+            ]
+          },
+          "TIME_OUT": {
+            "count": 1,
+            "map_x": {
+              "mean": -0.43241281130704934,
+              "median": -0.43241281130704934,
+              "std": 0.0,
+              "q25": -0.43241281130704934,
+              "q75": -0.43241281130704934,
+              "min": -0.43241281130704934,
+              "max": -0.43241281130704934
+            },
+            "map_y": {
+              "mean": 13.9375,
+              "median": 13.9375,
+              "std": 0.0,
+              "q25": 13.9375,
+              "q75": 13.9375,
+              "min": 13.9375,
+              "max": 13.9375
+            },
+            "remaining_game_ms": {
+              "mean": 0.0,
+              "median": 0.0,
+              "std": 0.0,
+              "q25": 0.0,
+              "q75": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "most_common_cells": [
+              {
+                "row": 13,
+                "col": -1,
+                "count": 1
+              }
+            ]
+          },
+          "WIN": {
+            "count": 4,
+            "map_x": {
+              "mean": 51.0,
+              "median": 51.0,
+              "std": 0.0,
+              "q25": 51.0,
+              "q75": 51.0,
+              "min": 51.0,
+              "max": 51.0
+            },
+            "map_y": {
+              "mean": 12.828128758854698,
+              "median": 13.125004998154434,
+              "std": 1.0377386422365515,
+              "q25": 12.625003849429607,
+              "q75": 13.328129907579525,
+              "min": 11.125005039109919,
+              "max": 13.9375
+            },
+            "remaining_game_ms": {
+              "mean": 2195.0,
+              "median": 2150.0,
+              "std": 115.21718621802913,
+              "q25": 2135.0,
+              "q75": 2210.0,
+              "min": 2090.0,
+              "max": 2390.0
+            },
+            "most_common_cells": [
+              {
+                "row": 13,
+                "col": 51,
+                "count": 3
+              },
+              {
+                "row": 11,
+                "col": 51,
+                "count": 1
+              }
+            ]
+          }
+        },
+        "falls": 11,
+        "entry_rate": 0.017777777777777778,
+        "completion_rate": 0.0044444444444444444,
+        "edits": {
+          "mean": 0.0,
+          "median": 0.0,
+          "q90": 0.0
+        },
+        "edited_maps": 0
+      },
+      "4/random": {
+        "attempts": 900,
+        "generated": 900,
+        "generation_status": {
+          "success": 900
+        },
+        "mean_quality": 0.2811027166616339,
+        "native_passes": 0,
+        "native_gates": {
+          "failures": {
+            "empty": 894,
+            "pipes": 190,
+            "noise": 900,
+            "enemies": 490
+          },
+          "only_failed": {
+            "empty": 0,
+            "pipes": 0,
+            "noise": 0,
+            "enemies": 0
+          },
+          "joint_failure_counts": {
+            "empty+noise": 366,
+            "empty+noise+enemies": 338,
+            "empty+pipes+noise": 44,
+            "empty+pipes+noise+enemies": 146,
+            "noise+enemies": 6
+          }
+        },
+        "split_noise_gates": {
+          "failures": {
+            "empty": 894,
+            "pipes": 190,
+            "top_noise": 900,
+            "lower_noise": 900,
+            "enemies": 490
+          },
+          "only_failed": {
+            "empty": 0,
+            "pipes": 0,
+            "top_noise": 0,
+            "lower_noise": 0,
+            "enemies": 0
+          },
+          "joint_failure_counts": {
+            "empty+pipes+top_noise+lower_noise": 44,
+            "empty+pipes+top_noise+lower_noise+enemies": 146,
+            "empty+top_noise+lower_noise": 366,
+            "empty+top_noise+lower_noise+enemies": 338,
+            "top_noise+lower_noise+enemies": 6
+          }
+        },
+        "simulator_entries": 0,
+        "completions": 0,
+        "simulator_status": {},
+        "completion_distribution_on_entry": null,
+        "terminal_sites_by_status": {},
+        "falls": 0,
+        "entry_rate": 0.0,
+        "completion_rate": 0.0,
+        "edits": {
+          "mean": 0.0,
+          "median": 0.0,
+          "q90": 0.0
+        },
+        "edited_maps": 0
+      },
+      "6/ea": {
+        "attempts": 900,
+        "generated": 897,
+        "generation_status": {
+          "success": 897,
+          "contradiction": 3
+        },
+        "mean_quality": 0.2964737557640802,
+        "native_passes": 0,
+        "native_gates": {
+          "failures": {
+            "empty": 803,
+            "pipes": 277,
+            "noise": 895,
+            "enemies": 501
+          },
+          "only_failed": {
+            "empty": 0,
+            "pipes": 0,
+            "noise": 25,
+            "enemies": 0
+          },
+          "joint_failure_counts": {
+            "empty+noise": 258,
+            "empty+noise+enemies": 280,
+            "empty+pipes+noise": 111,
+            "empty+pipes+noise+enemies": 154,
+            "noise": 25,
+            "noise+enemies": 55,
+            "none": 2,
+            "pipes+noise+enemies": 12
+          }
+        },
+        "split_noise_gates": {
+          "failures": {
+            "empty": 803,
+            "pipes": 277,
+            "top_noise": 895,
+            "lower_noise": 888,
+            "enemies": 501
+          },
+          "only_failed": {
+            "empty": 0,
+            "pipes": 0,
+            "top_noise": 1,
+            "lower_noise": 0,
+            "enemies": 0
+          },
+          "joint_failure_counts": {
+            "empty+pipes+top_noise+lower_noise": 111,
+            "empty+pipes+top_noise+lower_noise+enemies": 154,
+            "empty+top_noise": 2,
+            "empty+top_noise+enemies": 1,
+            "empty+top_noise+lower_noise": 256,
+            "empty+top_noise+lower_noise+enemies": 279,
+            "none": 2,
+            "pipes+top_noise+lower_noise+enemies": 12,
+            "top_noise": 1,
+            "top_noise+enemies": 3,
+            "top_noise+lower_noise": 24,
+            "top_noise+lower_noise+enemies": 52
+          }
+        },
+        "simulator_entries": 2,
+        "completions": 0,
+        "simulator_status": {
+          "LOSE": 2
+        },
+        "completion_distribution_on_entry": {
+          "mean": 0.14357879498798393,
+          "median": 0.14357879498798393,
+          "std": 0.010777220808485602,
+          "q25": 0.1381901845837411,
+          "q75": 0.14896740539222672,
+          "min": 0.1328015741794983,
+          "max": 0.15435601579646951
+        },
+        "terminal_sites_by_status": {
+          "LOSE": {
+            "count": 2,
+            "map_x": {
+              "mean": 4.753254929351131,
+              "median": 4.753254929351131,
+              "std": 0.5819699236582223,
+              "q25": 4.462269967522021,
+              "q75": 5.044239891180243,
+              "min": 4.171285005692909,
+              "max": 5.335224853009354
+            },
+            "map_y": {
+              "mean": 18.12600003709378,
+              "median": 18.12600003709378,
+              "std": 0.04044959137340598,
+              "q25": 18.10577524140708,
+              "q75": 18.146224832780483,
+              "min": 18.085550445720376,
+              "max": 18.166449628467188
+            },
+            "remaining_game_ms": {
+              "mean": 4460.0,
+              "median": 4460.0,
+              "std": 30.0,
+              "q25": 4445.0,
+              "q75": 4475.0,
+              "min": 4430.0,
+              "max": 4490.0
+            },
+            "most_common_cells": [
+              {
+                "row": 18,
+                "col": 4,
+                "count": 1
+              },
+              {
+                "row": 18,
+                "col": 5,
+                "count": 1
+              }
+            ]
+          }
+        },
+        "falls": 2,
+        "entry_rate": 0.0022222222222222222,
+        "completion_rate": 0.0,
+        "edits": {
+          "mean": 0.0,
+          "median": 0.0,
+          "q90": 0.0
+        },
+        "edited_maps": 0
+      },
+      "6/random": {
+        "attempts": 900,
+        "generated": 900,
+        "generation_status": {
+          "success": 900
+        },
+        "mean_quality": 0.21747384147492094,
+        "native_passes": 0,
+        "native_gates": {
+          "failures": {
+            "empty": 900,
+            "pipes": 285,
+            "noise": 897,
+            "enemies": 875
+          },
+          "only_failed": {
+            "empty": 2,
+            "pipes": 0,
+            "noise": 0,
+            "enemies": 0
+          },
+          "joint_failure_counts": {
+            "empty": 2,
+            "empty+enemies": 1,
+            "empty+noise": 16,
+            "empty+noise+enemies": 596,
+            "empty+pipes+noise": 7,
+            "empty+pipes+noise+enemies": 278
+          }
+        },
+        "split_noise_gates": {
+          "failures": {
+            "empty": 900,
+            "pipes": 285,
+            "top_noise": 897,
+            "lower_noise": 895,
+            "enemies": 875
+          },
+          "only_failed": {
+            "empty": 2,
+            "pipes": 0,
+            "top_noise": 0,
+            "lower_noise": 0,
+            "enemies": 0
+          },
+          "joint_failure_counts": {
+            "empty": 2,
+            "empty+enemies": 1,
+            "empty+pipes+top_noise+lower_noise": 7,
+            "empty+pipes+top_noise+lower_noise+enemies": 278,
+            "empty+top_noise": 1,
+            "empty+top_noise+enemies": 1,
+            "empty+top_noise+lower_noise": 15,
+            "empty+top_noise+lower_noise+enemies": 595
+          }
+        },
+        "simulator_entries": 0,
+        "completions": 0,
+        "simulator_status": {},
+        "completion_distribution_on_entry": null,
+        "terminal_sites_by_status": {},
+        "falls": 0,
+        "entry_rate": 0.0,
+        "completion_rate": 0.0,
+        "edits": {
+          "mean": 0.0,
+          "median": 0.0,
+          "q90": 0.0
+        },
+        "edited_maps": 0
+      }
+    },
+    "top4": {
+      "0/ea": {
+        "attempts": 30,
+        "generated": 30,
+        "generation_status": {
+          "success": 30
+        },
+        "mean_quality": 0.1736909212357796,
+        "native_passes": 0,
+        "native_gates": {
+          "failures": {
+            "empty": 30,
+            "pipes": 30,
+            "noise": 30,
+            "enemies": 30
+          },
+          "only_failed": {
+            "empty": 0,
+            "pipes": 0,
+            "noise": 0,
+            "enemies": 0
+          },
+          "joint_failure_counts": {
+            "empty+pipes+noise+enemies": 30
+          }
+        },
+        "split_noise_gates": {
+          "failures": {
+            "empty": 30,
+            "pipes": 30,
+            "top_noise": 0,
+            "lower_noise": 30,
+            "enemies": 30
+          },
+          "only_failed": {
+            "empty": 0,
+            "pipes": 0,
+            "top_noise": 0,
+            "lower_noise": 0,
+            "enemies": 0
+          },
+          "joint_failure_counts": {
+            "empty+pipes+lower_noise+enemies": 30
+          }
+        },
+        "simulator_entries": 0,
+        "completions": 0,
+        "simulator_status": {},
+        "completion_distribution_on_entry": null,
+        "terminal_sites_by_status": {},
+        "falls": 0,
+        "entry_rate": 0.0,
+        "completion_rate": 0.0,
+        "edits": {
+          "mean": 176.13333333333333,
+          "median": 176.0,
+          "q90": 182.0
+        },
+        "edited_maps": 30
+      },
+      "4/ea": {
+        "attempts": 900,
+        "generated": 899,
+        "generation_status": {
+          "success": 899,
+          "contradiction": 1
+        },
+        "mean_quality": 0.3958656737053976,
+        "native_passes": 9,
+        "native_gates": {
+          "failures": {
+            "empty": 118,
+            "pipes": 155,
+            "noise": 856,
+            "enemies": 351
+          },
+          "only_failed": {
+            "empty": 0,
+            "pipes": 2,
+            "noise": 374,
+            "enemies": 1
+          },
+          "joint_failure_counts": {
+            "empty+noise": 19,
+            "empty+noise+enemies": 89,
+            "empty+pipes+noise+enemies": 10,
+            "enemies": 1,
+            "noise": 374,
+            "noise+enemies": 221,
+            "none": 40,
+            "pipes": 2,
+            "pipes+noise": 113,
+            "pipes+noise+enemies": 30
+          }
+        },
+        "split_noise_gates": {
+          "failures": {
+            "empty": 118,
+            "pipes": 155,
+            "top_noise": 0,
+            "lower_noise": 856,
+            "enemies": 351
+          },
+          "only_failed": {
+            "empty": 0,
+            "pipes": 2,
+            "top_noise": 0,
+            "lower_noise": 374,
+            "enemies": 1
+          },
+          "joint_failure_counts": {
+            "empty+lower_noise": 19,
+            "empty+lower_noise+enemies": 89,
+            "empty+pipes+lower_noise+enemies": 10,
+            "enemies": 1,
+            "lower_noise": 374,
+            "lower_noise+enemies": 221,
+            "none": 40,
+            "pipes": 2,
+            "pipes+lower_noise": 113,
+            "pipes+lower_noise+enemies": 30
+          }
+        },
+        "simulator_entries": 40,
+        "completions": 9,
+        "simulator_status": {
+          "LOSE": 22,
+          "WIN": 9,
+          "TIME_OUT": 9
+        },
+        "completion_distribution_on_entry": {
+          "mean": 0.3341780324476257,
+          "median": 0.1328015741794983,
+          "std": 0.3832664672624686,
+          "q25": 0.1328015741794983,
+          "q75": 0.3728659065648786,
+          "min": 0.04754791090172131,
+          "max": 1.0
+        },
+        "terminal_sites_by_status": {
+          "LOSE": {
+            "count": 22,
+            "map_x": {
+              "mean": 4.317868453901104,
+              "median": 4.171285005692909,
+              "std": 0.5324088392647004,
+              "q25": 4.171285005692909,
+              "q75": 4.171285005692909,
+              "min": 4.171285005692909,
+              "max": 6.652330066374768
+            },
+            "map_y": {
+              "mean": 18.19743371540593,
+              "median": 18.166449628467188,
+              "std": 0.12165409853680417,
+              "q25": 18.166449628467188,
+              "q75": 18.166449628467188,
+              "min": 18.166449628467188,
+              "max": 18.74643021575739
+            },
+            "remaining_game_ms": {
+              "mean": 4435.454545454545,
+              "median": 4490.0,
+              "std": 172.72488036620743,
+              "q25": 4490.0,
+              "q75": 4490.0,
+              "min": 3860.0,
+              "max": 4490.0
+            },
+            "most_common_cells": [
+              {
+                "row": 18,
+                "col": 4,
+                "count": 21
+              },
+              {
+                "row": 18,
+                "col": 6,
+                "count": 1
+              }
+            ]
+          },
+          "TIME_OUT": {
+            "count": 9,
+            "map_x": {
+              "mean": 5.314604900116353,
+              "median": -0.43241281130704934,
+              "std": 15.30733938891281,
+              "q25": -0.43241281130704934,
+              "q75": 0.9219376750000001,
+              "min": -0.43241281130704934,
+              "max": 48.58204561888947
+            },
+            "map_y": {
+              "mean": 14.270833333333334,
+              "median": 13.9375,
+              "std": 0.4714045207910317,
+              "q25": 13.9375,
+              "q75": 14.9375,
+              "min": 13.9375,
+              "max": 14.9375
+            },
+            "remaining_game_ms": {
+              "mean": 0.0,
+              "median": 0.0,
+              "std": 0.0,
+              "q25": 0.0,
+              "q75": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "most_common_cells": [
+              {
+                "row": 13,
+                "col": -1,
+                "count": 6
+              },
+              {
+                "row": 14,
+                "col": 0,
+                "count": 2
+              },
+              {
+                "row": 14,
+                "col": 48,
+                "count": 1
+              }
+            ]
+          },
+          "WIN": {
+            "count": 9,
+            "map_x": {
+              "mean": 51.0,
+              "median": 51.0,
+              "std": 0.0,
+              "q25": 51.0,
+              "q75": 51.0,
+              "min": 51.0,
+              "max": 51.0
+            },
+            "map_y": {
+              "mean": 12.416793294761455,
+              "median": 12.954245555234897,
+              "std": 1.2407317421669923,
+              "q25": 11.1375,
+              "q75": 13.125006543439367,
+              "min": 10.284375,
+              "max": 13.9375
+            },
+            "remaining_game_ms": {
+              "mean": 2200.0,
+              "median": 2150.0,
+              "std": 140.71247279470288,
+              "q25": 2120.0,
+              "q75": 2390.0,
+              "min": 2000.0,
+              "max": 2390.0
+            },
+            "most_common_cells": [
+              {
+                "row": 13,
+                "col": 51,
+                "count": 4
+              },
+              {
+                "row": 11,
+                "col": 51,
+                "count": 2
+              },
+              {
+                "row": 12,
+                "col": 51,
+                "count": 2
+              },
+              {
+                "row": 10,
+                "col": 51,
+                "count": 1
+              }
+            ]
+          }
+        },
+        "falls": 22,
+        "entry_rate": 0.044444444444444446,
+        "completion_rate": 0.01,
+        "edits": {
+          "mean": 106.91768631813126,
+          "median": 110.0,
+          "q90": 137.0
+        },
+        "edited_maps": 887
+      },
+      "4/random": {
+        "attempts": 900,
+        "generated": 900,
+        "generation_status": {
+          "success": 900
+        },
+        "mean_quality": 0.32830976116073074,
+        "native_passes": 0,
+        "native_gates": {
+          "failures": {
+            "empty": 840,
+            "pipes": 190,
+            "noise": 900,
+            "enemies": 562
+          },
+          "only_failed": {
+            "empty": 0,
+            "pipes": 0,
+            "noise": 4,
+            "enemies": 0
+          },
+          "joint_failure_counts": {
+            "empty+noise": 305,
+            "empty+noise+enemies": 345,
+            "empty+pipes+noise": 29,
+            "empty+pipes+noise+enemies": 161,
+            "noise": 4,
+            "noise+enemies": 56
+          }
+        },
+        "split_noise_gates": {
+          "failures": {
+            "empty": 840,
+            "pipes": 190,
+            "top_noise": 0,
+            "lower_noise": 900,
+            "enemies": 562
+          },
+          "only_failed": {
+            "empty": 0,
+            "pipes": 0,
+            "top_noise": 0,
+            "lower_noise": 4,
+            "enemies": 0
+          },
+          "joint_failure_counts": {
+            "empty+lower_noise": 305,
+            "empty+lower_noise+enemies": 345,
+            "empty+pipes+lower_noise": 29,
+            "empty+pipes+lower_noise+enemies": 161,
+            "lower_noise": 4,
+            "lower_noise+enemies": 56
+          }
+        },
+        "simulator_entries": 0,
+        "completions": 0,
+        "simulator_status": {},
+        "completion_distribution_on_entry": null,
+        "terminal_sites_by_status": {},
+        "falls": 0,
+        "entry_rate": 0.0,
+        "completion_rate": 0.0,
+        "edits": {
+          "mean": 144.33666666666667,
+          "median": 149.0,
+          "q90": 162.0
+        },
+        "edited_maps": 900
+      },
+      "6/ea": {
+        "attempts": 900,
+        "generated": 897,
+        "generation_status": {
+          "success": 897,
+          "contradiction": 3
+        },
+        "mean_quality": 0.35347727091942355,
+        "native_passes": 3,
+        "native_gates": {
+          "failures": {
+            "empty": 503,
+            "pipes": 276,
+            "noise": 888,
+            "enemies": 573
+          },
+          "only_failed": {
+            "empty": 0,
+            "pipes": 0,
+            "noise": 119,
+            "enemies": 3
+          },
+          "joint_failure_counts": {
+            "empty+noise": 122,
+            "empty+noise+enemies": 153,
+            "empty+pipes+noise": 63,
+            "empty+pipes+noise+enemies": 165,
+            "enemies": 3,
+            "noise": 119,
+            "noise+enemies": 218,
+            "none": 6,
+            "pipes+noise": 14,
+            "pipes+noise+enemies": 34
+          }
+        },
+        "split_noise_gates": {
+          "failures": {
+            "empty": 503,
+            "pipes": 276,
+            "top_noise": 0,
+            "lower_noise": 888,
+            "enemies": 573
+          },
+          "only_failed": {
+            "empty": 0,
+            "pipes": 0,
+            "top_noise": 0,
+            "lower_noise": 119,
+            "enemies": 3
+          },
+          "joint_failure_counts": {
+            "empty+lower_noise": 122,
+            "empty+lower_noise+enemies": 153,
+            "empty+pipes+lower_noise": 63,
+            "empty+pipes+lower_noise+enemies": 165,
+            "enemies": 3,
+            "lower_noise": 119,
+            "lower_noise+enemies": 218,
+            "none": 6,
+            "pipes+lower_noise": 14,
+            "pipes+lower_noise+enemies": 34
+          }
+        },
+        "simulator_entries": 6,
+        "completions": 3,
+        "simulator_status": {
+          "LOSE": 3,
+          "WIN": 3
+        },
+        "completion_distribution_on_entry": {
+          "mean": 0.569993194025911,
+          "median": 0.5771780078982347,
+          "std": 0.4300668258938577,
+          "q25": 0.1381901845837411,
+          "q75": 1.0,
+          "min": 0.1328015741794983,
+          "max": 1.0
+        },
+        "terminal_sites_by_status": {
+          "LOSE": {
+            "count": 3,
+            "map_x": {
+              "mean": 4.559264954798391,
+              "median": 4.171285005692909,
+              "std": 0.5486865059537952,
+              "q25": 4.171285005692909,
+              "q75": 4.753254929351131,
+              "min": 4.171285005692909,
+              "max": 5.335224853009354
+            },
+            "map_y": {
+              "mean": 18.13948323421825,
+              "median": 18.166449628467188,
+              "std": 0.038136240475146986,
+              "q25": 18.12600003709378,
+              "q75": 18.166449628467188,
+              "min": 18.085550445720376,
+              "max": 18.166449628467188
+            },
+            "remaining_game_ms": {
+              "mean": 4470.0,
+              "median": 4490.0,
+              "std": 28.284271247461902,
+              "q25": 4460.0,
+              "q75": 4490.0,
+              "min": 4430.0,
+              "max": 4490.0
+            },
+            "most_common_cells": [
+              {
+                "row": 18,
+                "col": 4,
+                "count": 2
+              },
+              {
+                "row": 18,
+                "col": 5,
+                "count": 1
+              }
+            ]
+          },
+          "WIN": {
+            "count": 3,
+            "map_x": {
+              "mean": 51.0,
+              "median": 51.0,
+              "std": 0.0,
+              "q25": 51.0,
+              "q75": 51.0,
+              "min": 51.0,
+              "max": 51.0
+            },
+            "map_y": {
+              "mean": 13.00000022181184,
+              "median": 13.9375,
+              "std": 1.3258249010354617,
+              "q25": 12.531250332717763,
+              "q75": 13.9375,
+              "min": 11.125000665435525,
+              "max": 13.9375
+            },
+            "remaining_game_ms": {
+              "mean": 2290.0,
+              "median": 2390.0,
+              "std": 141.4213562373095,
+              "q25": 2240.0,
+              "q75": 2390.0,
+              "min": 2090.0,
+              "max": 2390.0
+            },
+            "most_common_cells": [
+              {
+                "row": 13,
+                "col": 51,
+                "count": 2
+              },
+              {
+                "row": 11,
+                "col": 51,
+                "count": 1
+              }
+            ]
+          }
+        },
+        "falls": 3,
+        "entry_rate": 0.006666666666666667,
+        "completion_rate": 0.0033333333333333335,
+        "edits": {
+          "mean": 130.6231884057971,
+          "median": 134.0,
+          "q90": 165.0
+        },
+        "edited_maps": 895
+      },
+      "6/random": {
+        "attempts": 900,
+        "generated": 900,
+        "generation_status": {
+          "success": 900
+        },
+        "mean_quality": 0.2693270409666788,
+        "native_passes": 0,
+        "native_gates": {
+          "failures": {
+            "empty": 897,
+            "pipes": 283,
+            "noise": 895,
+            "enemies": 874
+          },
+          "only_failed": {
+            "empty": 4,
+            "pipes": 0,
+            "noise": 3,
+            "enemies": 0
+          },
+          "joint_failure_counts": {
+            "empty": 4,
+            "empty+enemies": 1,
+            "empty+noise": 14,
+            "empty+noise+enemies": 595,
+            "empty+pipes+noise": 5,
+            "empty+pipes+noise+enemies": 278,
+            "noise": 3
+          }
+        },
+        "split_noise_gates": {
+          "failures": {
+            "empty": 897,
+            "pipes": 283,
+            "top_noise": 0,
+            "lower_noise": 895,
+            "enemies": 874
+          },
+          "only_failed": {
+            "empty": 4,
+            "pipes": 0,
+            "top_noise": 0,
+            "lower_noise": 3,
+            "enemies": 0
+          },
+          "joint_failure_counts": {
+            "empty": 4,
+            "empty+enemies": 1,
+            "empty+lower_noise": 14,
+            "empty+lower_noise+enemies": 595,
+            "empty+pipes+lower_noise": 5,
+            "empty+pipes+lower_noise+enemies": 278,
+            "lower_noise": 3
+          }
+        },
+        "simulator_entries": 0,
+        "completions": 0,
+        "simulator_status": {},
+        "completion_distribution_on_entry": null,
+        "terminal_sites_by_status": {},
+        "falls": 0,
+        "entry_rate": 0.0,
+        "completion_rate": 0.0,
+        "edits": {
+          "mean": 168.80666666666667,
+          "median": 167.0,
+          "q90": 184.0
+        },
+        "edited_maps": 900
+      }
+    },
+    "combined": {
+      "0/ea": {
+        "attempts": 30,
+        "generated": 30,
+        "generation_status": {
+          "success": 30
+        },
+        "mean_quality": 0.40647044938879684,
+        "native_passes": 0,
+        "native_gates": {
+          "failures": {
+            "empty": 14,
+            "pipes": 0,
+            "noise": 30,
+            "enemies": 0
+          },
+          "only_failed": {
+            "empty": 0,
+            "pipes": 0,
+            "noise": 16,
+            "enemies": 0
+          },
+          "joint_failure_counts": {
+            "empty+noise": 14,
+            "noise": 16
+          }
+        },
+        "split_noise_gates": {
+          "failures": {
+            "empty": 14,
+            "pipes": 0,
+            "top_noise": 0,
+            "lower_noise": 30,
+            "enemies": 0
+          },
+          "only_failed": {
+            "empty": 0,
+            "pipes": 0,
+            "top_noise": 0,
+            "lower_noise": 16,
+            "enemies": 0
+          },
+          "joint_failure_counts": {
+            "empty+lower_noise": 14,
+            "lower_noise": 16
+          }
+        },
+        "simulator_entries": 0,
+        "completions": 0,
+        "simulator_status": {},
+        "completion_distribution_on_entry": null,
+        "terminal_sites_by_status": {},
+        "falls": 0,
+        "entry_rate": 0.0,
+        "completion_rate": 0.0,
+        "edits": {
+          "mean": 301.73333333333335,
+          "median": 304.5,
+          "q90": 317.1
+        },
+        "edited_maps": 30
+      },
+      "4/ea": {
+        "attempts": 900,
+        "generated": 899,
+        "generation_status": {
+          "success": 899,
+          "contradiction": 1
+        },
+        "mean_quality": 0.4566340563803889,
+        "native_passes": 9,
+        "native_gates": {
+          "failures": {
+            "empty": 48,
+            "pipes": 0,
+            "noise": 856,
+            "enemies": 0
+          },
+          "only_failed": {
+            "empty": 0,
+            "pipes": 0,
+            "noise": 808,
+            "enemies": 0
+          },
+          "joint_failure_counts": {
+            "empty+noise": 48,
+            "noise": 808,
+            "none": 43
+          }
+        },
+        "split_noise_gates": {
+          "failures": {
+            "empty": 48,
+            "pipes": 0,
+            "top_noise": 0,
+            "lower_noise": 856,
+            "enemies": 0
+          },
+          "only_failed": {
+            "empty": 0,
+            "pipes": 0,
+            "top_noise": 0,
+            "lower_noise": 808,
+            "enemies": 0
+          },
+          "joint_failure_counts": {
+            "empty+lower_noise": 48,
+            "lower_noise": 808,
+            "none": 43
+          }
+        },
+        "simulator_entries": 43,
+        "completions": 9,
+        "simulator_status": {
+          "LOSE": 25,
+          "WIN": 9,
+          "TIME_OUT": 9
+        },
+        "completion_distribution_on_entry": {
+          "mean": 0.32062977818745336,
+          "median": 0.1328015741794983,
+          "std": 0.3729603581826186,
+          "q25": 0.1328015741794983,
+          "q75": 0.16655143443874187,
+          "min": 0.04754791090172131,
+          "max": 1.0
+        },
+        "terminal_sites_by_status": {
+          "LOSE": {
+            "count": 25,
+            "map_x": {
+              "mean": 4.346836034008778,
+              "median": 4.171285005692909,
+              "std": 0.5401152183284389,
+              "q25": 4.171285005692909,
+              "q75": 4.171285005692909,
+              "min": 4.171285005692909,
+              "max": 6.652330066374768
+            },
+            "map_y": {
+              "mean": 18.190479657663403,
+              "median": 18.166449628467188,
+              "std": 0.11641696672614003,
+              "q25": 18.166449628467188,
+              "q75": 18.166449628467188,
+              "min": 18.085550445720376,
+              "max": 18.74643021575739
+            },
+            "remaining_game_ms": {
+              "mean": 4439.6,
+              "median": 4490.0,
+              "std": 162.71398218960778,
+              "q25": 4490.0,
+              "q75": 4490.0,
+              "min": 3860.0,
+              "max": 4490.0
+            },
+            "most_common_cells": [
+              {
+                "row": 18,
+                "col": 4,
+                "count": 23
+              },
+              {
+                "row": 18,
+                "col": 5,
+                "count": 1
+              },
+              {
+                "row": 18,
+                "col": 6,
+                "count": 1
+              }
+            ]
+          },
+          "TIME_OUT": {
+            "count": 9,
+            "map_x": {
+              "mean": 5.314604900116353,
+              "median": -0.43241281130704934,
+              "std": 15.30733938891281,
+              "q25": -0.43241281130704934,
+              "q75": 0.9219376750000001,
+              "min": -0.43241281130704934,
+              "max": 48.58204561888947
+            },
+            "map_y": {
+              "mean": 14.270833333333334,
+              "median": 13.9375,
+              "std": 0.4714045207910317,
+              "q25": 13.9375,
+              "q75": 14.9375,
+              "min": 13.9375,
+              "max": 14.9375
+            },
+            "remaining_game_ms": {
+              "mean": 0.0,
+              "median": 0.0,
+              "std": 0.0,
+              "q25": 0.0,
+              "q75": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "most_common_cells": [
+              {
+                "row": 13,
+                "col": -1,
+                "count": 6
+              },
+              {
+                "row": 14,
+                "col": 0,
+                "count": 2
+              },
+              {
+                "row": 14,
+                "col": 48,
+                "count": 1
+              }
+            ]
+          },
+          "WIN": {
+            "count": 9,
+            "map_x": {
+              "mean": 51.0,
+              "median": 51.0,
+              "std": 0.0,
+              "q25": 51.0,
+              "q75": 51.0,
+              "min": 51.0,
+              "max": 51.0
+            },
+            "map_y": {
+              "mean": 12.416793294761455,
+              "median": 12.954245555234897,
+              "std": 1.2407317421669923,
+              "q25": 11.1375,
+              "q75": 13.125006543439367,
+              "min": 10.284375,
+              "max": 13.9375
+            },
+            "remaining_game_ms": {
+              "mean": 2200.0,
+              "median": 2150.0,
+              "std": 140.71247279470288,
+              "q25": 2120.0,
+              "q75": 2390.0,
+              "min": 2000.0,
+              "max": 2390.0
+            },
+            "most_common_cells": [
+              {
+                "row": 13,
+                "col": 51,
+                "count": 4
+              },
+              {
+                "row": 11,
+                "col": 51,
+                "count": 2
+              },
+              {
+                "row": 12,
+                "col": 51,
+                "count": 2
+              },
+              {
+                "row": 10,
+                "col": 51,
+                "count": 1
+              }
+            ]
+          }
+        },
+        "falls": 25,
+        "entry_rate": 0.04777777777777778,
+        "completion_rate": 0.01,
+        "edits": {
+          "mean": 128.8987764182425,
+          "median": 123.0,
+          "q90": 196.0
+        },
+        "edited_maps": 887
+      },
+      "4/random": {
+        "attempts": 900,
+        "generated": 900,
+        "generation_status": {
+          "success": 900
+        },
+        "mean_quality": 0.3909030753872547,
+        "native_passes": 0,
+        "native_gates": {
+          "failures": {
+            "empty": 587,
+            "pipes": 0,
+            "noise": 895,
+            "enemies": 0
+          },
+          "only_failed": {
+            "empty": 0,
+            "pipes": 0,
+            "noise": 308,
+            "enemies": 0
+          },
+          "joint_failure_counts": {
+            "empty+noise": 587,
+            "noise": 308,
+            "none": 5
+          }
+        },
+        "split_noise_gates": {
+          "failures": {
+            "empty": 587,
+            "pipes": 0,
+            "top_noise": 0,
+            "lower_noise": 895,
+            "enemies": 0
+          },
+          "only_failed": {
+            "empty": 0,
+            "pipes": 0,
+            "top_noise": 0,
+            "lower_noise": 308,
+            "enemies": 0
+          },
+          "joint_failure_counts": {
+            "empty+lower_noise": 587,
+            "lower_noise": 308,
+            "none": 5
+          }
+        },
+        "simulator_entries": 5,
+        "completions": 0,
+        "simulator_status": {
+          "LOSE": 5
+        },
+        "completion_distribution_on_entry": {
+          "mean": 0.1328015741794983,
+          "median": 0.1328015741794983,
+          "std": 0.0,
+          "q25": 0.1328015741794983,
+          "q75": 0.1328015741794983,
+          "min": 0.1328015741794983,
+          "max": 0.1328015741794983
+        },
+        "terminal_sites_by_status": {
+          "LOSE": {
+            "count": 5,
+            "map_x": {
+              "mean": 4.171285005692909,
+              "median": 4.171285005692909,
+              "std": 0.0,
+              "q25": 4.171285005692909,
+              "q75": 4.171285005692909,
+              "min": 4.171285005692909,
+              "max": 4.171285005692909
+            },
+            "map_y": {
+              "mean": 18.166449628467188,
+              "median": 18.166449628467188,
+              "std": 0.0,
+              "q25": 18.166449628467188,
+              "q75": 18.166449628467188,
+              "min": 18.166449628467188,
+              "max": 18.166449628467188
+            },
+            "remaining_game_ms": {
+              "mean": 4490.0,
+              "median": 4490.0,
+              "std": 0.0,
+              "q25": 4490.0,
+              "q75": 4490.0,
+              "min": 4490.0,
+              "max": 4490.0
+            },
+            "most_common_cells": [
+              {
+                "row": 18,
+                "col": 4,
+                "count": 5
+              }
+            ]
+          }
+        },
+        "falls": 5,
+        "entry_rate": 0.005555555555555556,
+        "completion_rate": 0.0,
+        "edits": {
+          "mean": 173.87,
+          "median": 162.0,
+          "q90": 242.0
+        },
+        "edited_maps": 900
+      },
+      "6/ea": {
+        "attempts": 900,
+        "generated": 897,
+        "generation_status": {
+          "success": 897,
+          "contradiction": 3
+        },
+        "mean_quality": 0.41375725061035445,
+        "native_passes": 4,
+        "native_gates": {
+          "failures": {
+            "empty": 395,
+            "pipes": 0,
+            "noise": 886,
+            "enemies": 0
+          },
+          "only_failed": {
+            "empty": 0,
+            "pipes": 0,
+            "noise": 491,
+            "enemies": 0
+          },
+          "joint_failure_counts": {
+            "empty+noise": 395,
+            "noise": 491,
+            "none": 11
+          }
+        },
+        "split_noise_gates": {
+          "failures": {
+            "empty": 395,
+            "pipes": 0,
+            "top_noise": 0,
+            "lower_noise": 886,
+            "enemies": 0
+          },
+          "only_failed": {
+            "empty": 0,
+            "pipes": 0,
+            "top_noise": 0,
+            "lower_noise": 491,
+            "enemies": 0
+          },
+          "joint_failure_counts": {
+            "empty+lower_noise": 395,
+            "lower_noise": 491,
+            "none": 11
+          }
+        },
+        "simulator_entries": 11,
+        "completions": 4,
+        "simulator_status": {
+          "LOSE": 7,
+          "WIN": 4
+        },
+        "completion_distribution_on_entry": {
+          "mean": 0.4501059509884964,
+          "median": 0.1328015741794983,
+          "std": 0.41572437219126457,
+          "q25": 0.1328015741794983,
+          "q75": 1.0,
+          "min": 0.1328015741794983,
+          "max": 1.0
+        },
+        "terminal_sites_by_status": {
+          "LOSE": {
+            "count": 7,
+            "map_x": {
+              "mean": 4.337562126738115,
+              "median": 4.171285005692909,
+              "std": 0.40729410245974995,
+              "q25": 4.171285005692909,
+              "q75": 4.171285005692909,
+              "min": 4.171285005692909,
+              "max": 5.335224853009354
+            },
+            "map_y": {
+              "mean": 18.1548926023605,
+              "median": 18.166449628467188,
+              "std": 0.028308816905408252,
+              "q25": 18.166449628467188,
+              "q75": 18.166449628467188,
+              "min": 18.085550445720376,
+              "max": 18.166449628467188
+            },
+            "remaining_game_ms": {
+              "mean": 4481.428571428572,
+              "median": 4490.0,
+              "std": 20.99562636671296,
+              "q25": 4490.0,
+              "q75": 4490.0,
+              "min": 4430.0,
+              "max": 4490.0
+            },
+            "most_common_cells": [
+              {
+                "row": 18,
+                "col": 4,
+                "count": 6
+              },
+              {
+                "row": 18,
+                "col": 5,
+                "count": 1
+              }
+            ]
+          },
+          "WIN": {
+            "count": 4,
+            "map_x": {
+              "mean": 51.0,
+              "median": 51.0,
+              "std": 0.0,
+              "q25": 51.0,
+              "q75": 51.0,
+              "min": 51.0,
+              "max": 51.0
+            },
+            "map_y": {
+              "mean": 12.531250332717761,
+              "median": 12.531250332717763,
+              "std": 1.4062496672822373,
+              "q25": 11.125000665435525,
+              "q75": 13.9375,
+              "min": 11.125000665435525,
+              "max": 13.9375
+            },
+            "remaining_game_ms": {
+              "mean": 2240.0,
+              "median": 2240.0,
+              "std": 150.0,
+              "q25": 2090.0,
+              "q75": 2390.0,
+              "min": 2090.0,
+              "max": 2390.0
+            },
+            "most_common_cells": [
+              {
+                "row": 13,
+                "col": 51,
+                "count": 2
+              },
+              {
+                "row": 11,
+                "col": 51,
+                "count": 2
+              }
+            ]
+          }
+        },
+        "falls": 7,
+        "entry_rate": 0.012222222222222223,
+        "completion_rate": 0.0044444444444444444,
+        "edits": {
+          "mean": 154.48494983277592,
+          "median": 156.0,
+          "q90": 208.0
+        },
+        "edited_maps": 895
+      },
+      "6/random": {
+        "attempts": 900,
+        "generated": 900,
+        "generation_status": {
+          "success": 900
+        },
+        "mean_quality": 0.37920989763319674,
+        "native_passes": 0,
+        "native_gates": {
+          "failures": {
+            "empty": 688,
+            "pipes": 0,
+            "noise": 895,
+            "enemies": 0
+          },
+          "only_failed": {
+            "empty": 5,
+            "pipes": 0,
+            "noise": 212,
+            "enemies": 0
+          },
+          "joint_failure_counts": {
+            "empty": 5,
+            "empty+noise": 683,
+            "noise": 212
+          }
+        },
+        "split_noise_gates": {
+          "failures": {
+            "empty": 688,
+            "pipes": 0,
+            "top_noise": 0,
+            "lower_noise": 895,
+            "enemies": 0
+          },
+          "only_failed": {
+            "empty": 5,
+            "pipes": 0,
+            "top_noise": 0,
+            "lower_noise": 212,
+            "enemies": 0
+          },
+          "joint_failure_counts": {
+            "empty": 5,
+            "empty+lower_noise": 683,
+            "lower_noise": 212
+          }
+        },
+        "simulator_entries": 0,
+        "completions": 0,
+        "simulator_status": {},
+        "completion_distribution_on_entry": null,
+        "terminal_sites_by_status": {},
+        "falls": 0,
+        "entry_rate": 0.0,
+        "completion_rate": 0.0,
+        "edits": {
+          "mean": 243.54333333333332,
+          "median": 231.0,
+          "q90": 326.0
+        },
+        "edited_maps": 900
+      }
+    }
+  },
+  "contrasts": {
+    "top4_minus_raw": {
+      "0/ea": {
+        "paired_difference": {
+          "entry": {
+            "difference": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "completion": {
+            "difference": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "native_pass": {
+            "difference": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "quality": {
+            "difference": 0.0535436996067886,
+            "ci95": [
+              0.05238545407457999,
+              0.0546183577254665
+            ]
+          }
+        },
+        "map_transitions": {
+          "entry": {
+            "gained": 0,
+            "lost": 0
+          },
+          "completion": {
+            "gained": 0,
+            "lost": 0
+          },
+          "native_pass": {
+            "gained": 0,
+            "lost": 0
+          }
+        }
+      },
+      "4/ea": {
+        "paired_difference": {
+          "entry": {
+            "difference": 0.026666666666666665,
+            "ci95": [
+              0.012222222222222223,
+              0.04333333333333334
+            ]
+          },
+          "completion": {
+            "difference": 0.005555555555555555,
+            "ci95": [
+              0.0,
+              0.013333333333333334
+            ]
+          },
+          "native_pass": {
+            "difference": 0.005555555555555555,
+            "ci95": [
+              0.0,
+              0.013333333333333334
+            ]
+          },
+          "quality": {
+            "difference": 0.052278601295154034,
+            "ci95": [
+              0.041026977821503254,
+              0.06479522282404805
+            ]
+          }
+        },
+        "map_transitions": {
+          "entry": {
+            "gained": 24,
+            "lost": 0
+          },
+          "completion": {
+            "gained": 5,
+            "lost": 0
+          },
+          "native_pass": {
+            "gained": 5,
+            "lost": 0
+          }
+        }
+      },
+      "4/random": {
+        "paired_difference": {
+          "entry": {
+            "difference": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "completion": {
+            "difference": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "native_pass": {
+            "difference": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "quality": {
+            "difference": 0.04720704449909692,
+            "ci95": [
+              0.04449433333263582,
+              0.050734105663516806
+            ]
+          }
+        },
+        "map_transitions": {
+          "entry": {
+            "gained": 0,
+            "lost": 0
+          },
+          "completion": {
+            "gained": 0,
+            "lost": 0
+          },
+          "native_pass": {
+            "gained": 0,
+            "lost": 0
+          }
+        }
+      },
+      "6/ea": {
+        "paired_difference": {
+          "entry": {
+            "difference": 0.0044444444444444444,
+            "ci95": [
+              0.0,
+              0.01
+            ]
+          },
+          "completion": {
+            "difference": 0.0033333333333333335,
+            "ci95": [
+              0.0,
+              0.008888888888888889
+            ]
+          },
+          "native_pass": {
+            "difference": 0.0033333333333333335,
+            "ci95": [
+              0.0,
+              0.008888888888888889
+            ]
+          },
+          "quality": {
+            "difference": 0.057003515155343444,
+            "ci95": [
+              0.048609005639758125,
+              0.06605282470948774
+            ]
+          }
+        },
+        "map_transitions": {
+          "entry": {
+            "gained": 4,
+            "lost": 0
+          },
+          "completion": {
+            "gained": 3,
+            "lost": 0
+          },
+          "native_pass": {
+            "gained": 3,
+            "lost": 0
+          }
+        }
+      },
+      "6/random": {
+        "paired_difference": {
+          "entry": {
+            "difference": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "completion": {
+            "difference": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "native_pass": {
+            "difference": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "quality": {
+            "difference": 0.05185319949175785,
+            "ci95": [
+              0.05053340112212191,
+              0.053277320725278327
+            ]
+          }
+        },
+        "map_transitions": {
+          "entry": {
+            "gained": 0,
+            "lost": 0
+          },
+          "completion": {
+            "gained": 0,
+            "lost": 0
+          },
+          "native_pass": {
+            "gained": 0,
+            "lost": 0
+          }
+        }
+      }
+    },
+    "combined_minus_raw": {
+      "0/ea": {
+        "paired_difference": {
+          "entry": {
+            "difference": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "completion": {
+            "difference": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "native_pass": {
+            "difference": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "quality": {
+            "difference": 0.28632322775980584,
+            "ci95": [
+              0.2733619518675685,
+              0.29917533000347263
+            ]
+          }
+        },
+        "map_transitions": {
+          "entry": {
+            "gained": 0,
+            "lost": 0
+          },
+          "completion": {
+            "gained": 0,
+            "lost": 0
+          },
+          "native_pass": {
+            "gained": 0,
+            "lost": 0
+          }
+        }
+      },
+      "4/ea": {
+        "paired_difference": {
+          "entry": {
+            "difference": 0.030000000000000002,
+            "ci95": [
+              0.015555555555555555,
+              0.04777777777777779
+            ]
+          },
+          "completion": {
+            "difference": 0.005555555555555555,
+            "ci95": [
+              0.0,
+              0.013333333333333334
+            ]
+          },
+          "native_pass": {
+            "difference": 0.005555555555555555,
+            "ci95": [
+              0.0,
+              0.013333333333333334
+            ]
+          },
+          "quality": {
+            "difference": 0.1130469839701454,
+            "ci95": [
+              0.0877791724719613,
+              0.14012870211705236
+            ]
+          }
+        },
+        "map_transitions": {
+          "entry": {
+            "gained": 27,
+            "lost": 0
+          },
+          "completion": {
+            "gained": 5,
+            "lost": 0
+          },
+          "native_pass": {
+            "gained": 5,
+            "lost": 0
+          }
+        }
+      },
+      "4/random": {
+        "paired_difference": {
+          "entry": {
+            "difference": 0.005555555555555555,
+            "ci95": [
+              0.0,
+              0.016666666666666666
+            ]
+          },
+          "completion": {
+            "difference": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "native_pass": {
+            "difference": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "quality": {
+            "difference": 0.10980035872562072,
+            "ci95": [
+              0.08147146934744683,
+              0.14278944262612145
+            ]
+          }
+        },
+        "map_transitions": {
+          "entry": {
+            "gained": 5,
+            "lost": 0
+          },
+          "completion": {
+            "gained": 0,
+            "lost": 0
+          },
+          "native_pass": {
+            "gained": 0,
+            "lost": 0
+          }
+        }
+      },
+      "6/ea": {
+        "paired_difference": {
+          "entry": {
+            "difference": 0.010000000000000002,
+            "ci95": [
+              0.0033333333333333335,
+              0.01888888888888889
+            ]
+          },
+          "completion": {
+            "difference": 0.0044444444444444444,
+            "ci95": [
+              0.0,
+              0.012222222222222223
+            ]
+          },
+          "native_pass": {
+            "difference": 0.0044444444444444444,
+            "ci95": [
+              0.0,
+              0.012222222222222223
+            ]
+          },
+          "quality": {
+            "difference": 0.11728349484627426,
+            "ci95": [
+              0.09501921804964567,
+              0.14229699681589839
+            ]
+          }
+        },
+        "map_transitions": {
+          "entry": {
+            "gained": 9,
+            "lost": 0
+          },
+          "completion": {
+            "gained": 4,
+            "lost": 0
+          },
+          "native_pass": {
+            "gained": 4,
+            "lost": 0
+          }
+        }
+      },
+      "6/random": {
+        "paired_difference": {
+          "entry": {
+            "difference": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "completion": {
+            "difference": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "native_pass": {
+            "difference": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "quality": {
+            "difference": 0.16173605615827577,
+            "ci95": [
+              0.13174029037015214,
+              0.19466181415953476
+            ]
+          }
+        },
+        "map_transitions": {
+          "entry": {
+            "gained": 0,
+            "lost": 0
+          },
+          "completion": {
+            "gained": 0,
+            "lost": 0
+          },
+          "native_pass": {
+            "gained": 0,
+            "lost": 0
+          }
+        }
+      }
+    },
+    "combined_minus_top4": {
+      "0/ea": {
+        "paired_difference": {
+          "entry": {
+            "difference": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "completion": {
+            "difference": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "native_pass": {
+            "difference": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "quality": {
+            "difference": 0.23277952815301725,
+            "ci95": [
+              0.21938324415930524,
+              0.24603653102100423
+            ]
+          }
+        },
+        "map_transitions": {
+          "entry": {
+            "gained": 0,
+            "lost": 0
+          },
+          "completion": {
+            "gained": 0,
+            "lost": 0
+          },
+          "native_pass": {
+            "gained": 0,
+            "lost": 0
+          }
+        }
+      },
+      "4/ea": {
+        "paired_difference": {
+          "entry": {
+            "difference": 0.0033333333333333335,
+            "ci95": [
+              0.0,
+              0.00888888888888889
+            ]
+          },
+          "completion": {
+            "difference": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "native_pass": {
+            "difference": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "quality": {
+            "difference": 0.06076838267499138,
+            "ci95": [
+              0.03352308723495181,
+              0.09151789668301355
+            ]
+          }
+        },
+        "map_transitions": {
+          "entry": {
+            "gained": 3,
+            "lost": 0
+          },
+          "completion": {
+            "gained": 0,
+            "lost": 0
+          },
+          "native_pass": {
+            "gained": 0,
+            "lost": 0
+          }
+        }
+      },
+      "4/random": {
+        "paired_difference": {
+          "entry": {
+            "difference": 0.005555555555555555,
+            "ci95": [
+              0.0,
+              0.016666666666666666
+            ]
+          },
+          "completion": {
+            "difference": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "native_pass": {
+            "difference": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "quality": {
+            "difference": 0.06259331422652381,
+            "ci95": [
+              0.03464176950033357,
+              0.09522234795927792
+            ]
+          }
+        },
+        "map_transitions": {
+          "entry": {
+            "gained": 5,
+            "lost": 0
+          },
+          "completion": {
+            "gained": 0,
+            "lost": 0
+          },
+          "native_pass": {
+            "gained": 0,
+            "lost": 0
+          }
+        }
+      },
+      "6/ea": {
+        "paired_difference": {
+          "entry": {
+            "difference": 0.005555555555555556,
+            "ci95": [
+              0.0011111111111111111,
+              0.011111111111111112
+            ]
+          },
+          "completion": {
+            "difference": 0.0011111111111111113,
+            "ci95": [
+              0.0,
+              0.003333333333333334
+            ]
+          },
+          "native_pass": {
+            "difference": 0.0011111111111111113,
+            "ci95": [
+              0.0,
+              0.003333333333333334
+            ]
+          },
+          "quality": {
+            "difference": 0.060279979690930824,
+            "ci95": [
+              0.03551325651746289,
+              0.0884261001798387
+            ]
+          }
+        },
+        "map_transitions": {
+          "entry": {
+            "gained": 5,
+            "lost": 0
+          },
+          "completion": {
+            "gained": 1,
+            "lost": 0
+          },
+          "native_pass": {
+            "gained": 1,
+            "lost": 0
+          }
+        }
+      },
+      "6/random": {
+        "paired_difference": {
+          "entry": {
+            "difference": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "completion": {
+            "difference": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "native_pass": {
+            "difference": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "quality": {
+            "difference": 0.10988285666651791,
+            "ci95": [
+              0.07974246666174298,
+              0.14267258937697339
+            ]
+          }
+        },
+        "map_transitions": {
+          "entry": {
+            "gained": 0,
+            "lost": 0
+          },
+          "completion": {
+            "gained": 0,
+            "lost": 0
+          },
+          "native_pass": {
+            "gained": 0,
+            "lost": 0
+          }
+        }
+      }
+    }
+  },
+  "constraint_trigger": {
+    "launch": false,
+    "top_only": 15,
+    "highest_other": 4,
+    "minimum_top_only": 45,
+    "primary_attempts": 900,
+    "isolated_counts": {
+      "empty": 4,
+      "pipes": 0,
+      "top_noise": 15,
+      "lower_noise": 0,
+      "enemies": 0
+    }
+  },
+  "confidence_intervals": "Paired 95% percentile bootstrap over search elites, 10,000 draws, RNG 2026",
+  "edit_cost": "Final different cells from raw; statistics use generated maps only"
+}

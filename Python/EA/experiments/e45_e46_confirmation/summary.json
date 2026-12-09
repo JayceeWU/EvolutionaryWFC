@@ -1,0 +1,62 @@
+{
+  "interpretation": "Prespecified directional paired block swaps under exchangeability. Intervals are nominal.",
+  "bootstrap_draws": 10000,
+  "bootstrap_seed": 2026,
+  "permutation_draws": 100000,
+  "permutation_seed": 2045,
+  "family_alpha": 0.05,
+  "comparisons": [
+    {
+      "estimate": -8.333333333333333e-05,
+      "treatment": 0.0,
+      "control": 8.333333333333333e-05,
+      "nominal_ci95": [
+        -0.00025,
+        0.0
+      ],
+      "p_raw": 1.0,
+      "comparison": "E45/shaped_minus_paper",
+      "practical_margin": 0.01,
+      "practical_effect": -8.333333333333333e-05,
+      "unit": "strict pass rate difference",
+      "maze_counts": {
+        "paper": {
+          "passes": 1,
+          "blocks_with_pass": 1,
+          "attempts": 12000,
+          "any_pass_upper_95_if_zero": null
+        },
+        "strict": {
+          "passes": 0,
+          "blocks_with_pass": 0,
+          "attempts": 12000,
+          "any_pass_upper_95_if_zero": 0.04870291331009746
+        },
+        "shaped": {
+          "passes": 0,
+          "blocks_with_pass": 0,
+          "attempts": 12000,
+          "any_pass_upper_95_if_zero": 0.04870291331009746
+        }
+      },
+      "p_holm": 1.0,
+      "passed": false
+    },
+    {
+      "estimate": 4.928990588950889,
+      "treatment": 51.09951890893071,
+      "control": 46.17052831997982,
+      "nominal_ci95": [
+        2.587765782715479,
+        7.362740679821667
+      ],
+      "p_raw": 8.99991000089999e-05,
+      "comparison": "E46/racing_minus_single",
+      "practical_margin": 0.1,
+      "practical_effect": 0.10675620938948448,
+      "unit": "distinct statically solvable maps per second",
+      "p_holm": 0.0001799982000179998,
+      "passed": true
+    }
+  ]
+}

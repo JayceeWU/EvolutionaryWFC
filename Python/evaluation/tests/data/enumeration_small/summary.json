@@ -1,0 +1,337 @@
+{
+  "best": {
+    "count": 1,
+    "genotypes": [
+      {
+        "id": 1604,
+        "genotype": "0000011001000100",
+        "grid": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0,
+            0
+          ]
+        ],
+        "rank": 1,
+        "class": 802,
+        "class_size": 16,
+        "mean": 0.32378472177896134,
+        "std": 0.11785006434457328,
+        "total": 1.2951388871158453,
+        "success_rate": 1,
+        "failed_seeds": [],
+        "scores": [
+          0.4398148141927619,
+          0.13078703693915308,
+          0.39293981420741037,
+          0.33159722177651996
+        ]
+      }
+    ],
+    "mean": 0.32378472177896134,
+    "total": 1.2951388871158453
+  },
+  "command": "go run ./cmd/enumerate -id-range 1600:1612 -seed-range 0:4 -input-periodic=false -top 5 -output ../Python/evaluation/tests/data/enumeration_small",
+  "config": {
+    "pattern_size": 2,
+    "input_periodic": false,
+    "output_periodic": false,
+    "symmetry": 1,
+    "max_steps": null
+  },
+  "distribution": {
+    "genotypes_all_failed": 1,
+    "genotypes_with_failures": 4,
+    "mean_of_means": 0.09089265036329273,
+    "mean_quantiles": {
+      "0": 0,
+      "0.25": 0.031249999990234374,
+      "0.5": 0.031249999990234374,
+      "0.75": 0.09440104157302669,
+      "0.9": 0.2639322913276292,
+      "0.99": 0.3172439231793014,
+      "0.999": 0.3231306419189954,
+      "1": 0.32378472177896134
+    },
+    "perfect_genotypes": 0,
+    "success_rate": 0.8541666666666666,
+    "zero_total_genotypes": 1
+  },
+  "domain": "maze-path32",
+  "encoding": "ID bit 15 is cell (0,0) and bit 0 is cell (3,3): the genotype string format(id, '016b') is the grid read row by row; 0 = wall, 1 = walkable",
+  "environment": {
+    "go": "go1.26.5",
+    "implementation": "ewfc-go 0.1.0",
+    "os": "windows/amd64"
+  },
+  "failure_fitness": 0,
+  "generations": 48,
+  "genotypes": 12,
+  "id_range": [
+    1600,
+    1612
+  ],
+  "path_target": 32,
+  "protocol": "Python/EA/EXPERIMENTS.md, E08–E09 Maze enumeration",
+  "ranking": "total = exact sum of the seed scores rounded once (math.fsum); higher total ranks first; ties are exactly equal totals and share a rank; ties are listed by ID",
+  "seeds": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "shift_classes": null,
+  "timing": {
+    "cpus": 14,
+    "evaluation_seconds": 0.004314,
+    "mean_evaluation_microseconds": 89.875,
+    "note": "evaluation_seconds sums the time of every generation and scoring across workers; wall_seconds is the elapsed time of the parallel run, excluding output files",
+    "wall_seconds": 0.0021168,
+    "workers": 14
+  },
+  "top": [
+    {
+      "id": 1604,
+      "genotype": "0000011001000100",
+      "grid": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ]
+      ],
+      "rank": 1,
+      "class": 802,
+      "class_size": 16,
+      "mean": 0.32378472177896134,
+      "std": 0.11785006434457328,
+      "total": 1.2951388871158453,
+      "success_rate": 1,
+      "failed_seeds": [],
+      "scores": [
+        0.4398148141927619,
+        0.13078703693915308,
+        0.39293981420741037,
+        0.33159722177651996
+      ]
+    },
+    {
+      "id": 1607,
+      "genotype": "0000011001000111",
+      "grid": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          1,
+          1
+        ]
+      ],
+      "rank": 2,
+      "class": 811,
+      "class_size": 16,
+      "mean": 0.2643229163275071,
+      "std": 0.18639442356698746,
+      "total": 1.0572916653100284,
+      "success_rate": 0.75,
+      "failed_seeds": [
+        2
+      ],
+      "scores": [
+        0.4398148141927619,
+        0.4398148141927619,
+        0,
+        0.17766203692450463
+      ]
+    },
+    {
+      "id": 1606,
+      "genotype": "0000011001000110",
+      "grid": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          1,
+          0
+        ]
+      ],
+      "rank": 3,
+      "class": 803,
+      "class_size": 16,
+      "mean": 0.26041666632872784,
+      "std": 0.18832338045009916,
+      "total": 1.0416666653149114,
+      "success_rate": 0.75,
+      "failed_seeds": [
+        2
+      ],
+      "scores": [
+        0.4398148141927619,
+        0.4398148141927619,
+        0,
+        0.16203703692938745
+      ]
+    },
+    {
+      "id": 1608,
+      "genotype": "0000011001001000",
+      "grid": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          0
+        ]
+      ],
+      "rank": 4,
+      "class": 804,
+      "class_size": 16,
+      "mean": 0.03906249998779297,
+      "std": 0.013531646929903213,
+      "total": 0.15624999995117186,
+      "success_rate": 1,
+      "failed_seeds": [],
+      "scores": [
+        0.031249999990234374,
+        0.031249999990234374,
+        0.031249999990234374,
+        0.06249999998046875
+      ]
+    },
+    {
+      "id": 1600,
+      "genotype": "0000011001000000",
+      "grid": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "rank": 5,
+      "class": 50,
+      "class_size": 16,
+      "mean": 0.031249999990234374,
+      "std": 0,
+      "total": 0.1249999999609375,
+      "success_rate": 1,
+      "failed_seeds": [],
+      "scores": [
+        0.031249999990234374,
+        0.031249999990234374,
+        0.031249999990234374,
+        0.031249999990234374
+      ]
+    }
+  ]
+}

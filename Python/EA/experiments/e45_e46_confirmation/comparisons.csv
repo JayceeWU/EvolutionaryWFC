@@ -1,0 +1,3 @@
+estimate,treatment,control,nominal_ci95,p_raw,comparison,practical_margin,practical_effect,unit,p_holm,passed
+-8.333333333333333e-05,0.0,8.333333333333333e-05,"[-0.00025, 0.0]",1.0,E45/shaped_minus_paper,0.01,-8.333333333333333e-05,strict pass rate difference,1.0,False
+4.928990588950889,51.09951890893071,46.17052831997982,"[2.587765782715479, 7.362740679821667]",8.99991000089999e-05,E46/racing_minus_single,0.1,0.10675620938948448,distinct statically solvable maps per second,0.0001799982000179998,True

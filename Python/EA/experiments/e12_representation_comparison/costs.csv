@@ -1,0 +1,13 @@
+condition,method,search_runs,scores_per_run,search_implementation,search_seconds_mean,final_implementation,final_mode,final_seconds_mean,final_actual_scoring_calls_per_run
+Maze periodic,wfc_ea,30,1000,Go,0.09485212666666665,Python,enumeration_lookup,0.0002907999975529189,0
+Maze periodic,wfc_random,30,1000,Go,0.11368047666666667,Python,enumeration_lookup,0.0002613599955414732,0
+Maze periodic,direct_ea,30,1000,Go,0.013450603333333333,Python,direct_score,0.0028049299978495884,1
+Maze periodic,direct_random,30,1000,Go,0.024003906666666665,Python,direct_score,0.002769073337549344,1
+Maze nonperiodic,wfc_ea,30,1000,Go,0.06713444666666667,Python,enumeration_lookup,0.00013624000227234015,0
+Maze nonperiodic,wfc_random,30,1000,Go,0.07748690333333333,Python,enumeration_lookup,0.00011073999921791255,0
+Maze nonperiodic,direct_ea,30,1000,Go,0.013450603333333333,Python,direct_score,0.0028049299978495884,1
+Maze nonperiodic,direct_random,30,1000,Go,0.024003906666666665,Python,direct_score,0.002769073337549344,1
+Zelda,wfc_ea,30,1000,Go,0.3283768800000001,Python,python_wfc,1.241988676666127,30
+Zelda,wfc_random,30,1000,Go,0.3125360133333333,Python,python_wfc,0.7247178933360071,30
+Zelda,direct_ea,30,1000,Go,0.06055855,Python,direct_score,0.0026460666675120594,1
+Zelda,direct_random,30,1000,Go,0.09399591,Python,direct_score,0.0028084033314371482,1

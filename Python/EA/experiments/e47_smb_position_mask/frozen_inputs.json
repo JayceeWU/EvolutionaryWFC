@@ -1,0 +1,326 @@
+{
+  "problem": "smbtile-small-v0",
+  "shape": [
+    16,
+    50
+  ],
+  "wfc": {
+    "pattern_size": 2,
+    "input_periodic": true,
+    "output_periodic": false,
+    "symmetry": 1,
+    "max_steps": null
+  },
+  "elites": [
+    {
+      "search_seed": 0,
+      "genotype": [
+        [
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          2,
+          1
+        ],
+        [
+          0,
+          3,
+          3,
+          0
+        ],
+        [
+          0,
+          3,
+          0,
+          4
+        ]
+      ],
+      "checkpoint": "checkpoints/smbtile-small-v0/4/sym1/ea_0.json",
+      "checkpoint_sha256": "84add0657319302d7e9e3b22982e03c9617db9016b7efc2c70ebb97e191cb064"
+    },
+    {
+      "search_seed": 1,
+      "genotype": [
+        [
+          6,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          7
+        ],
+        [
+          6,
+          2,
+          3,
+          1
+        ],
+        [
+          2,
+          0,
+          0,
+          4
+        ]
+      ],
+      "checkpoint": "checkpoints/smbtile-small-v0/4/sym1/ea_1.json",
+      "checkpoint_sha256": "33a101bbda4e8777a51d705d760174c40097bc7be81b173222279e932acbd273"
+    },
+    {
+      "search_seed": 2,
+      "genotype": [
+        [
+          0,
+          4,
+          0,
+          0
+        ],
+        [
+          4,
+          3,
+          0,
+          0
+        ],
+        [
+          2,
+          7,
+          0,
+          2
+        ],
+        [
+          0,
+          3,
+          1,
+          0
+        ]
+      ],
+      "checkpoint": "checkpoints/smbtile-small-v0/4/sym1/ea_2.json",
+      "checkpoint_sha256": "eeb98acefdb4821e80aab376ac98abc6422240b4338abd6e991f313d1338904d"
+    },
+    {
+      "search_seed": 3,
+      "genotype": [
+        [
+          3,
+          1,
+          4,
+          6
+        ],
+        [
+          4,
+          7,
+          6,
+          2
+        ],
+        [
+          0,
+          9,
+          9,
+          0
+        ],
+        [
+          0,
+          3,
+          1,
+          0
+        ]
+      ],
+      "checkpoint": "checkpoints/smbtile-small-v0/4/sym1/ea_3.json",
+      "checkpoint_sha256": "8ffe9f32f3b63aed8c64e1b60babcba10136b036c054465594747e7d0f58dd94"
+    },
+    {
+      "search_seed": 4,
+      "genotype": [
+        [
+          1,
+          0,
+          2,
+          1
+        ],
+        [
+          9,
+          3,
+          2,
+          1
+        ],
+        [
+          4,
+          0,
+          0,
+          0
+        ],
+        [
+          8,
+          0,
+          0,
+          0
+        ]
+      ],
+      "checkpoint": "checkpoints/smbtile-small-v0/4/sym1/ea_4.json",
+      "checkpoint_sha256": "bc3373cbf3c37da2e7e877b09e125d4ea912bbabbad4114a5ec9240bdf79b6aa"
+    },
+    {
+      "search_seed": 5,
+      "genotype": [
+        [
+          0,
+          0,
+          0,
+          5
+        ],
+        [
+          0,
+          0,
+          0,
+          2
+        ],
+        [
+          2,
+          3,
+          2,
+          0
+        ],
+        [
+          3,
+          2,
+          1,
+          0
+        ]
+      ],
+      "checkpoint": "checkpoints/smbtile-small-v0/4/sym1/ea_5.json",
+      "checkpoint_sha256": "2b2a691d0a12db278b459fa648857e9aa32f20cf4f45ce265552466bc0588e1e"
+    },
+    {
+      "search_seed": 6,
+      "genotype": [
+        [
+          0,
+          2,
+          3,
+          3
+        ],
+        [
+          1,
+          0,
+          7,
+          2
+        ],
+        [
+          0,
+          0,
+          4,
+          7
+        ],
+        [
+          0,
+          0,
+          0,
+          4
+        ]
+      ],
+      "checkpoint": "checkpoints/smbtile-small-v0/4/sym1/ea_6.json",
+      "checkpoint_sha256": "12137fb9a399d6050834fce4ad376f135795ad8cf11efacb134756acb5ff08f8"
+    },
+    {
+      "search_seed": 7,
+      "genotype": [
+        [
+          0,
+          0,
+          0,
+          3
+        ],
+        [
+          3,
+          4,
+          2,
+          2
+        ],
+        [
+          8,
+          9,
+          4,
+          0
+        ],
+        [
+          3,
+          0,
+          0,
+          3
+        ]
+      ],
+      "checkpoint": "checkpoints/smbtile-small-v0/4/sym1/ea_7.json",
+      "checkpoint_sha256": "2140c018df5636152396ad44ceb94f11533b40521d6c038175fad75f475f1e15"
+    },
+    {
+      "search_seed": 8,
+      "genotype": [
+        [
+          0,
+          0,
+          2,
+          0
+        ],
+        [
+          0,
+          1,
+          2,
+          5
+        ],
+        [
+          1,
+          4,
+          0,
+          2
+        ],
+        [
+          0,
+          0,
+          3,
+          0
+        ]
+      ],
+      "checkpoint": "checkpoints/smbtile-small-v0/4/sym1/ea_8.json",
+      "checkpoint_sha256": "3663aacd48803ddfe86b2880925dbd6c89dbd18c9b27cfe4d240589ff5a6b9cc"
+    },
+    {
+      "search_seed": 9,
+      "genotype": [
+        [
+          2,
+          0,
+          9,
+          2
+        ],
+        [
+          2,
+          0,
+          7,
+          2
+        ],
+        [
+          0,
+          2,
+          6,
+          0
+        ],
+        [
+          0,
+          3,
+          2,
+          0
+        ]
+      ],
+      "checkpoint": "checkpoints/smbtile-small-v0/4/sym1/ea_9.json",
+      "checkpoint_sha256": "e275d3e6ac2f8bce37022f195333d74a0532507400c763f5f59c2892932377a6"
+    }
+  ]
+}

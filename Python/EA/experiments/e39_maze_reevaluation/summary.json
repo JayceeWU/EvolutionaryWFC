@@ -1,0 +1,451 @@
+{
+  "name": "e39_maze_reevaluation",
+  "git": {
+    "commit": "5a68dd944d1aed33f1e8f78a6b5ea097de320ed0",
+    "branch": "ewfc-e38-e39",
+    "dirty": true
+  },
+  "domain": "maze-path32",
+  "genotype_shape": [
+    4,
+    4
+  ],
+  "output_shape": [
+    8,
+    8
+  ],
+  "raw_search_budget": 1000,
+  "search_seeds": [
+    4000,
+    4001,
+    4002,
+    4003,
+    4004,
+    4005,
+    4006,
+    4007,
+    4008,
+    4009,
+    4010,
+    4011,
+    4012,
+    4013,
+    4014,
+    4015,
+    4016,
+    4017,
+    4018,
+    4019,
+    4020,
+    4021,
+    4022,
+    4023,
+    4024,
+    4025,
+    4026,
+    4027,
+    4028,
+    4029
+  ],
+  "generation_seeds": [
+    5000,
+    5001,
+    5002,
+    5003,
+    5004,
+    5005,
+    5006,
+    5007,
+    5008,
+    5009,
+    5010,
+    5011,
+    5012,
+    5013,
+    5014,
+    5015,
+    5016,
+    5017,
+    5018,
+    5019,
+    5020,
+    5021,
+    5022,
+    5023,
+    5024,
+    5025,
+    5026,
+    5027,
+    5028,
+    5029,
+    5030,
+    5031,
+    5032,
+    5033,
+    5034,
+    5035,
+    5036,
+    5037,
+    5038,
+    5039,
+    5040,
+    5041,
+    5042,
+    5043,
+    5044,
+    5045,
+    5046,
+    5047,
+    5048,
+    5049,
+    5050,
+    5051,
+    5052,
+    5053,
+    5054,
+    5055,
+    5056,
+    5057,
+    5058,
+    5059,
+    5060,
+    5061,
+    5062,
+    5063,
+    5064,
+    5065,
+    5066,
+    5067,
+    5068,
+    5069,
+    5070,
+    5071,
+    5072,
+    5073,
+    5074,
+    5075,
+    5076,
+    5077,
+    5078,
+    5079,
+    5080,
+    5081,
+    5082,
+    5083,
+    5084,
+    5085,
+    5086,
+    5087,
+    5088,
+    5089,
+    5090,
+    5091,
+    5092,
+    5093,
+    5094,
+    5095,
+    5096,
+    5097,
+    5098,
+    5099
+  ],
+  "configs": {
+    "single": {
+      "population": 10,
+      "generations": 100,
+      "tournament": 3,
+      "min_mutations": 1,
+      "max_mutations": 5,
+      "std_reference": 0.25,
+      "initial_p": 0.5,
+      "p_decay": 0.9,
+      "p_min": 0.1,
+      "p_max": 1.0,
+      "wfc": {
+        "pattern_size": 2,
+        "input_periodic": true,
+        "output_periodic": false,
+        "symmetry": 8,
+        "max_steps": null
+      }
+    },
+    "fixed5": {
+      "population": 10,
+      "generations": 20,
+      "tournament": 3,
+      "min_mutations": 1,
+      "max_mutations": 5,
+      "std_reference": 0.25,
+      "initial_p": 0.5,
+      "p_decay": 0.9,
+      "p_min": 0.1,
+      "p_max": 1.0,
+      "wfc": {
+        "pattern_size": 2,
+        "input_periodic": true,
+        "output_periodic": false,
+        "symmetry": 8,
+        "max_steps": null
+      },
+      "repeats": 5
+    },
+    "racing": {
+      "population": 10,
+      "generations": 50,
+      "tournament": 3,
+      "min_mutations": 1,
+      "max_mutations": 5,
+      "std_reference": 0.25,
+      "initial_p": 0.5,
+      "p_decay": 0.9,
+      "p_min": 0.1,
+      "p_max": 1.0,
+      "wfc": {
+        "pattern_size": 2,
+        "input_periodic": true,
+        "output_periodic": false,
+        "symmetry": 8,
+        "max_steps": null
+      }
+    }
+  },
+  "primary": {
+    "metric": "path_32",
+    "contrast": "racing_minus_single"
+  },
+  "groups": {
+    "single": {
+      "search_runs": 30,
+      "generation_attempts": 3000,
+      "counts": {
+        "generated": 3000,
+        "connected": 1700,
+        "path_16": 688,
+        "path_24": 20,
+        "path_32": 0
+      },
+      "rates": {
+        "generated": 1.0,
+        "connected": 0.5666666666666667,
+        "path_16": 0.22933333333333333,
+        "path_24": 0.006666666666666667,
+        "path_32": 0.0
+      },
+      "elites_with_qualifying_map": 0,
+      "final_quality": {
+        "mean": 0.6674504240363188,
+        "median": 0.6878530088936226,
+        "std": 0.061491210346272744,
+        "q25": 0.6261125573720133,
+        "q75": 0.7096730321586793,
+        "min": 0.4514351847315003,
+        "max": 0.7376273146543832
+      },
+      "search_fitness": {
+        "mean": 0.9177469134287962,
+        "median": 0.906828703262998,
+        "std": 0.022419439250570855,
+        "q25": 0.9062499998730469,
+        "q75": 0.9374999998632813,
+        "min": 0.8749999998828125,
+        "max": 0.9687499998535156
+      },
+      "search_elapsed_seconds": {
+        "mean": 0.09809334,
+        "median": 0.0954462,
+        "std": 0.022420082089525603,
+        "q25": 0.08009567499999999,
+        "q75": 0.109327325,
+        "min": 0.0713384,
+        "max": 0.1531471
+      }
+    },
+    "fixed5": {
+      "search_runs": 30,
+      "generation_attempts": 3000,
+      "counts": {
+        "generated": 3000,
+        "connected": 2304,
+        "path_16": 716,
+        "path_24": 12,
+        "path_32": 0
+      },
+      "rates": {
+        "generated": 1.0,
+        "connected": 0.768,
+        "path_16": 0.23866666666666667,
+        "path_24": 0.004,
+        "path_32": 0.0
+      },
+      "elites_with_qualifying_map": 0,
+      "final_quality": {
+        "mean": 0.7035252698258057,
+        "median": 0.7059172451062612,
+        "std": 0.023265178173328297,
+        "q25": 0.6813353584654546,
+        "q75": 0.7257957174134254,
+        "min": 0.6577314810932201,
+        "max": 0.7349247683902671
+      },
+      "search_fitness": {
+        "mean": 0.7729475307580109,
+        "median": 0.7735532405769161,
+        "std": 0.012824294588054353,
+        "q25": 0.7656249999169922,
+        "q75": 0.7804687499123534,
+        "min": 0.7499999999218749,
+        "max": 0.806249999904297
+      },
+      "search_elapsed_seconds": {
+        "mean": 0.08827799666666666,
+        "median": 0.07826335000000001,
+        "std": 0.025546833740817843,
+        "q25": 0.069325475,
+        "q75": 0.09942809999999999,
+        "min": 0.0597455,
+        "max": 0.156897
+      }
+    },
+    "racing": {
+      "search_runs": 30,
+      "generation_attempts": 3000,
+      "counts": {
+        "generated": 3000,
+        "connected": 2544,
+        "path_16": 665,
+        "path_24": 14,
+        "path_32": 0
+      },
+      "rates": {
+        "generated": 1.0,
+        "connected": 0.848,
+        "path_16": 0.22166666666666668,
+        "path_24": 0.004666666666666667,
+        "path_32": 0.0
+      },
+      "elites_with_qualifying_map": 0,
+      "final_quality": {
+        "mean": 0.7120569056840804,
+        "median": 0.7178124999319337,
+        "std": 0.022693581646542484,
+        "q25": 0.7055627891288023,
+        "q75": 0.7260778355089518,
+        "min": 0.6231018513626152,
+        "max": 0.7369618053355108
+      },
+      "search_fitness": {
+        "mean": 0.727141264802552,
+        "median": 0.7294270832616374,
+        "std": 0.026257148405875935,
+        "q25": 0.7141927082663981,
+        "q75": 0.7409598213532714,
+        "min": 0.6553096060947003,
+        "max": 0.7736304010184928
+      },
+      "search_elapsed_seconds": {
+        "mean": 0.09143514999999999,
+        "median": 0.0877764,
+        "std": 0.014849160047777112,
+        "q25": 0.08172575,
+        "q75": 0.094538175,
+        "min": 0.0731119,
+        "max": 0.1406759
+      }
+    }
+  },
+  "contrasts": {
+    "racing_minus_single": {
+      "path_32": {
+        "difference": 0.0,
+        "ci95": null,
+        "pairs_above": 0,
+        "pairs_below": 0,
+        "pairs_tied": 30
+      },
+      "connected": {
+        "difference": 0.2813333333333333,
+        "ci95": [
+          0.16966666666666666,
+          0.39466666666666667
+        ],
+        "pairs_above": 25,
+        "pairs_below": 5,
+        "pairs_tied": 0
+      },
+      "final_quality": {
+        "difference": 0.044606481647761424,
+        "ci95": [
+          0.02072072731942017,
+          0.07107404536092982
+        ],
+        "pairs_above": 21,
+        "pairs_below": 9,
+        "pairs_tied": 0
+      }
+    },
+    "fixed5_minus_single": {
+      "path_32": {
+        "difference": 0.0,
+        "ci95": null,
+        "pairs_above": 0,
+        "pairs_below": 0,
+        "pairs_tied": 30
+      },
+      "connected": {
+        "difference": 0.20133333333333334,
+        "ci95": [
+          0.090325,
+          0.3083333333333333
+        ],
+        "pairs_above": 20,
+        "pairs_below": 8,
+        "pairs_tied": 2
+      },
+      "final_quality": {
+        "difference": 0.036074845789486915,
+        "ci95": [
+          0.012708873523487249,
+          0.062049353930069086
+        ],
+        "pairs_above": 19,
+        "pairs_below": 10,
+        "pairs_tied": 1
+      }
+    },
+    "racing_minus_fixed5": {
+      "path_32": {
+        "difference": 0.0,
+        "ci95": null,
+        "pairs_above": 0,
+        "pairs_below": 0,
+        "pairs_tied": 30
+      },
+      "connected": {
+        "difference": 0.08,
+        "ci95": [
+          -0.012666666666666663,
+          0.16266666666666665
+        ],
+        "pairs_above": 21,
+        "pairs_below": 8,
+        "pairs_tied": 1
+      },
+      "final_quality": {
+        "difference": 0.008531635858274534,
+        "ci95": [
+          -0.0030989872568189547,
+          0.019506578017208703
+        ],
+        "pairs_above": 20,
+        "pairs_below": 9,
+        "pairs_tied": 1
+      }
+    }
+  },
+  "policy": {
+    "path_thresholds": "Connected raw maps with at least the given Benchmark path length.",
+    "heldout": "Regenerate each frozen elite once per generation seed; failures count as zero.",
+    "intervals": "Paired search seed percentile bootstrap, 10000 draws at seed 2026, conditional on the fixed common generation seed panel. Constant differences omit intervals.",
+    "runtime": "Go search elapsed time per run with one search worker, excluding build and holdout."
+  }
+}

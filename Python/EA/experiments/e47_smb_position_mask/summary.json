@@ -1,0 +1,169 @@
+{
+  "preregistration_commit": "c3cf794f24cdb342e83c92b4988ce4a71d5afb93",
+  "wfc": {
+    "pattern_size": 2,
+    "input_periodic": true,
+    "output_periodic": false,
+    "symmetry": 1,
+    "max_steps": null
+  },
+  "pcg_benchmark": "0.1.0",
+  "output_shape": [
+    16,
+    50
+  ],
+  "search_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "generation_seeds": [
+    37000,
+    37199
+  ],
+  "generation_attempts_per_elite": 20,
+  "mask": {
+    "top_rows_air": 4,
+    "bottom_edge_ground": 4,
+    "bottom_center_allowed": [
+      0,
+      1
+    ]
+  },
+  "output_repair": "E33 combined in both arms",
+  "gate_denominator": "all attempts",
+  "row_failure_denominator": "successful WFC generations only, after repair",
+  "native_row_transition_count_limits": [
+    0,
+    0,
+    0,
+    0,
+    2,
+    3,
+    7,
+    3,
+    3,
+    7,
+    15,
+    7,
+    7,
+    15,
+    7,
+    7
+  ],
+  "groups": {
+    "baseline": {
+      "attempts": 200,
+      "generated": 200,
+      "generation_status": {
+        "success": 200
+      },
+      "simulator_entries": 12,
+      "completions": 1,
+      "entry_rate": 0.06,
+      "completion_rate": 0.005,
+      "contradiction_rate": 0.0,
+      "native_passes": 1,
+      "failed_gates": {
+        "empty": 18,
+        "pipes": 0,
+        "top_noise": 0,
+        "lower_noise": 188,
+        "enemies": 0
+      },
+      "native_transition_limit_failures_by_row": [
+        0,
+        0,
+        0,
+        0,
+        184,
+        185,
+        184,
+        181,
+        184,
+        185,
+        184,
+        181,
+        184,
+        184,
+        184,
+        169
+      ],
+      "simulator_status": {
+        "LOSE": 10,
+        "WIN": 1,
+        "TIME_OUT": 1
+      }
+    },
+    "mask": {
+      "attempts": 200,
+      "generated": 0,
+      "generation_status": {
+        "contradiction": 200
+      },
+      "simulator_entries": 0,
+      "completions": 0,
+      "entry_rate": 0.0,
+      "completion_rate": 0.0,
+      "contradiction_rate": 1.0,
+      "native_passes": 0,
+      "failed_gates": {
+        "empty": 0,
+        "pipes": 0,
+        "top_noise": 0,
+        "lower_noise": 0,
+        "enemies": 0
+      },
+      "native_transition_limit_failures_by_row": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "simulator_status": {}
+    }
+  },
+  "pilot_gate": {
+    "passed": false,
+    "conditions": {
+      "entry_gain_at_least_5pp": false,
+      "completion_gain_at_least_1pp": false,
+      "new_completions_from_at_least_two_elites": false,
+      "contradiction_increase_at_most_5pp": false
+    },
+    "entry_change_pp": -6.0,
+    "completion_change_pp": -0.5,
+    "contradiction_change_pp": 100.0,
+    "paired_transitions": {
+      "simulator_entered": {
+        "gained": 0,
+        "lost": 12
+      },
+      "completed": {
+        "gained": 0,
+        "lost": 1
+      }
+    },
+    "search_seeds_with_new_completions": []
+  },
+  "elapsed_seconds": 42.852291799965315
+}

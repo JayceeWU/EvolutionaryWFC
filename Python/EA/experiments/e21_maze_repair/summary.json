@@ -1,0 +1,978 @@
+{
+  "name": "e21_maze_repair",
+  "command": "python -m Python.EA.global_processing maze --output runs/e21_maze_repair --workers 8",
+  "git": {
+    "commit": "9974ea5526f9518e902c95f6071fa515c1bc3664",
+    "branch": "global-processing",
+    "dirty": true
+  },
+  "note": "Maze: one connected region, repaired by opening walls or filling stray floor, seeds 30-59",
+  "started": "2026-11-26T19:55:47-08:00",
+  "finished": "2026-11-26T19:56:45-08:00",
+  "output": "runs\\e21_maze_repair",
+  "generation_seeds": [
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59
+  ],
+  "uniform_exemplars": 300,
+  "sources": {
+    "elites": {
+      "1": "runs/python_validation_20261113_e02_maze_path32",
+      "8": "runs/e17_maze_symmetry8"
+    },
+    "enumerations": {
+      "1": "runs/maze_enumeration_path32_seeds_0_29",
+      "8": "runs/maze_enumeration_path32_symmetry8_seeds_0_29"
+    },
+    "direct": "runs/e10_direct_maze"
+  },
+  "groups": {
+    "0/D": {
+      "levels": 30,
+      "generation_success": 1.0,
+      "raw_pass": 1.0,
+      "raw_score_mean": 0.9552083332171224,
+      "path_at_least": {
+        "16": 1.0,
+        "24": 1.0,
+        "32": 0.16666666666666666
+      },
+      "carve": {
+        "pass_at_budget": {
+          "0": 1.0,
+          "1": 1.0,
+          "2": 1.0,
+          "4": 1.0,
+          "8": 1.0,
+          "16": 1.0
+        },
+        "cost": {
+          "median": 0.0,
+          "q90": 0.0,
+          "over_cap_share": 0.0
+        },
+        "score_mean": 0.9552083332171224,
+        "broken_windows_share_median": null
+      },
+      "fill": {
+        "pass_at_budget": {
+          "0": 1.0,
+          "1": 1.0,
+          "2": 1.0,
+          "4": 1.0,
+          "8": 1.0,
+          "16": 1.0
+        },
+        "cost": {
+          "median": 0.0,
+          "q90": 0.0,
+          "over_cap_share": 0.0
+        },
+        "score_mean": 0.9552083332171224,
+        "broken_windows_share_median": null
+      }
+    },
+    "1/E": {
+      "levels": 900,
+      "generation_success": 1.0,
+      "raw_pass": 0.5266666666666666,
+      "raw_score_mean": 0.6698932609320919,
+      "path_at_least": {
+        "16": 0.23666666666666666,
+        "24": 0.01,
+        "32": 0.0
+      },
+      "carve": {
+        "pass_at_budget": {
+          "0": 0.5266666666666666,
+          "1": 0.8222222222222222,
+          "2": 0.94,
+          "4": 0.9822222222222222,
+          "8": 1.0,
+          "16": 1.0
+        },
+        "cost": {
+          "median": 0.0,
+          "q90": 2.0,
+          "over_cap_share": 0.0
+        },
+        "score_mean": 0.7695138888051866,
+        "broken_windows_share_median": 0.0
+      },
+      "fill": {
+        "pass_at_budget": {
+          "0": 0.5266666666666666,
+          "1": 0.6177777777777778,
+          "2": 0.6622222222222223,
+          "4": 0.74,
+          "8": 0.8322222222222222,
+          "16": 0.9377777777777778
+        },
+        "cost": {
+          "median": 0.0,
+          "q90": 13.0,
+          "over_cap_share": 0.0
+        },
+        "score_mean": 0.7385763888143339,
+        "broken_windows_share_median": 0.08163265306122448
+      }
+    },
+    "1/R": {
+      "levels": 900,
+      "generation_success": 1.0,
+      "raw_pass": 0.34555555555555556,
+      "raw_score_mean": 0.595147890522288,
+      "path_at_least": {
+        "16": 0.18888888888888888,
+        "24": 0.012222222222222223,
+        "32": 0.0
+      },
+      "carve": {
+        "pass_at_budget": {
+          "0": 0.34555555555555556,
+          "1": 0.6211111111111111,
+          "2": 0.7722222222222223,
+          "4": 0.91,
+          "8": 0.9833333333333333,
+          "16": 1.0
+        },
+        "cost": {
+          "median": 1.0,
+          "q90": 4.0,
+          "over_cap_share": 0.0
+        },
+        "score_mean": 0.7811458332458225,
+        "broken_windows_share_median": 0.0
+      },
+      "fill": {
+        "pass_at_budget": {
+          "0": 0.34555555555555556,
+          "1": 0.44555555555555554,
+          "2": 0.49666666666666665,
+          "4": 0.5811111111111111,
+          "8": 0.7088888888888889,
+          "16": 0.8666666666666667
+        },
+        "cost": {
+          "median": 3.0,
+          "q90": 18.0,
+          "over_cap_share": 0.0
+        },
+        "score_mean": 0.7319444443719617,
+        "broken_windows_share_median": 0.10204081632653061
+      }
+    },
+    "1/T": {
+      "levels": 3000,
+      "generation_success": 1.0,
+      "raw_pass": 0.8676666666666667,
+      "raw_score_mean": 0.7245761958166175,
+      "path_at_least": {
+        "16": 0.35133333333333333,
+        "24": 0.011,
+        "32": 0.0006666666666666666
+      },
+      "carve": {
+        "pass_at_budget": {
+          "0": 0.8676666666666667,
+          "1": 0.981,
+          "2": 0.9976666666666667,
+          "4": 1.0,
+          "8": 1.0,
+          "16": 1.0
+        },
+        "cost": {
+          "median": 0.0,
+          "q90": 1.0,
+          "over_cap_share": 0.0
+        },
+        "score_mean": 0.7521979165882715,
+        "broken_windows_share_median": 0.0
+      },
+      "fill": {
+        "pass_at_budget": {
+          "0": 0.8676666666666667,
+          "1": 0.8823333333333333,
+          "2": 0.8913333333333333,
+          "4": 0.9033333333333333,
+          "8": 0.939,
+          "16": 0.9696666666666667
+        },
+        "cost": {
+          "median": 0.0,
+          "q90": 4.0,
+          "over_cap_share": 0.0
+        },
+        "score_mean": 0.7382187499256608,
+        "broken_windows_share_median": 0.14285714285714285
+      }
+    },
+    "1/U": {
+      "levels": 9000,
+      "generation_success": 1.0,
+      "raw_pass": 0.09544444444444444,
+      "raw_score_mean": 0.26798707542555017,
+      "path_at_least": {
+        "16": 0.03144444444444444,
+        "24": 0.0023333333333333335,
+        "32": 0.0
+      },
+      "carve": {
+        "pass_at_budget": {
+          "0": 0.09544444444444444,
+          "1": 0.16522222222222221,
+          "2": 0.23066666666666666,
+          "4": 0.36633333333333334,
+          "8": 0.6443333333333333,
+          "16": 0.9772222222222222
+        },
+        "cost": {
+          "median": 6.0,
+          "q90": 13.0,
+          "over_cap_share": 0.00011111111111111112
+        },
+        "score_mean": 0.785895833244043,
+        "broken_windows_share_median": 0.14285714285714285
+      },
+      "fill": {
+        "pass_at_budget": {
+          "0": 0.09544444444444444,
+          "1": 0.12322222222222222,
+          "2": 0.141,
+          "4": 0.17755555555555555,
+          "8": 0.2544444444444444,
+          "16": 0.5306666666666666
+        },
+        "cost": {
+          "median": 16.0,
+          "q90": 24.0,
+          "over_cap_share": 0.00011111111111111112
+        },
+        "score_mean": 0.6396423610674555,
+        "broken_windows_share_median": 0.04081632653061224
+      }
+    },
+    "8/E": {
+      "levels": 900,
+      "generation_success": 1.0,
+      "raw_pass": 0.4666666666666667,
+      "raw_score_mean": 0.6300990222542738,
+      "path_at_least": {
+        "16": 0.19111111111111112,
+        "24": 0.0077777777777777776,
+        "32": 0.0
+      },
+      "carve": {
+        "pass_at_budget": {
+          "0": 0.4666666666666667,
+          "1": 0.7266666666666667,
+          "2": 0.8522222222222222,
+          "4": 0.9544444444444444,
+          "8": 0.9988888888888889,
+          "16": 1.0
+        },
+        "cost": {
+          "median": 1.0,
+          "q90": 3.0,
+          "over_cap_share": 0.0
+        },
+        "score_mean": 0.7645659721395454,
+        "broken_windows_share_median": 0.0
+      },
+      "fill": {
+        "pass_at_budget": {
+          "0": 0.4666666666666667,
+          "1": 0.5622222222222222,
+          "2": 0.6311111111111111,
+          "4": 0.7055555555555556,
+          "8": 0.83,
+          "16": 0.9333333333333333
+        },
+        "cost": {
+          "median": 1.0,
+          "q90": 12.0,
+          "over_cap_share": 0.0
+        },
+        "score_mean": 0.7301562499280762,
+        "broken_windows_share_median": 0.07142857142857142
+      }
+    },
+    "8/R": {
+      "levels": 900,
+      "generation_success": 1.0,
+      "raw_pass": 0.28555555555555556,
+      "raw_score_mean": 0.5596193411377838,
+      "path_at_least": {
+        "16": 0.10111111111111111,
+        "24": 0.008888888888888889,
+        "32": 0.0
+      },
+      "carve": {
+        "pass_at_budget": {
+          "0": 0.28555555555555556,
+          "1": 0.5166666666666667,
+          "2": 0.7022222222222222,
+          "4": 0.9122222222222223,
+          "8": 0.9944444444444445,
+          "16": 1.0
+        },
+        "cost": {
+          "median": 1.0,
+          "q90": 4.0,
+          "over_cap_share": 0.0
+        },
+        "score_mean": 0.7690972221381294,
+        "broken_windows_share_median": 0.0
+      },
+      "fill": {
+        "pass_at_budget": {
+          "0": 0.28555555555555556,
+          "1": 0.40555555555555556,
+          "2": 0.4922222222222222,
+          "4": 0.6044444444444445,
+          "8": 0.7344444444444445,
+          "16": 0.8966666666666666
+        },
+        "cost": {
+          "median": 3.0,
+          "q90": 17.0,
+          "over_cap_share": 0.0
+        },
+        "score_mean": 0.7241666665966147,
+        "broken_windows_share_median": 0.061224489795918366
+      }
+    },
+    "8/T": {
+      "levels": 3000,
+      "generation_success": 1.0,
+      "raw_pass": 0.872,
+      "raw_score_mean": 0.7231496911894889,
+      "path_at_least": {
+        "16": 0.337,
+        "24": 0.007666666666666666,
+        "32": 0.0
+      },
+      "carve": {
+        "pass_at_budget": {
+          "0": 0.872,
+          "1": 0.9883333333333333,
+          "2": 0.9986666666666667,
+          "4": 0.9986666666666667,
+          "8": 1.0,
+          "16": 1.0
+        },
+        "cost": {
+          "median": 0.0,
+          "q90": 1.0,
+          "over_cap_share": 0.0
+        },
+        "score_mean": 0.7516302082549073,
+        "broken_windows_share_median": 0.0
+      },
+      "fill": {
+        "pass_at_budget": {
+          "0": 0.872,
+          "1": 0.8733333333333333,
+          "2": 0.874,
+          "4": 0.8753333333333333,
+          "8": 0.921,
+          "16": 0.9683333333333334
+        },
+        "cost": {
+          "median": 0.0,
+          "q90": 8.0,
+          "over_cap_share": 0.0
+        },
+        "score_mean": 0.7354791665930794,
+        "broken_windows_share_median": 0.2857142857142857
+      }
+    },
+    "8/U": {
+      "levels": 9000,
+      "generation_success": 1.0,
+      "raw_pass": 0.07355555555555555,
+      "raw_score_mean": 0.2652612523710279,
+      "path_at_least": {
+        "16": 0.024888888888888887,
+        "24": 0.0014444444444444444,
+        "32": 0.0
+      },
+      "carve": {
+        "pass_at_budget": {
+          "0": 0.07355555555555555,
+          "1": 0.14477777777777778,
+          "2": 0.21777777777777776,
+          "4": 0.3632222222222222,
+          "8": 0.6623333333333333,
+          "16": 0.981
+        },
+        "cost": {
+          "median": 6.0,
+          "q90": 13.0,
+          "over_cap_share": 0.00011111111111111112
+        },
+        "score_mean": 0.7814218749120383,
+        "broken_windows_share_median": 0.0
+      },
+      "fill": {
+        "pass_at_budget": {
+          "0": 0.07355555555555555,
+          "1": 0.10766666666666666,
+          "2": 0.1338888888888889,
+          "4": 0.18544444444444444,
+          "8": 0.2812222222222222,
+          "16": 0.5792222222222222
+        },
+        "cost": {
+          "median": 15.0,
+          "q90": 23.0,
+          "over_cap_share": 0.00011111111111111112
+        },
+        "score_mean": 0.6435138888440234,
+        "broken_windows_share_median": 0.02040816326530612
+      }
+    }
+  },
+  "reliability": {
+    "1/raw_pass": {
+      "D": {
+        "exemplars": 30,
+        "median_pass_rate": 1.0,
+        "mean_pass_rate": 1.0,
+        "share_never": 0.0,
+        "share_at_least_half": 1.0,
+        "median_expected_tries": 1.0,
+        "mean_expected_tries_finite": 1.0
+      },
+      "E": {
+        "exemplars": 30,
+        "median_pass_rate": 0.5,
+        "mean_pass_rate": 0.5266666666666667,
+        "share_never": 0.03333333333333333,
+        "share_at_least_half": 0.5666666666666667,
+        "median_expected_tries": 2.0,
+        "mean_expected_tries_finite": 2.18572996283576
+      },
+      "R": {
+        "exemplars": 30,
+        "median_pass_rate": 0.3333333333333333,
+        "mean_pass_rate": 0.3455555555555555,
+        "share_never": 0.1,
+        "share_at_least_half": 0.23333333333333334,
+        "median_expected_tries": 3.0,
+        "mean_expected_tries_finite": 3.917411177860094
+      },
+      "T": {
+        "exemplars": 100,
+        "median_pass_rate": 0.9333333333333333,
+        "mean_pass_rate": 0.8676666666666668,
+        "share_never": 0.0,
+        "share_at_least_half": 0.97,
+        "median_expected_tries": 1.0714285714285714,
+        "mean_expected_tries_finite": 1.197620007480504
+      },
+      "U": {
+        "exemplars": 300,
+        "median_pass_rate": 0.0,
+        "mean_pass_rate": 0.09544444444444444,
+        "share_never": 0.69,
+        "share_at_least_half": 0.08333333333333333,
+        "median_expected_tries": null,
+        "mean_expected_tries_finite": 11.881078829473308
+      },
+      "comparisons": {
+        "metric": "raw_pass",
+        "E_minus_U": {
+          "difference": 0.4312222222222223,
+          "ci95": [
+            0.3518888888888889,
+            0.5087805555555555
+          ]
+        },
+        "E_minus_R": {
+          "difference": 0.18111111111111122,
+          "ci95": [
+            0.06888888888888883,
+            0.2922222222222222
+          ]
+        },
+        "E_minus_T": {
+          "difference": -0.3410000000000001,
+          "ci95": [
+            -0.4191111111111111,
+            -0.26144444444444437
+          ]
+        },
+        "E_minus_D": {
+          "difference": -0.4733333333333333,
+          "ci95": [
+            -0.5477777777777778,
+            -0.3999999999999999
+          ]
+        }
+      }
+    },
+    "1/carve_within_2": {
+      "D": {
+        "exemplars": 30,
+        "median_pass_rate": 1.0,
+        "mean_pass_rate": 1.0,
+        "share_never": 0.0,
+        "share_at_least_half": 1.0,
+        "median_expected_tries": 1.0,
+        "mean_expected_tries_finite": 1.0
+      },
+      "E": {
+        "exemplars": 30,
+        "median_pass_rate": 1.0,
+        "mean_pass_rate": 0.94,
+        "share_never": 0.0,
+        "share_at_least_half": 0.9666666666666667,
+        "median_expected_tries": 1.0,
+        "mean_expected_tries_finite": 1.2054215261111811
+      },
+      "R": {
+        "exemplars": 30,
+        "median_pass_rate": 0.9,
+        "mean_pass_rate": 0.7722222222222221,
+        "share_never": 0.03333333333333333,
+        "share_at_least_half": 0.8666666666666667,
+        "median_expected_tries": 1.1111111111111112,
+        "mean_expected_tries_finite": 2.452939592252036
+      },
+      "T": {
+        "exemplars": 100,
+        "median_pass_rate": 1.0,
+        "mean_pass_rate": 0.9976666666666668,
+        "share_never": 0.0,
+        "share_at_least_half": 1.0,
+        "median_expected_tries": 1.0,
+        "mean_expected_tries_finite": 1.00243842364532
+      },
+      "U": {
+        "exemplars": 300,
+        "median_pass_rate": 0.03333333333333333,
+        "mean_pass_rate": 0.23066666666666663,
+        "share_never": 0.47,
+        "share_at_least_half": 0.21,
+        "median_expected_tries": 30.0,
+        "mean_expected_tries_finite": 8.194779819476503
+      },
+      "comparisons": {
+        "metric": "carve_within_2",
+        "E_minus_U": {
+          "difference": 0.7093333333333334,
+          "ci95": [
+            0.6342194444444444,
+            0.7696666666666667
+          ]
+        },
+        "E_minus_R": {
+          "difference": 0.1677777777777778,
+          "ci95": [
+            0.050000000000000266,
+            0.2877777777777779
+          ]
+        },
+        "E_minus_T": {
+          "difference": -0.057666666666666866,
+          "ci95": [
+            -0.12155833333333342,
+            -0.015000000000000121
+          ]
+        },
+        "E_minus_D": {
+          "difference": -0.06000000000000005,
+          "ci95": [
+            -0.12444444444444436,
+            -0.01777777777777767
+          ]
+        }
+      }
+    },
+    "1/path_32": {
+      "D": {
+        "exemplars": 30,
+        "median_pass_rate": 0.0,
+        "mean_pass_rate": 0.16666666666666666,
+        "share_never": 0.8333333333333334,
+        "share_at_least_half": 0.16666666666666666,
+        "median_expected_tries": null,
+        "mean_expected_tries_finite": 1.0
+      },
+      "E": {
+        "exemplars": 30,
+        "median_pass_rate": 0.0,
+        "mean_pass_rate": 0.0,
+        "share_never": 1.0,
+        "share_at_least_half": 0.0,
+        "median_expected_tries": null,
+        "mean_expected_tries_finite": null
+      },
+      "R": {
+        "exemplars": 30,
+        "median_pass_rate": 0.0,
+        "mean_pass_rate": 0.0,
+        "share_never": 1.0,
+        "share_at_least_half": 0.0,
+        "median_expected_tries": null,
+        "mean_expected_tries_finite": null
+      },
+      "T": {
+        "exemplars": 100,
+        "median_pass_rate": 0.0,
+        "mean_pass_rate": 0.0006666666666666666,
+        "share_never": 0.98,
+        "share_at_least_half": 0.0,
+        "median_expected_tries": null,
+        "mean_expected_tries_finite": 30.0
+      },
+      "U": {
+        "exemplars": 300,
+        "median_pass_rate": 0.0,
+        "mean_pass_rate": 0.0,
+        "share_never": 1.0,
+        "share_at_least_half": 0.0,
+        "median_expected_tries": null,
+        "mean_expected_tries_finite": null
+      },
+      "comparisons": {
+        "metric": "path_32",
+        "E_minus_U": {
+          "difference": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "E_minus_R": {
+          "difference": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "E_minus_T": {
+          "difference": -0.0006666666666666666,
+          "ci95": [
+            -0.0016666666666666668,
+            0.0
+          ]
+        },
+        "E_minus_D": {
+          "difference": -0.16666666666666666,
+          "ci95": [
+            -0.3,
+            -0.03333333333333333
+          ]
+        }
+      }
+    },
+    "8/raw_pass": {
+      "D": {
+        "exemplars": 30,
+        "median_pass_rate": 1.0,
+        "mean_pass_rate": 1.0,
+        "share_never": 0.0,
+        "share_at_least_half": 1.0,
+        "median_expected_tries": 1.0,
+        "mean_expected_tries_finite": 1.0
+      },
+      "E": {
+        "exemplars": 30,
+        "median_pass_rate": 0.4666666666666667,
+        "mean_pass_rate": 0.46666666666666673,
+        "share_never": 0.0,
+        "share_at_least_half": 0.4666666666666667,
+        "median_expected_tries": 2.142857142857143,
+        "mean_expected_tries_finite": 5.476206784558176
+      },
+      "R": {
+        "exemplars": 30,
+        "median_pass_rate": 0.26666666666666666,
+        "mean_pass_rate": 0.28555555555555556,
+        "share_never": 0.1,
+        "share_at_least_half": 0.16666666666666666,
+        "median_expected_tries": 3.75,
+        "mean_expected_tries_finite": 5.993835013933053
+      },
+      "T": {
+        "exemplars": 100,
+        "median_pass_rate": 0.9,
+        "mean_pass_rate": 0.8720000000000002,
+        "share_never": 0.0,
+        "share_at_least_half": 1.0,
+        "median_expected_tries": 1.1111111111111112,
+        "mean_expected_tries_finite": 1.1702227551637716
+      },
+      "U": {
+        "exemplars": 300,
+        "median_pass_rate": 0.0,
+        "mean_pass_rate": 0.07355555555555555,
+        "share_never": 0.67,
+        "share_at_least_half": 0.04666666666666667,
+        "median_expected_tries": null,
+        "mean_expected_tries_finite": 11.853916745761666
+      },
+      "comparisons": {
+        "metric": "raw_pass",
+        "E_minus_U": {
+          "difference": 0.3931111111111112,
+          "ci95": [
+            0.29333055555555554,
+            0.49322222222222223
+          ]
+        },
+        "E_minus_R": {
+          "difference": 0.18111111111111117,
+          "ci95": [
+            0.05663888888888884,
+            0.3011388888888885
+          ]
+        },
+        "E_minus_T": {
+          "difference": -0.4053333333333335,
+          "ci95": [
+            -0.5070000000000001,
+            -0.30644166666666656
+          ]
+        },
+        "E_minus_D": {
+          "difference": -0.5333333333333332,
+          "ci95": [
+            -0.6311111111111112,
+            -0.4355555555555556
+          ]
+        }
+      }
+    },
+    "8/carve_within_2": {
+      "D": {
+        "exemplars": 30,
+        "median_pass_rate": 1.0,
+        "mean_pass_rate": 1.0,
+        "share_never": 0.0,
+        "share_at_least_half": 1.0,
+        "median_expected_tries": 1.0,
+        "mean_expected_tries_finite": 1.0
+      },
+      "E": {
+        "exemplars": 30,
+        "median_pass_rate": 0.9333333333333333,
+        "mean_pass_rate": 0.8522222222222222,
+        "share_never": 0.0,
+        "share_at_least_half": 0.9,
+        "median_expected_tries": 1.0714285714285714,
+        "mean_expected_tries_finite": 1.3314191156024187
+      },
+      "R": {
+        "exemplars": 30,
+        "median_pass_rate": 0.75,
+        "mean_pass_rate": 0.7022222222222223,
+        "share_never": 0.0,
+        "share_at_least_half": 0.8,
+        "median_expected_tries": 1.3339920948616601,
+        "mean_expected_tries_finite": 1.6734822565407272
+      },
+      "T": {
+        "exemplars": 100,
+        "median_pass_rate": 1.0,
+        "mean_pass_rate": 0.9986666666666667,
+        "share_never": 0.0,
+        "share_at_least_half": 1.0,
+        "median_expected_tries": 1.0,
+        "mean_expected_tries_finite": 1.0013793103448274
+      },
+      "U": {
+        "exemplars": 300,
+        "median_pass_rate": 0.03333333333333333,
+        "mean_pass_rate": 0.21777777777777776,
+        "share_never": 0.42333333333333334,
+        "share_at_least_half": 0.19333333333333333,
+        "median_expected_tries": 30.0,
+        "mean_expected_tries_finite": 8.965036160300441
+      },
+      "comparisons": {
+        "metric": "carve_within_2",
+        "E_minus_U": {
+          "difference": 0.6344444444444445,
+          "ci95": [
+            0.5497749999999999,
+            0.710225
+          ]
+        },
+        "E_minus_R": {
+          "difference": 0.1499999999999999,
+          "ci95": [
+            0.039972222222221854,
+            0.2555555555555554
+          ]
+        },
+        "E_minus_T": {
+          "difference": -0.1464444444444445,
+          "ci95": [
+            -0.22378611111111119,
+            -0.08166666666666689
+          ]
+        },
+        "E_minus_D": {
+          "difference": -0.14777777777777779,
+          "ci95": [
+            -0.2255555555555555,
+            -0.08333333333333337
+          ]
+        }
+      }
+    },
+    "8/path_32": {
+      "D": {
+        "exemplars": 30,
+        "median_pass_rate": 0.0,
+        "mean_pass_rate": 0.16666666666666666,
+        "share_never": 0.8333333333333334,
+        "share_at_least_half": 0.16666666666666666,
+        "median_expected_tries": null,
+        "mean_expected_tries_finite": 1.0
+      },
+      "E": {
+        "exemplars": 30,
+        "median_pass_rate": 0.0,
+        "mean_pass_rate": 0.0,
+        "share_never": 1.0,
+        "share_at_least_half": 0.0,
+        "median_expected_tries": null,
+        "mean_expected_tries_finite": null
+      },
+      "R": {
+        "exemplars": 30,
+        "median_pass_rate": 0.0,
+        "mean_pass_rate": 0.0,
+        "share_never": 1.0,
+        "share_at_least_half": 0.0,
+        "median_expected_tries": null,
+        "mean_expected_tries_finite": null
+      },
+      "T": {
+        "exemplars": 100,
+        "median_pass_rate": 0.0,
+        "mean_pass_rate": 0.0,
+        "share_never": 1.0,
+        "share_at_least_half": 0.0,
+        "median_expected_tries": null,
+        "mean_expected_tries_finite": null
+      },
+      "U": {
+        "exemplars": 300,
+        "median_pass_rate": 0.0,
+        "mean_pass_rate": 0.0,
+        "share_never": 1.0,
+        "share_at_least_half": 0.0,
+        "median_expected_tries": null,
+        "mean_expected_tries_finite": null
+      },
+      "comparisons": {
+        "metric": "path_32",
+        "E_minus_U": {
+          "difference": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "E_minus_R": {
+          "difference": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "E_minus_T": {
+          "difference": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "E_minus_D": {
+          "difference": -0.16666666666666666,
+          "ci95": [
+            -0.3,
+            -0.03333333333333333
+          ]
+        }
+      }
+    }
+  },
+  "headline": {
+    "0/D": {
+      "raw_pass": 1.0,
+      "carve_cost_median": 0.0
+    },
+    "1/E": {
+      "raw_pass": 0.5266666666666666,
+      "carve_cost_median": 0.0
+    },
+    "1/R": {
+      "raw_pass": 0.34555555555555556,
+      "carve_cost_median": 1.0
+    },
+    "1/T": {
+      "raw_pass": 0.8676666666666667,
+      "carve_cost_median": 0.0
+    },
+    "1/U": {
+      "raw_pass": 0.09544444444444444,
+      "carve_cost_median": 6.0
+    },
+    "8/E": {
+      "raw_pass": 0.4666666666666667,
+      "carve_cost_median": 1.0
+    },
+    "8/R": {
+      "raw_pass": 0.28555555555555556,
+      "carve_cost_median": 1.0
+    },
+    "8/T": {
+      "raw_pass": 0.872,
+      "carve_cost_median": 0.0
+    },
+    "8/U": {
+      "raw_pass": 0.07355555555555555,
+      "carve_cost_median": 6.0
+    }
+  },
+  "policy": {
+    "requirement": "one connected floor region (Benchmark flood fill)",
+    "carve": "repeatedly join the nearest region to the largest by opening the fewest walls",
+    "fill": "turn floor outside the largest region into walls",
+    "comparisons": "per-exemplar pass rates, difference of means, unpaired 95% bootstrap"
+  }
+}

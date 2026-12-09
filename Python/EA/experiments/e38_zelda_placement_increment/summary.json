@@ -1,0 +1,167 @@
+{
+  "name": "e38_zelda_placement_increment",
+  "config": {
+    "group_seeds": [
+      4100,
+      4101,
+      4102,
+      4103,
+      4104,
+      4105,
+      4106,
+      4107,
+      4108,
+      4109,
+      4110,
+      4111,
+      4112,
+      4113,
+      4114,
+      4115,
+      4116,
+      4117,
+      4118,
+      4119,
+      4120,
+      4121,
+      4122,
+      4123,
+      4124,
+      4125,
+      4126,
+      4127,
+      4128,
+      4129
+    ],
+    "first_generation_seed": 5100,
+    "attempts_per_group": 100,
+    "config": {
+      "population": 10,
+      "generations": 100,
+      "tournament": 3,
+      "min_mutations": 1,
+      "max_mutations": 5,
+      "std_reference": 0.25,
+      "initial_p": 0.5,
+      "p_decay": 0.9,
+      "p_min": 0.1,
+      "p_max": 1.0,
+      "wfc": {
+        "pattern_size": 2,
+        "input_periodic": true,
+        "output_periodic": false,
+        "symmetry": 8,
+        "max_steps": null
+      }
+    },
+    "program_sha256": {
+      "go_ea": "b71bb8d4acac239dd225dc6333b2bb002a91e0644dba47d7bd57b9eca6168e32",
+      "go_panel": "a650b395b3320d96eb6efeba15856631693c7bdcba264879bccec2f0417f098c"
+    }
+  },
+  "worker_wall_seconds": 17.234923999989405,
+  "methods": {
+    "uniform": {
+      "attempts": 3000,
+      "generated": 2992,
+      "qualified": 2884,
+      "distinct_qualified": 2884,
+      "distinct_walls": 2884,
+      "changed_cells": 8652,
+      "setup_seconds": 3.8e-05,
+      "generation_seconds": 6.6178908,
+      "total_seconds": 6.6179288,
+      "search_evaluations": 0,
+      "groups": 30,
+      "qualification_rate": 0.9613333333333334,
+      "unique_per_second": 435.7858911990713,
+      "hot_unique_per_second": 435.78839348633556,
+      "mean_wall_distance": 0.30598747329039905,
+      "mean_changed_cells_per_generation_success": 2.891711229946524,
+      "mean_score": 0.7682538549491904
+    },
+    "random": {
+      "attempts": 3000,
+      "generated": 2998,
+      "qualified": 2998,
+      "distinct_qualified": 2998,
+      "distinct_walls": 2998,
+      "changed_cells": 8994,
+      "setup_seconds": 68.6327417,
+      "generation_seconds": 6.0430907000000005,
+      "total_seconds": 74.6758324,
+      "search_evaluations": 30000,
+      "groups": 30,
+      "qualification_rate": 0.9993333333333333,
+      "unique_per_second": 40.146857472458514,
+      "hot_unique_per_second": 496.10375697323224,
+      "mean_wall_distance": 0.45101357328766667,
+      "mean_changed_cells_per_generation_success": 3.0,
+      "mean_score": 0.8769007575650531
+    },
+    "ea": {
+      "attempts": 3000,
+      "generated": 3000,
+      "qualified": 3000,
+      "distinct_qualified": 3000,
+      "distinct_walls": 3000,
+      "changed_cells": 9000,
+      "setup_seconds": 53.4100321,
+      "generation_seconds": 3.8088112,
+      "total_seconds": 57.2188433,
+      "search_evaluations": 30000,
+      "groups": 30,
+      "qualification_rate": 1.0,
+      "unique_per_second": 52.43028042826584,
+      "hot_unique_per_second": 787.6473373109174,
+      "mean_wall_distance": 0.44973882049663294,
+      "mean_changed_cells_per_generation_success": 3.0,
+      "mean_score": 0.9043391019471932
+    },
+    "direct": {
+      "attempts": 3000,
+      "generated": 3000,
+      "qualified": 3000,
+      "distinct_qualified": 3000,
+      "distinct_walls": 3000,
+      "changed_cells": 9000,
+      "setup_seconds": 0,
+      "generation_seconds": 0.2573087,
+      "total_seconds": 0.2573087,
+      "search_evaluations": 0,
+      "groups": 30,
+      "qualification_rate": 1.0,
+      "unique_per_second": 11659.147164475977,
+      "hot_unique_per_second": 11659.147164475977,
+      "mean_wall_distance": 0.23832878261784515,
+      "mean_changed_cells_per_generation_success": 3.0,
+      "mean_score": 0.897166406246315
+    }
+  },
+  "ea_minus_baselines": {
+    "uniform": {
+      "difference": -383.3556107708054,
+      "ci95": [
+        -426.16712976579197,
+        -341.27853630143284
+      ]
+    },
+    "random": {
+      "difference": 12.283422955807325,
+      "ci95": [
+        10.780489148494091,
+        13.802595315679019
+      ]
+    },
+    "direct": {
+      "difference": -11606.716884047712,
+      "ci95": [
+        -12924.255464577378,
+        -10491.698808190742
+      ]
+    }
+  },
+  "ea_improves_primary": false,
+  "primary": "D4-distinct statically solvable maps / (summed preparation and generation seconds), at 100 attempts",
+  "intervals": "paired group percentile bootstrap, 10,000 draws at seed 2026, conditional on this host"
+}
