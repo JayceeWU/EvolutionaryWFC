@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>EWFC Live Lab</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="style.css?v=dashboard-33">
+  <link rel="stylesheet" href="style.css?v=dashboard-36">
 </head>
 <body>
   <main id="lab" aria-labelledby="labTitle">
@@ -88,22 +88,50 @@
             <div id="chartLegend" class="legend"></div>
           </section>
         </div>
+
+        <section id="reportPanel" class="result-panel report-panel" aria-labelledby="checkTitle" hidden>
+          <div id="measures" class="measure-choices" role="group" aria-label="Count levels by"></div>
+          <div class="report-step">
+            <h2 id="checkTitle">Final check</h2>
+            <p id="checkNote" class="muted"></p>
+            <div id="checkWalls" class="check-walls"></div>
+          </div>
+          <div class="report-step">
+            <h2 id="tableTitle"></h2>
+            <p id="tableNote" class="muted"></p>
+            <div class="seed-matrix-wrap"><table id="seedMatrix" class="seed-matrix"></table></div>
+            <p id="tableSum" class="table-sum"></p>
+          </div>
+        </section>
       </div>
 
       <div id="replayCase" class="case-panel" hidden>
         <section class="replay-controls" aria-label="Recorded experiment playback">
+          <div id="e24Filters" class="e24-filters">
+            <div class="e24-choices" role="group" aria-label="Map domain">
+              <span>Domain</span>
+              <button type="button" data-e24-domain="maze" aria-pressed="true">Maze</button>
+              <button type="button" data-e24-domain="zelda" aria-pressed="false">Zelda</button>
+            </div>
+            <div class="e24-choices" role="group" aria-label="Search representation">
+              <span>Representation</span>
+              <button type="button" data-e24-rep="direct" aria-pressed="false">Direct</button>
+              <button type="button" data-e24-rep="wfc_symmetry1" aria-pressed="false">WFC S1</button>
+              <button type="button" data-e24-rep="wfc_symmetry8" aria-pressed="true">WFC S8</button>
+            </div>
+          </div>
           <div class="replay-transport">
             <div class="run-actions">
               <button id="replayPlay" class="primary" type="button" disabled>Play</button>
               <button id="replayStep" type="button" disabled>Step</button>
+              <button id="e24Final" type="button" disabled>Final maps</button>
             </div>
             <input id="replayScrub" type="range" min="0" max="0" value="0" disabled aria-label="Replay progress">
           </div>
           <p id="replayStatus" class="muted"></p>
           <p id="replayError" class="run-error" role="alert" hidden></p>
         </section>
-        <section id="replayScene" class="result-panel" aria-label="Recorded experiment process"></section>
-        <section id="replayResults" class="result-panel" aria-label="Recorded experiment results"></section>
+        <section id="replayScene" class="result-panel e24-scene" aria-label="Recorded experiment process"></section>
       </div>
     </section>
   </main>
@@ -115,11 +143,11 @@
         <form method="dialog"><button class="zoom-close" type="submit" aria-label="Close">×</button></form>
       </div>
       <div class="zoom-maps">
-        <figure>
+        <figure id="zoomInputFigure">
           <figcaption>4×4 input</figcaption>
           <canvas id="zoomInput" data-n="4"></canvas>
         </figure>
-        <span class="map-arrow" aria-hidden="true">→</span>
+        <span id="zoomArrow" class="map-arrow" aria-hidden="true">→</span>
         <figure>
           <figcaption id="zoomOutputLabel"></figcaption>
           <canvas id="zoomLevel"></canvas>
@@ -129,6 +157,6 @@
     </div>
   </dialog>
 
-  <script src="live-lab.js?v=dashboard-33" defer></script>
+  <script src="live-lab.js?v=dashboard-36" defer></script>
 </body>
 </html>
