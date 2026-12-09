@@ -1425,30 +1425,89 @@ test("Cases 3 and 4 offer only their 30 recorded search seeds and use the matchi
   ]);
 });
 
-test("Case 3 plays its 100-, 20- and 50-generation searches on one axis of 1,000 WFC calls", async () => {
+test("Case 3 shows each completed search generation only at its WFC budget checkpoint", async () => {
   const a = await launchCase("#case=e39");
+  Object.assign(a.get("chart"), { clientWidth: 640, clientHeight: 170 });
   pressEnabled(a, "step");
   const [single, fixed5, racing] = a.workers;
-  const send = (worker, g) => worker.send({ type: "generation", generation: populationFrame(g, { base: 0.5, bestIndex: 0, tile: 1 }) });
-  for (const worker of a.workers) send(worker, 0);
+  const send = (worker, g, base = 0.5) => {
+    const generation = populationFrame(g, { base: base + g / 1000, bestIndex: 0, tile: 1 });
+    generation.record.best_so_far = generation.best_so_far.fitness;
+    worker.send({ type: "generation", generation });
+  };
+  const notes = () => populationGroups(a).map(group => group.children[0].children[1].textContent.split(" · ")[0]);
+  const pipes = () => a.get("bests").children.map(card => card.children[1]);
+  const plottedCounts = () => JSON.parse(a.run(`JSON.stringify((() => {
+    const counts = [], draw = chartLine;
+    chartLine = (_ctx, scores) => counts.push(scores.length);
+    try { renderChart(); } finally { chartLine = draw; }
+    return counts;
+  })())`));
+
+  // Only Single has completed anything at 10 calls, independently of what the other workers have sent.
+  send(single, 0);
   a.flush();
   assert.equal(a.run("available()"), 1);
   assert.equal(a.get("genLabel").textContent, "10 / 1,000 WFC calls");
   assert.equal(a.get("popTitle").textContent, "Populations after 10 WFC calls");
+  const initialNotes = ["generation 1 / 100", "First generation at 50 WFC calls", "First generation at 20 WFC calls"];
+  assert.deepEqual(notes(), initialNotes);
+  assert.deepEqual(populationGroups(a).map(group => group.children[1].hidden), [false, true, true]);
+  assert.deepEqual(pipes().map(pipe => [pipe.disabled, pipe.hidden]), [[false, false], [true, true], [true, true]]);
+  assert.deepEqual(plottedCounts(), [1, 0, 0]);
+  pipes()[2].emit("click");
+  assert.equal(a.get("zoom").open, false);
+
   for (let g = 1; g < 10; g++) send(single, g);
+  a.flush();
+  assert.equal(a.run("available()"), 1, "the 20-call frame waits for Racing's first result");
+  send(fixed5, 0);
+  send(racing, 0);
   send(racing, 1);
+  a.flush();
+  assert.equal(a.run("available()"), 5, "the 50-call frame does not yet need Racing's third result");
   send(racing, 2);
   a.flush();
-  assert.equal(a.run("available()"), 5, "one generation of five-sample scoring covers 50 WFC calls");
+  assert.deepEqual(notes(), initialNotes);
+  assert.deepEqual(plottedCounts(), [1, 0, 0]);
+
+  a.change("scrub", "3", "input");
+  assert.equal(a.get("genLabel").textContent, "40 / 1,000 WFC calls");
+  assert.deepEqual(notes(), ["generation 4 / 100", "First generation at 50 WFC calls", "generation 2 / 50"]);
+  assert.deepEqual(plottedCounts(), [4, 0, 2]);
   a.change("scrub", "4", "input");
   assert.equal(a.get("genLabel").textContent, "50 / 1,000 WFC calls");
-  const notes = populationGroups(a).map(group => group.children[0].children[1].textContent.split(" · ")[0]);
-  assert.deepEqual(notes, ["generation 5 / 100", "generation 1 / 20", "generation 3 / 50"]);
+  assert.deepEqual(notes(), ["generation 5 / 100", "generation 1 / 20", "generation 2 / 50"]);
+  assert.deepEqual(plottedCounts(), [5, 1, 2]);
+  const racingScore = () => pipes()[2].children.find(node => node.className === "score").textContent;
+  assert.equal(racingScore(), "0.591");
+  pipes()[2].emit("click");
+  assert.equal(a.get("zoomTitle").textContent, "Racing · incumbent after 50 WFC calls");
+  assert.equal(a.get("zoomScore").textContent, "Incumbent estimate 0.591");
+
+  a.change("scrub", "5", "input");
+  assert.equal(a.get("genLabel").textContent, "60 / 1,000 WFC calls");
+  assert.deepEqual(notes(), ["generation 6 / 100", "generation 1 / 20", "generation 3 / 50"]);
+  assert.deepEqual(plottedCounts(), [6, 1, 3]);
+  assert.equal(racingScore(), "0.592");
+  assert.equal(a.get("zoomScore").textContent, "Incumbent estimate 0.592");
+  assert.match(a.get("chartLegend").innerHTML, /data-series="run:racing"[^>]+title="Incumbent estimate [^"]+".*Racing · Incumbent estimate/);
+  a.change("scrub", "0", "input");
+  assert.equal(a.get("zoom").open, false, "rewinding before the first result must not leave a future result enlarged");
+  assert.deepEqual(notes(), initialNotes);
+
+  for (let g = 10; g < 100; g++) send(single, g);
+  for (let g = 1; g < 20; g++) send(fixed5, g);
+  for (let g = 3; g < 50; g++) send(racing, g);
+  for (const worker of a.workers) worker.send({ type: "result", run: { final: { mean: 0.5, levels: heldOut(100, () => ({}), 5000) } } });
+  await a.settle();
+  pressEnabled(a, "end");
+  assert.equal(a.get("genLabel").textContent, "1,000 / 1,000 WFC calls");
+  assert.deepEqual(notes(), ["generation 100 / 100", "generation 20 / 20", "generation 50 / 50"]);
+  assert.deepEqual(plottedCounts(), [100, 20, 50]);
+  assert.equal(wallCards(a).length, 3);
   assert.equal(a.get("speedLabel").textContent, "0.2 s / 10 WFC calls");
   assert.equal(a.get("chartTitle").textContent, "Search score over WFC calls");
-  send(fixed5, 1);
-  a.flush();
-  assert.equal(a.run("available()"), 6, "racing's third generation ends at 60 calls");
 });
 
 test("the final check reveals each held-out level, and the table checks this seed against the 30 recorded ones", async () => {

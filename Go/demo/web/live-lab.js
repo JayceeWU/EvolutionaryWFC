@@ -135,11 +135,13 @@ const settingKeyOf = run => `${run.params.domain}/${run.symmetry}/${run.input_pe
 const methods = () => Object.keys(state.runs);
 const lastGen = () => state.total - 1;
 const generationNumber = index => index + 1; // Display only; run records and links use zero-based indices.
-// Playback has LIVE_GENERATIONS frames. A search with G generations shows generation genAt(run, f) at frame f, so
-// searches of 100, 50 and 20 generations, which all spend 1,000 WFC calls, stay level on the WFC-calls axis.
+// The 100 playback frames represent equal increments of the search budget. A method's result is visible
+// only after the last call of its generation, which can take 10, 20 or 50 calls in Case 3.
 const genCount = run => run.params.generations;
-const genAt = (run, frame) => Math.min(genCount(run) - 1, Math.floor(frame * genCount(run) / LIVE_GENERATIONS));
-const framesReady = run => Math.min(LIVE_GENERATIONS, Math.ceil(run.generations.length * LIVE_GENERATIONS / genCount(run)));
+const checkpointFrame = (run, completed) => completed * LIVE_GENERATIONS / genCount(run) - 1;
+const genAt = (run, frame) => Math.min(genCount(run), Math.floor((frame + 1) * genCount(run) / LIVE_GENERATIONS)) - 1;
+// Frames before the next not-yet-computed checkpoint can display the previous result (or a placeholder).
+const framesReady = run => Math.min(LIVE_GENERATIONS, Math.ceil(checkpointFrame(run, run.generations.length + 1)));
 const available = () => methods().length ? Math.min(...methods().map(m => framesReady(state.runs[m]))) : 0;
 const complete = () => methods().length > 0 && methods().every(m => state.runs[m].final);
 const shownGeneration = (run, frame = state.gen) => run.generations[genAt(run, frame)];
@@ -147,6 +149,8 @@ const methodColor = m => palette[METHODS[m].color];
 const callsAt = frame => (frame + 1) * 1000 / LIVE_GENERATIONS; // Case 3: every search spends 1,000 WFC calls
 const frameText = frame => CASES[activeCase].callAxis ? `${number(callsAt(frame))} / 1,000 WFC calls` :
   `Generation ${generationNumber(frame)} / ${state.total}`;
+const firstCheckpointNote = run => `First generation at ${number(callsAt(checkpointFrame(run, 1)))} WFC calls`;
+const searchScoreLabel = m => m === "racing" ? "Incumbent estimate" : "Search score";
 
 // Table 2's wall variety: turn each solvable level's wall mask to its smallest rotation or reflection, then average,
 // over all ordered pairs of levels, the share of cells where exactly one of the two has a wall.
@@ -346,14 +350,15 @@ function buildViews() {
   $("bests").replaceChildren(...methods().map(m => {
     const card = el("article", "best-card"), title = el("h3");
     title.innerHTML = `<span class="swatch" style="background:var(--${METHODS[m].color})"></span>${METHODS[m].short}`;
-    title.title = `${METHODS[m].label}: best so far`;
+    title.title = `${METHODS[m].label}: ${m === "racing" ? searchScoreLabel(m) : "best so far"}`;
     const pipe = el("button", "pipeline"), input = newCanvas(4), level = newCanvas(size), arrow = el("span", "arrow", "↓");
     pipe.type = "button";
     pipe.title = "Enlarge input and output";
     pipe.addEventListener("click", () => openZoom(m));
-    const v = { input, level, score: el("span", "score"), final: el("div", "final"), finalAt: null };
+    const v = { pipe, input, level, score: el("span", "score"), final: el("div", "final"), finalAt: null,
+      notice: el("p", "pop-note muted") };
     pipe.append(input, arrow, level, v.score);
-    card.append(title, pipe, v.final);
+    card.append(title, pipe, v.final, v.notice);
     views.bests[m] = v;
     return card;
   }));
@@ -361,25 +366,29 @@ function buildViews() {
     const group = el("section", "population-group"), heading = el("div", "pop-heading");
     const title = el("h3", "", METHODS[m].label), grid = el("div", "population-grid"), note = el("span", "pop-note muted");
     group.style.setProperty("--swatch", `var(--${METHODS[m].color})`);
-    const individuals = state.runs[m].generations[0].individuals.map(() => {
-      const card = el("div", "indiv"), head = el("div", "indiv-heading"), number = el("b"), badge = el("span", "badge");
-      const row = el("div", "row"), inputBlock = el("div", "mini-input"), input = newCanvas(4), level = newCanvas(size);
-      const fit = el("span", "fit"), samples = el("span", "samples");
-      samples.title = "WFC generations averaged";
-      head.append(number, badge);
-      input.title = "4×4 input";
-      row.append(inputBlock, el("span", "map-arrow", "→"), level, fit);
-      inputBlock.append(input, samples);
-      card.append(head, row);
-      return { card, number, badge, input, level, fit, samples };
-    });
     heading.append(title, note);
-    grid.replaceChildren(...individuals.map(v => v.card));
     group.append(heading, grid);
-    views.population[m] = { group, note, individuals };
+    views.population[m] = { group, grid, note, individuals: null };
     return group;
   }));
   state.views = views;
+}
+
+function buildIndividuals(view, size, count) {
+  const individuals = Array.from({ length: count }, () => {
+    const card = el("div", "indiv"), head = el("div", "indiv-heading"), number = el("b"), badge = el("span", "badge");
+    const row = el("div", "row"), inputBlock = el("div", "mini-input"), input = newCanvas(4), level = newCanvas(size);
+    const fit = el("span", "fit"), samples = el("span", "samples");
+    samples.title = "WFC generations averaged";
+    head.append(number, badge);
+    input.title = "4×4 input";
+    row.append(inputBlock, el("span", "map-arrow", "→"), level, fit);
+    inputBlock.append(input, samples);
+    card.append(head, row);
+    return { card, number, badge, input, level, fit, samples };
+  });
+  view.grid.replaceChildren(...individuals.map(v => v.card));
+  return individuals;
 }
 
 // ---------- best-so-far cards ----------
@@ -392,27 +401,39 @@ const cellFor = (canvas, n) => {
 function renderBests() {
   const end = state.gen === lastGen();
   for (const m of methods()) {
-    const v = state.views.bests[m], run = state.runs[m], b = shownGeneration(run).best_so_far;
-    const at = !end ? "early" : state.cancelled ? "cancelled" : run.final ? "end" : "wait";
+    const v = state.views.bests[m], run = state.runs[m], b = shownGeneration(run)?.best_so_far;
+    const at = !end || !b ? "early" : state.cancelled ? "cancelled" : run.final ? "end" : "wait";
     if (v.finalAt !== at) {
       v.final.replaceChildren(...finalSummary(run.final, at));
       v.finalAt = at;
     }
+    v.pipe.hidden = v.pipe.disabled = !b;
+    v.notice.hidden = Boolean(b);
+    if (!b) {
+      v.notice.textContent = firstCheckpointNote(run);
+      continue;
+    }
     drawGrid(v.input, b.genotype, state.domain, cellFor(v.input, 4));
     drawGrid(v.level, b.level, state.domain, cellFor(v.level, run.level_size));
     v.score.textContent = fmt(b.fitness);
-    v.score.title = "Search score";
+    v.score.title = searchScoreLabel(m);
   }
   if ($("zoom").open && $("zoom").dataset.method) drawZoom();
 }
 
 // The enlarged view follows the displayed generation, so playback keeps it current.
 function drawZoom() {
-  const m = $("zoom").dataset.method, size = state.runs[m].level_size;
-  const b = shownGeneration(state.runs[m]).best_so_far;
+  const zoom = $("zoom"), m = zoom.dataset.method, size = state.runs[m].level_size;
+  const b = shownGeneration(state.runs[m])?.best_so_far;
+  if (!b) {
+    delete zoom.dataset.method;
+    if (zoom.open) zoom.close();
+    return false;
+  }
   const at = CASES[activeCase].callAxis ? `${number(callsAt(state.gen))} WFC calls` : `generation ${generationNumber(state.gen)}`;
-  paintZoom({ title: `${METHODS[m].short} · best after ${at}`,
-    domain: state.domain, size, input: b.genotype, level: b.level, scoreText: `Search score ${fmt(b.fitness)}` });
+  paintZoom({ title: `${METHODS[m].short} · ${m === "racing" ? "incumbent" : "best"} after ${at}`,
+    domain: state.domain, size, input: b.genotype, level: b.level, scoreText: `${searchScoreLabel(m)} ${fmt(b.fitness)}` });
+  return true;
 }
 
 function paintZoom({ title, domain, size, input, level, scoreText }) {
@@ -427,8 +448,7 @@ function paintZoom({ title, domain, size, input, level, scoreText }) {
 
 function openZoom(m) {
   $("zoom").dataset.method = m;
-  drawZoom();
-  $("zoom").showModal();
+  if (drawZoom()) $("zoom").showModal();
 }
 
 // The held-out WFC seeds of the final check, as the run's first level and count.
@@ -583,9 +603,16 @@ function renderChart() {
   ctx.drawImage(chartBackground, 0, 0, w, h);
   for (const m of methods()) {
     if (!shown("run", m)) continue;
-    const run = state.runs[m], per = LIVE_GENERATIONS / genCount(run);
-    const done = run.generations.slice(0, Math.floor((state.gen + 1) / per));
-    chartLine(ctx, done.map(g => g.record.best_so_far), g => sx((g + 1) * per - 1), sy, methodColor(m), 3, []);
+    const run = state.runs[m], color = methodColor(m), last = genAt(run, state.gen);
+    const scores = run.generations.slice(0, last + 1).map(g => g.record.best_so_far);
+    chartLine(ctx, scores, g => sx(checkpointFrame(run, g + 1)), sy, color, 3, []);
+    // Mark the latest completed checkpoint, including when there is only one point and no line yet.
+    if (CASES[activeCase].callAxis && scores.length) {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(sx(checkpointFrame(run, scores.length)), sy(scores.at(-1)), 3, 0, 2 * Math.PI);
+      ctx.fill();
+    }
   }
   ctx.strokeStyle = palette.muted;
   ctx.setLineDash([2, 4]);
@@ -596,15 +623,18 @@ function renderChart() {
 }
 
 function legendHTML(band, paper) {
-  const { domain, seed } = state.runs[methods()[0]].params, name = m => (m === "ea" ? "EA" : METHODS[m].short);
+  const { domain, seed } = state.runs[methods()[0]].params;
+  const name = m => m === "ea" ? "EA" : m === "racing" ? `Racing · ${searchScoreLabel(m)}` : METHODS[m].short;
   const item = (layer, m, color, label, title) =>
     `<button type="button" class="legend-item" data-series="${layer}:${m}" aria-pressed="${shown(layer, m)}" title="${title}">` +
     `<span style="color:var(--${color})">${LINE_SAMPLES[layer]}</span>${label}</button>`;
   const group = (head, layer, color, label, title) => `<div class="legend-group"><span class="legend-head">${head}</span>` +
     methods().map(m => item(layer, m, color(m), label(m), title(m))).join("") + "</div>";
   const runs = band && REF.search_seeds[1] - REF.search_seeds[0] + 1;
-  return group(`seed ${seed} · best so far`, "run", m => METHODS[m].color, name,
-      m => `Highest search score of this ${METHODS[m].label.toLowerCase()} so far, as the search measures it`) +
+  const hasRacing = methods().includes("racing");
+  return group(`seed ${seed} · ${hasRacing ? "search scores" : "best so far"}`, "run", m => METHODS[m].color, name,
+      m => m === "racing" ? "Incumbent estimate after re-evaluation. It can increase or decrease." :
+        `Highest search score of this ${METHODS[m].label.toLowerCase()} so far, as the search measures it`) +
     (band ? group(`${runs} runs median · 25–75%`, "band", m => m, name,
       m => `${METHODS[m].label} in ${band.source}: median best so far over ${runs} runs, band from the 25th to the 75th percentile`) : "") +
     (paper ? group(`Paper · Fig. ${domain === "maze" ? 2 : 3}`, "paper", m => m, name,
@@ -634,9 +664,16 @@ function renderPopulation() {
     `Generation ${generationNumber(state.gen)} population`;
   $("popNote").textContent = "";
   for (const m of methods()) {
-    const run = state.runs[m], index = genAt(run, state.gen), g = run.generations[index], view = state.views.population[m];
+    const run = state.runs[m], index = genAt(run, state.gen), g = shownGeneration(run), view = state.views.population[m];
+    view.grid.hidden = !g;
+    if (!g) {
+      delete view.group.dataset.generation;
+      view.note.textContent = firstCheckpointNote(run);
+      continue;
+    }
     view.group.dataset.generation = index;
     if (calls) view.note.textContent = `generation ${generationNumber(index)} / ${genCount(run)} · ${METHODS[m].note}`;
+    view.individuals ??= buildIndividuals(view, run.level_size, g.individuals.length);
     g.individuals.forEach((ind, k) => {
       const v = view.individuals[k], [kind, label, detail] = originText(run, ind, index);
       v.card.classList.toggle("best", k === g.best_index);
@@ -979,6 +1016,7 @@ function selectCase(id, seed = null, gen = null) {
   $("liveCase").hidden = !spec.domain;
   $("replayCase").hidden = Boolean(spec.domain);
   $("chartTitle").textContent = spec.callAxis ? "Search score over WFC calls" : "Fitness over generations";
+  $("bestTitle").textContent = spec.callAxis ? "Best so far / incumbent" : "Best so far";
   showSpeed();
   for (const button of document.querySelectorAll("[data-case]")) {
     if (button.dataset.case === id) button.setAttribute("aria-current", "true");
