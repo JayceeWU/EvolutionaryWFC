@@ -98,6 +98,7 @@ type baselineTracker struct {
 	evaluations int
 	best        *searchElite
 	history     []BaselineEntry
+	observe     func(BaselineEntry, searchElite)
 }
 
 func (t *baselineTracker) evaluate(population [][]int) ([]float64, error) {
@@ -116,7 +117,11 @@ func (t *baselineTracker) evaluate(population [][]int) ([]float64, error) {
 			t.best = &searchElite{slices.Clone(g), e.Fitness, t.evaluations, e}
 		}
 		if t.evaluations%BaselineCheckpoint == 0 || t.evaluations == t.c.Budget {
-			t.history = append(t.history, BaselineEntry{t.evaluations, t.best.Fitness})
+			checkpoint := BaselineEntry{t.evaluations, t.best.Fitness}
+			t.history = append(t.history, checkpoint)
+			if t.observe != nil {
+				t.observe(checkpoint, *t.best)
+			}
 		}
 		fitness[i] = e.Fitness
 	}
@@ -133,7 +138,7 @@ func stableDescending(fitness []float64) []int {
 	return order
 }
 
-func runBaseline(method string, d searchDomain, seed uint64, c BaselineConfig) (searchElite, []BaselineEntry, int, time.Duration, error) {
+func runBaseline(method string, d searchDomain, seed uint64, c BaselineConfig, observe func(BaselineEntry, searchElite)) (searchElite, []BaselineEntry, int, time.Duration, error) {
 	if err := c.Validate(method); err != nil {
 		return searchElite{}, nil, 0, 0, err
 	}
@@ -142,7 +147,7 @@ func runBaseline(method string, d searchDomain, seed uint64, c BaselineConfig) (
 	}
 	start := time.Now()
 	rng := numpy.NewGenerator(seed)
-	t := &baselineTracker{d: d, c: c, rng: rng}
+	t := &baselineTracker{d: d, c: c, rng: rng, observe: observe}
 	population := randomPopulation(d, c.Population, rng)
 	fitness, err := t.evaluate(population)
 	if err != nil {
@@ -200,29 +205,44 @@ func runBaseline(method string, d searchDomain, seed uint64, c BaselineConfig) (
 
 // RunBaseline runs Python's run_baseline on 4x4 WFC inputs.
 func RunBaseline(method string, d Domain, seed uint64, c BaselineConfig) (BaselineResult, error) {
+	return RunBaselineObserved(method, d, seed, c, nil)
+}
+
+// RunBaselineObserved additionally reports the read-only best input and its evaluated
+// level at each scoring checkpoint, without running additional evaluations.
+func RunBaselineObserved(method string, d Domain, seed uint64, c BaselineConfig, observe func(BaselineEntry, BaselineElite)) (BaselineResult, error) {
 	evaluate := func(g []int, s uint64, cfg wfc.Config) (Evaluation, error) {
 		var fixed Genotype
 		copy(fixed[:], g)
 		return d.Evaluate(fixed, s, cfg)
 	}
-	best, history, n, elapsed, err := runBaseline(method, searchDomain{d.Name, d.Tiles, 16, evaluate}, seed, c)
-	if err != nil {
-		return BaselineResult{}, err
-	}
-	return BaselineResult{method, d.Name, seed, c, n, elapsed,
-		BaselineElite{levelGrid(best.Genotype, [2]int{4, 4}), best.Fitness, best.Generation, best.Evaluation}, history}, nil
+	return baselineResult(method, searchDomain{d.Name, d.Tiles, 16, evaluate}, [2]int{4, 4}, seed, c, observe)
 }
 
 // RunBaselineDirect runs Python's run_baseline on full levels.
 func RunBaselineDirect(method string, d DirectDomain, seed uint64, c BaselineConfig) (BaselineResult, error) {
+	return RunBaselineDirectObserved(method, d, seed, c, nil)
+}
+
+// RunBaselineDirectObserved is RunBaselineObserved for routines that search full maps.
+func RunBaselineDirectObserved(method string, d DirectDomain, seed uint64, c BaselineConfig, observe func(BaselineEntry, BaselineElite)) (BaselineResult, error) {
 	evaluate := func(g []int, _ uint64, _ wfc.Config) (Evaluation, error) {
 		return d.Evaluate(levelGrid(g, d.Shape)), nil
 	}
-	best, history, n, elapsed, err := runBaseline(method,
-		searchDomain{d.Name, d.Tiles, d.Shape[0] * d.Shape[1], evaluate}, seed, c)
+	return baselineResult(method, searchDomain{d.Name, d.Tiles, d.Shape[0] * d.Shape[1], evaluate}, d.Shape, seed, c, observe)
+}
+
+func baselineResult(method string, d searchDomain, shape [2]int, seed uint64, c BaselineConfig, observe func(BaselineEntry, BaselineElite)) (BaselineResult, error) {
+	elite := func(e searchElite) BaselineElite {
+		return BaselineElite{levelGrid(e.Genotype, shape), e.Fitness, e.Generation, e.Evaluation}
+	}
+	var hook func(BaselineEntry, searchElite)
+	if observe != nil {
+		hook = func(step BaselineEntry, e searchElite) { observe(step, elite(e)) }
+	}
+	best, history, n, elapsed, err := runBaseline(method, d, seed, c, hook)
 	if err != nil {
 		return BaselineResult{}, err
 	}
-	return BaselineResult{method, d.Name, seed, c, n, elapsed,
-		BaselineElite{levelGrid(best.Genotype, d.Shape), best.Fitness, best.Generation, best.Evaluation}, history}, nil
+	return BaselineResult{method, d.Name, seed, c, n, elapsed, elite(best), history}, nil
 }

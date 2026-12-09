@@ -50,12 +50,13 @@ const (
 
 func replayPanelCheckpoint(at int) bool { return at == 1 || at%10 == 0 }
 
-// RecordE38 records one of Table 2's two arms on a single group seed and its matching holdout panel.
+// RecordE38 records one of Table 2's WFC arms (no search, random search or EA) on a single group seed and its
+// matching holdout panel.
 func RecordE38(condition string, seed uint64, detail bool) (ReplayRun, error) {
 	if seed < e38SeedStart || seed >= e38SeedEnd {
 		return ReplayRun{}, fmt.Errorf("E38 group seed must be between %d and %d", e38SeedStart, e38SeedEnd-1)
 	}
-	if condition != "uniform" && condition != "ea" {
+	if condition != "uniform" && condition != "random" && condition != "ea" {
 		return ReplayRun{}, fmt.Errorf("unknown E38 condition %q", condition)
 	}
 	r := ReplayRun{Condition: condition, Seed: seed}
@@ -66,13 +67,13 @@ func RecordE38(condition string, seed uint64, detail bool) (ReplayRun, error) {
 	cfg := ea.DefaultConfig()
 	cfg.WFC = wfc.Config{PatternSize: 2, InputPeriodic: true, Symmetry: MainSymmetry, MaxSteps: -1}
 	var input ea.Genotype
-	if condition == "ea" {
-		result, err := ea.Run("ea", domain, seed, cfg)
+	if condition != "uniform" {
+		result, err := ea.Run(condition, domain, seed, cfg)
 		if err != nil {
 			return ReplayRun{}, err
 		}
 		if result.Evaluations != e38Budget {
-			return ReplayRun{}, fmt.Errorf("E38 EA used %d search evaluations, want %d", result.Evaluations, e38Budget)
+			return ReplayRun{}, fmt.Errorf("E38 %s used %d search evaluations, want %d", condition, result.Evaluations, e38Budget)
 		}
 		input, r.SearchCalls = result.Best.Genotype, result.Evaluations
 		if detail {

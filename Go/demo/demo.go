@@ -37,6 +37,9 @@ type Params struct {
 	// ten more calls). Racing is EA-only, uses 20 calls per generation and supports no processing.
 	Evaluation string `json:"evaluation,omitempty"`
 	Repeats    int    `json:"repeats,omitempty"`
+	// The final check's held-out panel: Holdout seeds from HoldoutStart. Zero keeps seeds 30-59.
+	HoldoutStart uint64 `json:"holdout_start,omitempty"`
+	Holdout      int    `json:"holdout,omitempty"`
 }
 
 type Individual struct {
@@ -81,13 +84,32 @@ type Generation struct {
 	BestSoFar   Best         `json:"best_so_far"`
 }
 
-// Final is the search's final elite regenerated once per held-out WFC seed 30-59; failures score 0.
+// Final is the search's final elite regenerated once per held-out WFC seed (30-59 unless Params says otherwise);
+// failures score 0.
 type Final struct {
 	Scores         []float64      `json:"scores"`
 	Mean           float64        `json:"mean"`
 	Std            float64        `json:"std"`
 	SuccessRate    float64        `json:"success_rate"`
 	Qualifications map[string]int `json:"qualifications"` // one count per criterion, out of all attempts
+	Levels         []HeldOut      `json:"levels"`
+}
+
+// HeldOut is one level of the final check; Level is nil when WFC failed.
+type HeldOut struct {
+	Seed      uint64  `json:"seed"`
+	Score     float64 `json:"score"`
+	Level     [][]int `json:"level"`
+	Connected bool    `json:"connected,omitempty"` // Maze: one region
+	Path      int     `json:"path,omitempty"`      // Maze: longest path
+	Solvable  bool    `json:"solvable,omitempty"`  // Zelda: statically solvable
+}
+
+func holdout(p Params) (uint64, int) {
+	if p.Holdout == 0 {
+		return FinalSeedStart, FinalSeeds
+	}
+	return p.HoldoutStart, p.Holdout
 }
 
 type Run struct {
@@ -105,36 +127,43 @@ type Run struct {
 }
 
 // finalQuality never reselects: it only rescores the elite the search already chose.
-func finalQuality(domain string, d ea.Domain, g ea.Genotype, cfg wfc.Config) (Final, error) {
+func finalQuality(domain string, d ea.Domain, g ea.Genotype, cfg wfc.Config, start uint64, attempts int) (Final, error) {
 	counts := map[string]int{"solvable": 0}
 	if domain == "maze" {
-		counts = map[string]int{"connected": 0, "path_32": 0}
+		counts = map[string]int{"connected": 0, "path_16": 0, "path_32": 0}
 	}
-	f := Final{Scores: make([]float64, FinalSeeds), Qualifications: counts}
+	f := Final{Scores: make([]float64, attempts), Qualifications: counts, Levels: make([]HeldOut, attempts)}
 	successes := 0
-	for i := range FinalSeeds {
-		e, err := d.Evaluate(g, uint64(FinalSeedStart+i), cfg)
+	for i := range attempts {
+		seed := start + uint64(i)
+		e, err := d.Evaluate(g, seed, cfg)
 		if err != nil {
 			return Final{}, err
 		}
 		f.Scores[i] = e.Fitness
-		if e.Status != wfc.Success {
-			continue
-		}
-		successes++
-		if meta, ok := e.Detail.(evaluation.MazeMetadata); ok {
-			if *meta.Regions == 1 {
-				counts["connected"]++
-				if *meta.Path >= evaluation.PathTarget {
-					counts["path_32"]++
+		level := HeldOut{Seed: seed, Score: e.Fitness, Level: e.Grid}
+		if e.Status == wfc.Success {
+			successes++
+			if meta, ok := e.Detail.(evaluation.MazeMetadata); ok {
+				level.Connected, level.Path = *meta.Regions == 1, *meta.Path
+				if level.Connected {
+					counts["connected"]++
+					if level.Path >= 16 {
+						counts["path_16"]++
+					}
+					if level.Path >= evaluation.PathTarget {
+						counts["path_32"]++
+					}
 				}
+			} else if score := zeldaScore(e); score != nil && score.StaticallySolvable() {
+				level.Solvable = true
+				counts["solvable"]++
 			}
-		} else if score := zeldaScore(e); score != nil && score.StaticallySolvable() {
-			counts["solvable"]++
 		}
+		f.Levels[i] = level
 	}
 	f.Mean, f.Std = numpy.Mean(f.Scores), numpy.Std(f.Scores)
-	f.SuccessRate = float64(successes) / FinalSeeds
+	f.SuccessRate = float64(successes) / float64(attempts)
 	return f, nil
 }
 
@@ -219,6 +248,9 @@ func ExecuteObserved(p Params, observe func(Generation)) (Run, error) {
 	if p.Generations < 1 || p.Generations > 500 {
 		return Run{}, errors.New("generations must be between 1 and 500")
 	}
+	if p.Holdout < 0 || p.Holdout > 200 {
+		return Run{}, errors.New("the held-out panel must have at most 200 seeds")
+	}
 	cfg := Config(p)
 	mode, err := evaluationMode(p)
 	if err != nil {
@@ -251,7 +283,8 @@ func ExecuteObserved(p Params, observe func(Generation)) (Run, error) {
 		return Run{}, err
 	}
 	run.Evaluations = result.Evaluations
-	if run.Final, err = finalQuality(p.Domain, d, result.Best.Genotype, cfg.WFC); err != nil {
+	start, attempts := holdout(p)
+	if run.Final, err = finalQuality(p.Domain, d, result.Best.Genotype, cfg.WFC, start, attempts); err != nil {
 		return Run{}, err
 	}
 	return run, nil
@@ -285,7 +318,8 @@ func executeRacing(p Params, d ea.Domain, cfg ea.Config, run Run, observe func(G
 		return Run{}, err
 	}
 	run.Evaluations = result.Evaluations
-	if run.Final, err = finalQuality(p.Domain, d, result.Best.Genotype, cfg.WFC); err != nil {
+	start, attempts := holdout(p)
+	if run.Final, err = finalQuality(p.Domain, d, result.Best.Genotype, cfg.WFC, start, attempts); err != nil {
 		return Run{}, err
 	}
 	return run, nil

@@ -215,11 +215,11 @@ func TestMazeFinalQualificationUsesConnectedPathAndAllAttempts(t *testing.T) {
 		return ea.Evaluation{Status: wfc.Success, Fitness: .5,
 			Detail: evaluation.MazeMetadata{Regions: &regions, Path: &path}}, nil
 	}}
-	final, err := finalQuality("maze", d, ea.Genotype{}, wfc.DefaultConfig())
+	final, err := finalQuality("maze", d, ea.Genotype{}, wfc.DefaultConfig(), FinalSeedStart, FinalSeeds)
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := map[string]int{"connected": 2, "path_32": 1}
+	want := map[string]int{"connected": 2, "path_16": 2, "path_32": 1}
 	if !reflect.DeepEqual(final.Qualifications, want) || len(final.Scores) != FinalSeeds || final.SuccessRate != 3.0/FinalSeeds {
 		t.Fatalf("got qualifications %v, %d attempts and success rate %v", final.Qualifications, len(final.Scores), final.SuccessRate)
 	}
@@ -239,7 +239,7 @@ func TestZeldaFinalQualificationUsesTheSelectedPipeline(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			final, err := finalQuality("zelda", d, floor, wfc.DefaultConfig())
+			final, err := finalQuality("zelda", d, floor, wfc.DefaultConfig(), FinalSeedStart, FinalSeeds)
 			if err != nil {
 				t.Fatal(err)
 			}

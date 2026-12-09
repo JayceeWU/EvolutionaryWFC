@@ -98,10 +98,19 @@ func DirectZeldaDomain(tiles []int, enemies [2]int, target int) (DirectDomain, e
 }
 
 func RunDirect(method string, d DirectDomain, seed uint64, cfg Config) (DirectResult, error) {
+	return RunDirectObserved(method, d, seed, cfg, nil)
+}
+
+// RunDirectObserved additionally reports the generation and read-only best level after scoring.
+func RunDirectObserved(method string, d DirectDomain, seed uint64, cfg Config, observe func(Record, Evaluation)) (DirectResult, error) {
 	evaluate := func(g []int, _ uint64, _ wfc.Config) (Evaluation, error) {
 		return d.Evaluate(levelGrid(g, d.Shape)), nil
 	}
-	r, err := runSearch(method, searchDomain{d.Name, d.Tiles, d.Shape[0] * d.Shape[1], evaluate}, seed, cfg, nil)
+	var hook func(searchSnapshot)
+	if observe != nil {
+		hook = func(s searchSnapshot) { observe(s.Record, s.Best.Evaluation) }
+	}
+	r, err := runSearch(method, searchDomain{d.Name, d.Tiles, d.Shape[0] * d.Shape[1], evaluate}, seed, cfg, hook)
 	if err != nil {
 		return DirectResult{}, err
 	}

@@ -62,32 +62,59 @@ func RecordE24(condition string, seed uint64, detail bool) (ReplayRun, error) {
 	cfg.WFC.Symmetry = symmetry
 	var input ea.Genotype
 	var selected ea.Evaluation
-	var history []ea.Record
-	var checkpoints []ea.BaselineEntry
 	var calls int
+	record := ReplayRun{Condition: condition, Seed: seed}
 	switch {
 	case algorithm == "ga" || algorithm == "es":
 		baseline := ea.DefaultBaselineConfig()
 		baseline.Population, baseline.Offspring, baseline.Budget = e24Population, e24Population, e24Budget
 		baseline.WFC = cfg.WFC
 		var result ea.BaselineResult
+		var observe func(ea.BaselineEntry, ea.BaselineElite)
+		if detail {
+			observe = func(step ea.BaselineEntry, best ea.BaselineElite) {
+				point := ReplayPoint{Calls: step.Evaluations, Score: step.BestSoFar, Level: best.Evaluation.Grid}
+				if !direct {
+					point.Input = best.Genotype
+				}
+				record.Search = append(record.Search, point)
+			}
+		}
 		if direct {
-			result, err = ea.RunBaselineDirect(algorithm, directDomain, seed, baseline)
+			result, err = ea.RunBaselineDirectObserved(algorithm, directDomain, seed, baseline, observe)
 		} else {
-			result, err = ea.RunBaseline(algorithm, d, seed, baseline)
+			result, err = ea.RunBaselineObserved(algorithm, d, seed, baseline, observe)
 			if err == nil {
 				for i := range input {
 					input[i] = result.Best.Genotype[i/4][i%4]
 				}
 			}
 		}
-		selected, checkpoints, calls = result.Best.Evaluation, result.History, result.Evaluations
+		selected, calls = result.Best.Evaluation, result.Evaluations
 	case direct:
-		result, e := ea.RunDirect(algorithm, directDomain, seed, cfg)
-		selected, history, calls, err = result.Best.Evaluation, result.History, result.Evaluations, e
+		var observe func(ea.Record, ea.Evaluation)
+		if detail {
+			observe = func(step ea.Record, best ea.Evaluation) {
+				if n := (step.Generation + 1) * e24Population; n%ea.BaselineCheckpoint == 0 {
+					record.Search = append(record.Search, ReplayPoint{Calls: n, Score: step.BestSoFar, Level: best.Grid})
+				}
+			}
+		}
+		result, e := ea.RunDirectObserved(algorithm, directDomain, seed, cfg, observe)
+		selected, calls, err = result.Best.Evaluation, result.Evaluations, e
 	default:
-		result, e := ea.Run(algorithm, d, seed, cfg)
-		input, selected, history, calls, err = result.Best.Genotype, result.Best.Evaluation, result.History, result.Evaluations, e
+		var observe func(ea.Snapshot)
+		if detail {
+			observe = func(s ea.Snapshot) {
+				if n := (s.Generation + 1) * e24Population; n%ea.BaselineCheckpoint == 0 {
+					record.Search = append(record.Search, ReplayPoint{
+						Calls: n, Score: s.Record.BestSoFar, Input: s.Best.Genotype.Grid(), Level: s.Best.Evaluation.Grid,
+					})
+				}
+			}
+		}
+		result, e := ea.RunObserved(algorithm, d, seed, cfg, observe)
+		input, selected, calls, err = result.Best.Genotype, result.Best.Evaluation, result.Evaluations, e
 	}
 	if err != nil {
 		return ReplayRun{}, err
@@ -96,19 +123,11 @@ func RecordE24(condition string, seed uint64, detail bool) (ReplayRun, error) {
 		return ReplayRun{}, fmt.Errorf("E24 %s spent %d evaluations, expected %d", condition, calls, e24Budget)
 	}
 
-	record := ReplayRun{Condition: condition, Seed: seed, SearchCalls: calls}
+	record.SearchCalls = calls
 	if detail {
 		record.Level = selected.Grid
 		if !direct {
 			record.Input = input.Grid()
-		}
-		for _, step := range checkpoints {
-			record.Search = append(record.Search, ReplayPoint{Calls: step.Evaluations, Score: step.BestSoFar})
-		}
-		for i, step := range history {
-			if evaluations := (i + 1) * e24Population; evaluations%ea.BaselineCheckpoint == 0 {
-				record.Search = append(record.Search, ReplayPoint{Calls: evaluations, Score: step.BestSoFar})
-			}
 		}
 	}
 	if direct {
@@ -124,9 +143,9 @@ func RecordE24(condition string, seed uint64, detail bool) (ReplayRun, error) {
 			return ReplayRun{}, err
 		}
 		scores[i] = level.Fitness // WFC failures score zero and still count as attempts.
-		if at := i + 1; detail && (at == 1 || at%10 == 0) {
+		if detail {
 			record.Samples = append(record.Samples, ReplaySample{
-				At: at, Seed: generationSeed, Score: level.Fitness, Status: string(level.Status), Level: level.Grid,
+				At: i + 1, Seed: generationSeed, Score: level.Fitness, Status: string(level.Status), Level: level.Grid,
 			})
 		}
 	}

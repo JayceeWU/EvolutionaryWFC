@@ -40,6 +40,7 @@ func TestRecordE38UsesReportArmAndPlacement(t *testing.T) {
 		mean, variety float64
 	}{
 		{"uniform", [][]int{{1, 0, 1, 7}, {5, 5, 1, 5}, {7, 6, 1, 7}, {0, 1, 0, 1}}, 0.8552852746115468, 0.3611016414141414},
+		{"random", [][]int{{1, 5, 6, 1}, {5, 0, 1, 1}, {0, 1, 0, 0}, {0, 5, 7, 7}}, 0.8578426846494622, 0.4425536616161616},
 		{"ea", [][]int{{0, 1, 1, 1}, {1, 0, 5, 1}, {1, 1, 1, 7}, {1, 0, 0, 1}}, 0.9069999999892798, 0.3753511679292929},
 	} {
 		t.Run(tc.arm, func(t *testing.T) {
@@ -79,6 +80,48 @@ func TestRecordE38UsesReportArmAndPlacement(t *testing.T) {
 				if changed != 3 {
 					t.Fatalf("sample %d: got %d placement changes, want 3", sample.Seed, changed)
 				}
+			}
+		})
+	}
+}
+
+// Cases 3 and 4 run these searches live in the browser, then show the report's held-out results for the same seed.
+func TestLiveCasesReproduceReportSearches(t *testing.T) {
+	maze := func(generations int, evaluation string, repeats int) Params {
+		return Params{Domain: "maze", Method: "ea", Seed: 4000, Generations: generations, Evaluation: evaluation, Repeats: repeats,
+			HoldoutStart: 5000, Holdout: 100}
+	}
+	zelda := func(method string) Params {
+		return Params{Domain: "zelda", Method: method, Seed: 4100, Generations: 100, Pipeline: "placement",
+			HoldoutStart: 5100, Holdout: 100}
+	}
+	for _, tc := range []struct {
+		arm    string
+		params Params
+		record func(string, uint64, bool) (ReplayRun, error)
+	}{
+		{"single", maze(100, "single", 0), RecordE39}, {"fixed5", maze(20, "repeat", 5), RecordE39},
+		{"racing", maze(50, "racing", 0), RecordE39}, {"random", zelda("random"), RecordE38}, {"ea", zelda("ea"), RecordE38},
+	} {
+		t.Run(tc.arm, func(t *testing.T) {
+			t.Parallel()
+			live, err := ExecuteObserved(tc.params, nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			report, err := tc.record(tc.arm, tc.params.Seed, true)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := live.Generations[len(live.Generations)-1].BestSoFar.Genotype; live.Evaluations != 1000 || !reflect.DeepEqual(got, report.Input) {
+				t.Fatalf("live search chose %v with %d WFC calls, report chose %v with 1000", got, live.Evaluations, report.Input)
+			}
+			q := live.Final.Qualifications
+			if len(live.Final.Levels) != report.Attempts || math.Abs(live.Final.Mean*100-report.ScoreSum) > 1e-9 ||
+				q["connected"] != report.Connected || q["path_16"] != report.Path16 || q["path_32"] != report.Path32 ||
+				q["solvable"] != report.Solvable {
+				t.Fatalf("live final check %v (mean %v over %d levels) differs from the report row %+v",
+					q, live.Final.Mean, len(live.Final.Levels), report)
 			}
 		})
 	}

@@ -65,6 +65,7 @@ func run(ctx context.Context) error {
 	output := flag.String("output", "demo/web/replays", "directory for replay JSON files")
 	workers := flag.Int("workers", min(runtime.GOMAXPROCS(0), 4), "parallel native searches")
 	which := flag.String("case", "all", "all, e39, e38, or e24")
+	refresh := flag.Bool("refresh-e24-details", false, "with -case=e24, update the first seed's details without rerunning the full table")
 	flag.Parse()
 	var cases []string
 	switch *which {
@@ -78,21 +79,39 @@ func run(ctx context.Context) error {
 	if *workers < 1 {
 		return fmt.Errorf("workers must be positive")
 	}
+	if *refresh && *which != "e24" {
+		return fmt.Errorf("-refresh-e24-details requires -case=e24")
+	}
 	if err := os.MkdirAll(*output, 0o755); err != nil {
 		return err
 	}
 	for _, id := range cases {
 		start := time.Now()
+		path := filepath.Join(*output, id+".json")
 		fmt.Printf("Recording %s\n", id)
-		replay, err := demo.BuildReplay(ctx, id, *workers, func(done, total int) {
+		progress := func(done, total int) {
 			if done%30 == 0 || done == total {
 				fmt.Printf("%s: %d/%d seed runs complete\n", id, done, total)
 			}
-		})
+		}
+		var replay demo.Replay
+		var err error
+		if *refresh {
+			src, readErr := os.ReadFile(path)
+			if readErr != nil {
+				return readErr
+			}
+			var previous demo.Replay
+			if err := json.Unmarshal(src, &previous); err != nil {
+				return err
+			}
+			replay, err = demo.RefreshE24Replay(ctx, previous, *workers, progress)
+		} else {
+			replay, err = demo.BuildReplay(ctx, id, *workers, progress)
+		}
 		if err != nil {
 			return err
 		}
-		path := filepath.Join(*output, id+".json")
 		if err := writeReplay(path, replay); err != nil {
 			return err
 		}

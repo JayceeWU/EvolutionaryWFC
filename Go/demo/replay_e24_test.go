@@ -4,6 +4,7 @@ import (
 	"encoding/csv"
 	"math"
 	"os"
+	"reflect"
 	"strconv"
 	"strings"
 	"testing"
@@ -52,21 +53,30 @@ func TestE24DetailedRunsMatchReport(t *testing.T) {
 				if step.Calls != 100*(i+1) || (i > 0 && step.Score < record.Search[i-1].Score) {
 					t.Fatalf("invalid search checkpoints: %+v", record.Search)
 				}
+				if row[1] == "direct" && (len(step.Input) != 0 || len(step.Level) == 0) {
+					t.Fatalf("checkpoint %d must show the direct incumbent map only", step.Calls)
+				}
+				if row[1] != "direct" && (len(step.Input) != 4 || (step.Score > 0 && len(step.Level) == 0)) {
+					t.Fatalf("checkpoint %d lacks the actual WFC incumbent", step.Calls)
+				}
 			}
-			if got := record.Search[9].Score; math.Abs(got-wantSearch) > 1e-12 {
+			last := record.Search[9]
+			if got := last.Score; math.Abs(got-wantSearch) > 1e-12 {
 				t.Fatalf("final search checkpoint %g, archived %g", got, wantSearch)
+			}
+			if !reflect.DeepEqual(last.Input, record.Input) || !reflect.DeepEqual(last.Level, record.Level) {
+				t.Fatal("last search checkpoint differs from the selected input or map")
 			}
 			if row[1] == "direct" {
 				if record.Attempts != 0 || len(record.Samples) != 0 || len(record.Input) != 0 || len(record.Level) == 0 {
 					t.Fatal("direct search should record its selected map with no WFC input or attempts")
 				}
 			} else {
-				if record.Attempts != 30 || len(record.Input) != 4 || len(record.Samples) != 4 {
+				if record.Attempts != 30 || len(record.Input) != 4 || len(record.Samples) != record.Attempts {
 					t.Fatal("WFC search did not record the required panel, input and map samples")
 				}
-				for i, want := range []int{1, 10, 20, 30} {
-					sample := record.Samples[i]
-					if sample.At != want || sample.Seed != uint64(29+want) ||
+				for i, sample := range record.Samples {
+					if sample.At != i+1 || sample.Seed != uint64(FinalSeedStart+i) ||
 						(sample.Status == string(wfc.Success)) != (len(sample.Level) > 0) {
 						t.Fatalf("invalid held-out sample %+v", sample)
 					}

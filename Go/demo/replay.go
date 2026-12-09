@@ -3,6 +3,7 @@ package demo
 import (
 	"context"
 	"fmt"
+	"slices"
 	"sync"
 	"sync/atomic"
 )
@@ -47,6 +48,8 @@ type ReplayRun struct {
 type ReplayPoint struct {
 	Calls int     `json:"calls"`
 	Score float64 `json:"score"`
+	Input [][]int `json:"input,omitempty"`
+	Level [][]int `json:"level,omitempty"`
 }
 
 type ReplaySample struct {
@@ -76,7 +79,8 @@ func replayProtocol(id string) ([]ReplayCondition, uint64, replayRecorder) {
 		// Source: Python/EA/experiments/e38_zelda_placement_increment/summary.json.
 		return []ReplayCondition{
 			{ID: "uniform", Label: "No search", Domain: "zelda", Attempts: 100, ReportTimeMS: 2.294704854368932},
-			{ID: "ea", Label: "EA", Domain: "zelda", SearchCalls: 1000, Attempts: 100, ReportTimeMS: 19.072947766666665},
+			{ID: "random", Label: "Random search", Domain: "zelda", SearchCalls: 1000, Attempts: 100, ReportTimeMS: 24.90854983322215},
+			{ID: "ea", Label: "Evolutionary search", Domain: "zelda", SearchCalls: 1000, Attempts: 100, ReportTimeMS: 19.072947766666665},
 		}, 4100, RecordE38
 	case "e24":
 		var conditions []ReplayCondition
@@ -99,11 +103,51 @@ func replayProtocol(id string) ([]ReplayCondition, uint64, replayRecorder) {
 
 // BuildReplay runs every fixed seed in a report table. Worker scheduling never affects the output order.
 func BuildReplay(ctx context.Context, id string, workers int, progress func(int, int)) (Replay, error) {
+	return buildReplay(ctx, id, replaySeedCount, workers, progress)
+}
+
+// RefreshE24Replay records only Table 3's first seed per condition and replaces its display
+// detail. A mismatched summary is an error and all other archived runs remain untouched.
+func RefreshE24Replay(ctx context.Context, existing Replay, workers int, progress func(int, int)) (Replay, error) {
+	conditions, _, _ := replayProtocol("e24")
+	if existing.Case != "e24" || (existing.Version != 1 && existing.Version != 2) ||
+		!slices.Equal(existing.Conditions, conditions) || len(existing.Runs) != len(conditions)*replaySeedCount {
+		return Replay{}, fmt.Errorf("expected a complete E24 replay recording")
+	}
+	for i, run := range existing.Runs {
+		c := conditions[i%len(conditions)]
+		if run.Seed != uint64(i/len(conditions)) || run.Condition != c.ID || run.SearchCalls != c.SearchCalls || run.Attempts != c.Attempts {
+			return Replay{}, fmt.Errorf("unexpected E24 run identity at row %d", i)
+		}
+	}
+	recorded, err := buildReplay(ctx, "e24", 1, workers, progress)
+	if err != nil {
+		return Replay{}, err
+	}
+	existing.Runs = slices.Clone(existing.Runs)
+	for i, refreshed := range recorded.Runs {
+		run := &existing.Runs[i]
+		if run.ScoreSum != refreshed.ScoreSum || len(run.Search) != len(refreshed.Search) {
+			return Replay{}, fmt.Errorf("E24 %s seed 0: recorded summary differs from archive", refreshed.Condition)
+		}
+		for j, point := range run.Search {
+			if point.Calls != refreshed.Search[j].Calls || point.Score != refreshed.Search[j].Score {
+				return Replay{}, fmt.Errorf("E24 %s seed 0: recorded checkpoint %d differs from archive", refreshed.Condition, j)
+			}
+		}
+		run.Search = refreshed.Search
+		run.Samples = refreshed.Samples
+	}
+	existing.Version = recorded.Version
+	return existing, nil
+}
+
+func buildReplay(ctx context.Context, id string, seedCount, workers int, progress func(int, int)) (Replay, error) {
 	conditions, first, record := replayProtocol(id)
 	if record == nil || workers < 1 {
 		return Replay{}, fmt.Errorf("unknown replay case %q or invalid worker count %d", id, workers)
 	}
-	runs := make([]ReplayRun, len(conditions)*replaySeedCount)
+	runs := make([]ReplayRun, len(conditions)*seedCount)
 	var next atomic.Int64
 	var done int
 	var firstErr error
@@ -150,5 +194,9 @@ func BuildReplay(ctx context.Context, id string, workers int, progress func(int,
 	if err := ctx.Err(); err != nil {
 		return Replay{}, err
 	}
-	return Replay{Version: 1, Case: id, Conditions: conditions, Runs: runs}, nil
+	version := 1
+	if id == "e24" {
+		version = 2
+	}
+	return Replay{Version: version, Case: id, Conditions: conditions, Runs: runs}, nil
 }
