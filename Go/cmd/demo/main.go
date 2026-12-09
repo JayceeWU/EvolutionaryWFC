@@ -13,11 +13,12 @@ import (
 	"github.com/JayceeWU/EWFC/Go/demo"
 )
 
+func reply(v any) string {
+	data, _ := json.Marshal(v)
+	return string(data)
+}
+
 func run(_ js.Value, args []js.Value) any {
-	reply := func(v any) any {
-		data, _ := json.Marshal(v)
-		return string(data)
-	}
 	if len(args) < 1 || len(args) > 2 || args[0].Type() != js.TypeString ||
 		(len(args) == 2 && args[1].Type() != js.TypeFunction) {
 		return reply(map[string]string{"error": "ewfcRun expects a JSON string and an optional callback"})

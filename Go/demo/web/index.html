@@ -3,142 +3,116 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>EWFC Live lab</title>
+  <title>EWFC Live Lab</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="style.css?v=dashboard-6">
+  <link rel="stylesheet" href="style.css?v=dashboard-25">
 </head>
 <body>
   <main id="lab" aria-labelledby="labTitle">
-    <h1 id="labTitle" class="sr-only">Live lab</h1>
-    <section id="controls" class="controls" aria-label="Run settings">
-      <div class="primary-controls">
-        <label>Domain
-          <select id="domain">
-            <option value="maze">Maze (8×8)</option>
-            <option value="zelda">Zelda (16×16)</option>
-          </select>
-        </label>
-        <label>Preset
-          <select id="labPresets">
-            <option value="" disabled hidden>Choose a preset</option>
-            <option value="maze" selected>Maze comparison</option>
-            <option value="zelda">Zelda comparison</option>
-            <option value="racing">Maze racing</option>
-            <option value="zelda-placement">Zelda placement</option>
-          </select>
-        </label>
-        <div class="run-actions">
-          <button id="run" class="primary" disabled>Run</button>
-          <button id="cancel" type="button" hidden>Cancel</button>
-        </div>
-      </div>
-      <div class="settings-panel">
+    <aside class="case-sidebar" aria-label="Experiment cases">
+      <div class="lab-brand">
+        <span class="lab-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
         <div>
-          <h2>Settings</h2>
-          <div class="settings-grid">
-            <label>Method
-              <select id="method">
-                <option value="both">EA vs. random</option>
-                <option value="ea">Evolutionary search</option>
-                <option value="random">Random search</option>
-              </select>
-            </label>
-            <label>WFC setting
-              <select id="setting">
-                <option value="8/wrap">Sym. 8 · periodic input (E17)</option>
-                <option value="8/open">Sym. 8 · non-periodic input (E34)</option>
-                <option value="1/wrap">Sym. 1 · periodic input</option>
-                <option value="1/open">Sym. 1 · non-periodic input</option>
-              </select>
-            </label>
-            <label>Evaluations
-              <select id="evaluation">
-                <option value="single">Once per input</option>
-                <option value="repeat10">Mean of 10 per input</option>
-                <option value="racing">Racing (EA)</option>
-              </select>
-            </label>
-            <label id="pipelineSetting" hidden>Zelda pipeline
-              <select id="pipeline">
-                <option value="standard">Standard</option>
-                <option value="repair">Repair during search</option>
-                <option value="placement">Place entities after WFC</option>
-              </select>
-            </label>
-            <label>Seed <input id="seed" type="number" min="0" value="25"></label>
-            <label>Generations <input id="generations" type="number" min="1" max="500" value="100"></label>
-          </div>
-        </div>
-        <div class="lock-editor" role="group" aria-labelledby="lockTitle">
-          <div class="lock-fields">
-            <h2 id="lockTitle">Lock input tiles</h2>
-            <p class="muted lock-instructions">Choose a tile, then a cell. Search fills the unlocked cells.</p>
-            <div class="lock-controls">
-              <label>Tile <select id="lockTile"></select></label>
-              <button id="clearLocks" type="button" disabled>Clear locks</button>
-            </div>
-            <p id="lockStatus" class="muted lock-status" role="status"></p>
-          </div>
-          <div id="lockGrid" class="lock-grid" role="group" aria-label="4 by 4 input tile locks"></div>
+          <span class="case-kicker">Evolutionary WFC</span>
+          <h1 id="labTitle">Live Lab</h1>
         </div>
       </div>
+      <nav id="caseNav" class="case-nav" aria-label="Select a case">
+        <button type="button" class="case-button" data-case="maze" aria-current="true">
+          <span class="case-number">Case 1</span><span class="case-name">Maze EA vs. Random</span>
+        </button>
+        <button type="button" class="case-button" data-case="zelda">
+          <span class="case-number">Case 2</span><span class="case-name">Zelda EA vs. Random</span>
+        </button>
+        <button type="button" class="case-button" data-case="e39">
+          <span class="case-number">Case 3</span><span class="case-name">Maze Re-evaluation</span>
+        </button>
+        <button type="button" class="case-button" data-case="e38">
+          <span class="case-number">Case 4</span><span class="case-name">Zelda Placement</span>
+        </button>
+        <button type="button" class="case-button" data-case="e24">
+          <span class="case-number">Case 5</span><span class="case-name">Search Representation</span>
+        </button>
+      </nav>
+    </aside>
+
+    <section class="case-content" aria-labelledby="caseTitle">
+      <header class="case-header">
+        <p id="caseKicker" class="case-kicker" hidden></p>
+        <h2 id="caseTitle">Maze EA vs. Random</h2>
+        <p id="caseIntro" class="case-intro" hidden></p>
+        <div class="settings-panel">
+          <h3 id="caseSettingsTitle" hidden>Fixed experiment settings</h3>
+          <dl id="caseSettings" class="settings-grid"></dl>
+        </div>
+      </header>
       <p id="runError" class="run-error" role="alert" hidden></p>
-    </section>
 
-    <section class="timeline" aria-label="Playback">
-      <div class="transport">
-        <button id="play" disabled>Play</button>
-        <button id="step" disabled>Step</button>
-        <button id="end" disabled title="Jump to the last generation and its held-out evaluation">Final check</button>
-        <span id="genLabel">Generation –</span>
-      </div>
-      <input id="scrub" type="range" min="0" max="0" value="0" disabled aria-label="Generation">
-      <label class="speed">Speed <input id="speed" type="range" min="0" max="6" value="4"> <span id="speedLabel" class="muted"></span></label>
-    </section>
-
-    <section id="populationDetails" aria-labelledby="popTitle">
-      <div id="popCard" class="population-card">
-        <div class="population-heading">
-          <h2 id="popTitle">Population</h2>
-          <p class="muted" id="popNote">Run a search to see how its population changes.</p>
-        </div>
-        <div id="population" class="population"></div>
-      </div>
-    </section>
-
-    <div class="lab-results">
-      <section id="chartCard" class="chart-card" aria-labelledby="chartTitle">
-        <h2 id="chartTitle">Fitness over generations</h2>
-        <p class="empty-chart muted">Start a run to see the fitness curves.</p>
-        <canvas id="chart" width="640" height="150" aria-label="Fitness curves" role="img"></canvas>
-        <div id="chartLegend" class="legend"></div>
-        <details class="chart-details">
-          <summary>Chart options and notes</summary>
-          <div class="layers" role="group" aria-label="Chart layers">
-            <label><input type="checkbox" id="showBand" checked> Our 30 runs</label>
-            <label><input type="checkbox" id="showPaper" checked> Paper</label>
-            <label><input type="checkbox" id="showGen"> Generation best and mean</label>
+      <div id="liveCase" class="case-panel">
+        <section class="live-controls" aria-label="Run and playback">
+          <div class="run-actions">
+            <label for="seed">Seed</label>
+            <input id="seed" type="number" min="0" max="9007199254740991" value="25" step="1">
+            <span class="run-slot">
+              <button id="run" class="primary" type="button" disabled>Run</button>
+              <button id="cancel" type="button" hidden>Cancel</button>
+            </span>
           </div>
-          <p id="refNote" class="facts" hidden></p>
-          <div id="domainNote" class="note" hidden></div>
-          <div id="tileLegend" class="legend" aria-label="Map symbols"></div>
-        </details>
-      </section>
+          <div class="timeline" role="group" aria-label="Playback">
+            <div class="transport">
+              <button id="play" type="button" disabled>Play</button>
+              <button id="step" type="button" disabled>Step</button>
+              <button id="end" type="button" disabled title="Jump to the last generation and its held-out evaluation">Final check</button>
+              <span id="genLabel">Generation –</span>
+            </div>
+            <input id="scrub" type="range" min="0" max="0" value="0" disabled aria-label="Generation">
+            <label class="speed">Speed <input id="speed" type="range" min="0" max="6" value="4"> <span id="speedLabel" class="muted"></span></label>
+          </div>
+        </section>
 
-      <div class="results-panel">
-        <section class="selected-results" aria-labelledby="resultsTitle">
-          <h2 id="resultsTitle">Search results</h2>
-          <p class="empty-results muted">Best inputs and their final checks appear here.</p>
-          <div id="bests" class="bests" aria-label="Best inputs and held-out results"></div>
-        </section>
-        <section id="comparisonDetails" aria-labelledby="comparisonTitle" hidden>
-          <h2 id="comparisonTitle">Map processing</h2>
-          <div id="comparisons" class="comparisons" aria-label="Current generation before and after"></div>
-        </section>
+        <div class="live-grid">
+          <section id="populationDetails" class="population-card" aria-labelledby="popTitle">
+            <div class="population-heading">
+              <h2 id="popTitle">Population</h2>
+              <p class="muted" id="popNote">Run a search to see how its population changes.</p>
+            </div>
+            <div id="popCard">
+              <div id="population" class="population"></div>
+            </div>
+          </section>
+          <section id="bestSoFar" class="results-panel" aria-labelledby="bestTitle">
+            <h2 id="bestTitle">Best so far</h2>
+            <p class="empty-results muted">Each method's best input appears here.</p>
+            <div id="bests" class="bests" aria-label="Best inputs and held-out results"></div>
+          </section>
+          <section id="chartCard" class="chart-card" aria-labelledby="chartTitle">
+            <h2 id="chartTitle">Fitness over generations</h2>
+            <p class="empty-chart muted">Run this case to compare both search curves.</p>
+            <canvas id="chart" width="640" height="420" aria-label="Fitness curves" role="img"></canvas>
+            <div id="chartLegend" class="legend"></div>
+          </section>
+        </div>
       </div>
-    </div>
+
+      <div id="replayCase" class="case-panel" hidden>
+        <section class="replay-controls" aria-label="Recorded experiment playback">
+          <div class="replay-transport">
+            <div class="run-actions">
+              <button id="replayPlay" class="primary" type="button" disabled>Play replay</button>
+              <button id="replayStep" type="button" disabled>Step</button>
+              <button id="replayRestart" type="button" disabled>Restart</button>
+            </div>
+            <input id="replayScrub" type="range" min="0" max="0" value="0" disabled aria-label="Replay progress">
+          </div>
+          <p id="replayStatus" class="muted"></p>
+          <p id="replayError" class="run-error" role="alert" hidden></p>
+        </section>
+        <section id="replayScene" class="result-panel" aria-label="Recorded experiment process"></section>
+        <section id="replayResults" class="result-panel" aria-label="Recorded experiment results"></section>
+      </div>
+    </section>
   </main>
 
-  <script src="live-lab.js?v=dashboard-9" defer></script>
+  <script src="live-lab.js?v=dashboard-26" defer></script>
 </body>
 </html>

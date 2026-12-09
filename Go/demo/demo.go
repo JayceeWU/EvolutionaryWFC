@@ -8,7 +8,6 @@ import (
 
 	"github.com/JayceeWU/EWFC/Go/ea"
 	"github.com/JayceeWU/EWFC/Go/evaluation"
-	"github.com/JayceeWU/EWFC/Go/globalfix"
 	"github.com/JayceeWU/EWFC/Go/numpy"
 	"github.com/JayceeWU/EWFC/Go/wfc"
 )
@@ -24,19 +23,18 @@ const (
 const MainSymmetry = 8
 
 type Params struct {
-	Domain      string          `json:"domain"` // "maze" or "zelda"
-	Method      string          `json:"method"` // "ea" or "random"
-	Seed        uint64          `json:"seed"`
-	Generations int             `json:"generations"`
-	Pipeline    string          `json:"pipeline,omitempty"` // Zelda: standard, repair, or placement
-	LockedTiles []ea.LockedTile `json:"locked_tiles,omitempty"`
+	Domain      string `json:"domain"` // "maze" or "zelda"
+	Method      string `json:"method"` // "ea" or "random"
+	Seed        uint64 `json:"seed"`
+	Generations int    `json:"generations"`
+	Pipeline    string `json:"pipeline,omitempty"` // Zelda: standard, repair, or placement
 	// WFC settings; omitted values give the main reproduction (E17): symmetry 8 with a wrapping input.
 	Symmetry      int   `json:"symmetry,omitempty"`
 	InputPeriodic *bool `json:"input_periodic,omitempty"`
 	// Evaluation spends the WFC calls: "single" (default, one generation per input as in the paper),
 	// "repeat" (each input generated Repeats times and scored by the mean, E13/E15) or "racing" (E27: each
 	// generation evaluates the population once and re-evaluates the incumbent and up to two challengers with
-	// ten more calls). Racing is EA-only, uses 20 calls per generation and supports neither locks nor processing.
+	// ten more calls). Racing is EA-only, uses 20 calls per generation and supports no processing.
 	Evaluation string `json:"evaluation,omitempty"`
 	Repeats    int    `json:"repeats,omitempty"`
 }
@@ -81,18 +79,6 @@ type Generation struct {
 	BestIndex   int          `json:"best_index"`
 	Individuals []Individual `json:"individuals"`
 	BestSoFar   Best         `json:"best_so_far"`
-	Comparison  Comparison   `json:"comparison"`
-}
-
-// Comparison describes the current generation's winner. Nil qualification means WFC produced no map.
-type Comparison struct {
-	Original        [][]int  `json:"original"`
-	Processed       [][]int  `json:"processed"`
-	BeforeQualified *bool    `json:"before_qualified"`
-	AfterQualified  *bool    `json:"after_qualified"`
-	Status          string   `json:"status"`
-	Changed         [][2]int `json:"changed"` // (row, col) in both maps
-	RequiredEdits   *int     `json:"required_edits,omitempty"`
 }
 
 // Final is the search's final elite regenerated once per held-out WFC seed 30-59; failures score 0.
@@ -179,50 +165,6 @@ func domainFor(p Params) (d ea.Domain, size int, err error) {
 	}
 }
 
-func compareWinner(domain string, e ea.Evaluation) Comparison {
-	c := Comparison{Original: e.Grid, Processed: e.Grid, Changed: [][2]int{}, Status: string(e.Status)}
-	if e.Status != wfc.Success {
-		return c
-	}
-	var before, after bool
-	if domain == "maze" {
-		m := e.Detail.(evaluation.MazeMetadata)
-		before = *m.Regions == 1
-		carved, cost := globalfix.CarveMaze(e.Grid)
-		after = cost != nil
-		if after {
-			c.Processed = carved
-			c.Status = "ok"
-		} else {
-			c.Status = "no_floor"
-		}
-	} else {
-		raw, _, status, required := ea.ZeldaProcessing(e)
-		c.Status = "standard"
-		if raw != nil {
-			c.Original = raw
-			c.Status = status
-			if status == "over_budget" {
-				c.RequiredEdits = required
-			}
-		}
-		before = globalfix.Solvable(c.Original)
-		after = before
-		if raw != nil && status == "ok" {
-			after = globalfix.Solvable(c.Processed)
-		}
-	}
-	c.BeforeQualified, c.AfterQualified = &before, &after
-	for y, row := range c.Original {
-		for x, tile := range row {
-			if c.Processed[y][x] != tile {
-				c.Changed = append(c.Changed, [2]int{y, x})
-			}
-		}
-	}
-	return c
-}
-
 // RacingCalls is the WFC calls per racing generation: the population of 10 plus 10 re-evaluations.
 const RacingCalls = 20
 
@@ -243,20 +185,18 @@ func evaluationMode(p Params) (string, error) {
 		}
 		return "repeat", nil
 	case "racing":
-		if p.Method != "ea" || !standard || len(p.LockedTiles) > 0 || p.Repeats > 1 {
-			return "", errors.New("racing is EA-only, without locks, processing or fixed repeats")
+		if p.Method != "ea" || !standard || p.Repeats > 1 {
+			return "", errors.New("racing is EA-only, without processing or fixed repeats")
 		}
 		return "racing", nil
 	}
 	return "", errors.New(`evaluation must be "single", "repeat" or "racing"`)
 }
 
-// Config is the search configuration of p: the experiments' defaults with p's generations, locks, WFC
-// settings and repeats.
+// Config is the search configuration of p: the experiments' defaults with p's generations, WFC settings and repeats.
 func Config(p Params) ea.Config {
 	cfg := ea.DefaultConfig()
 	cfg.Generations = p.Generations
-	cfg.LockedTiles = slices.Clone(p.LockedTiles)
 	if p.Evaluation == "repeat" {
 		cfg.Repeats = p.Repeats
 	}
@@ -301,8 +241,7 @@ func ExecuteObserved(p Params, observe func(Generation)) (Run, error) {
 		}
 		entity, play := zeldaTerms(s.Best.Evaluation)
 		best := Best{s.Best.Genotype.Grid(), s.Best.Fitness, s.Best.Generation, s.Best.Evaluation.Grid, entity, play}
-		comparison := compareWinner(p.Domain, ea.FirstEvaluation(s.Evaluations[s.BestIndex]))
-		gen := Generation{s.Generation, s.Record, s.BestIndex, individuals, best, comparison}
+		gen := Generation{s.Generation, s.Record, s.BestIndex, individuals, best}
 		run.Generations = append(run.Generations, gen)
 		if observe != nil {
 			observe(gen)
@@ -336,8 +275,7 @@ func executeRacing(p Params, d ea.Domain, cfg ea.Config, run Run, observe func(G
 			BestSoFar: r.IncumbentFitness, SuccessRate: r.SuccessRate, MutationP: &mutationP, Mutations: &mutations}
 		inc := s.Incumbent
 		gen := Generation{s.Generation, record, s.BestIndex, individuals,
-			Best{inc.Genotype.Grid(), inc.Fitness, inc.Generation, inc.Evaluation.Grid, nil, nil},
-			compareWinner(p.Domain, s.First[s.BestIndex])}
+			Best{inc.Genotype.Grid(), inc.Fitness, inc.Generation, inc.Evaluation.Grid, nil, nil}}
 		run.Generations = append(run.Generations, gen)
 		if observe != nil {
 			observe(gen)

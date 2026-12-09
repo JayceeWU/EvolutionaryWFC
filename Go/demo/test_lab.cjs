@@ -5,17 +5,22 @@ const { test } = require("node:test");
 const { createContext, runInContext } = require("node:vm");
 
 const source = readFileSync(join(__dirname, "web", "live-lab.js"), "utf8");
+const workerSource = readFileSync(join(__dirname, "web", "worker.js"), "utf8");
 const reference = readFileSync(join(__dirname, "web", "reference.js"), "utf8");
 const html = readFileSync(join(__dirname, "web", "index.html"), "utf8");
-const presetOptions = Array.from(html.match(/<select\b[^>]*\bid="labPresets"[^>]*>([\s\S]*?)<\/select>/)[1]
-  .matchAll(/<option\b([^>]*)>([^<]*)<\/option>/g), ([, attributes, text]) => ({
-    value: attributes.match(/\bvalue="([^"]*)"/)[1],
-    disabled: /\bdisabled\b/.test(attributes), hidden: /\bhidden\b/.test(attributes),
-    selected: /\bselected\b/.test(attributes), text: text.trim(),
-  }));
+const liveLabScript = html.match(/<script\b[^>]*\bsrc="(live-lab\.js[^"]*)"/)[1];
+const caseIds = Array.from(html.matchAll(/<button\b[^>]*\bdata-case="([^"]+)"/g), ([, id]) => id);
+const removedChartIds = ["showBand", "showPaper", "showGen", "refNote", "domainNote", "tileLegend"];
+const removedSettingsIds = ["domain", "method", "setting", "generations", "pipeline", "evaluation", "labPresets"];
 
-function lab(hash = "", { render = false } = {}) {
-  const nodes = new Map(), frames = [], workers = [], scripts = [];
+function serveLabJSON(url) {
+  const match = url.pathname.match(/^\/ewfc\/(replays\/(?:e39|e38|e24)\.json)$/);
+  if (!match) return { ok: false, status: 404 };
+  return { ok: true, json: async () => JSON.parse(readFileSync(join(__dirname, "web", match[1]), "utf8")) };
+}
+
+function lab(hash = "", { render = false, serve = serveLabJSON } = {}) {
+  const nodes = new Map(), frames = [], workers = [], scripts = [], requests = [];
   const timers = new Map();
   const location = new URL("https://example.test/ewfc/" + hash);
   class Events {
@@ -25,8 +30,9 @@ function lab(hash = "", { render = false } = {}) {
   }
   class Node extends Events {
     value = "";
-    options = [];
-    style = {};
+    items = [];
+    attributes = new Map();
+    style = { setProperty(name, value) { this[name] = value; } };
     dataset = {};
     className = "";
     classList = {
@@ -40,10 +46,17 @@ function lab(hash = "", { render = false } = {}) {
         return enabled;
       },
     };
-    get children() { return this.options.filter(child => child instanceof Node); }
-    replaceChildren(...items) { this.options = items; }
-    append(...items) { this.options.push(...items); }
-    setAttribute() {}
+    get children() { return this.items.filter(child => child instanceof Node); }
+    get textContent() { return this.items.map(item => item instanceof Node ? item.textContent : item).join(""); }
+    set textContent(value) { this.items = [String(value)]; this._innerHTML = ""; }
+    get innerHTML() { return this._innerHTML ?? ""; }
+    set innerHTML(value) { this.items = []; this._innerHTML = String(value); }
+    replaceChildren(...items) { this.items = items; this._innerHTML = ""; }
+    append(...items) { this.items.push(...items); }
+    querySelectorAll(selector) { return selector === "[data-case]" ? this.children.filter(node => node.dataset.case) : []; }
+    setAttribute(name, value) { this.attributes.set(name, String(value)); }
+    getAttribute(name) { return this.attributes.get(name) ?? null; }
+    removeAttribute(name) { this.attributes.delete(name); }
     focus() {}
     remove() { this.removed = true; }
     getContext() { return new Proxy({}, { get: () => () => {} }); }
@@ -52,31 +65,36 @@ function lab(hash = "", { render = false } = {}) {
     if (!nodes.has(id)) nodes.set(id, new Node());
     return nodes.get(id);
   };
-  for (const [id, value] of Object.entries({
-    domain: "maze", setting: "8/wrap", seed: "0", evaluation: "single",
-    method: "both", generations: "100", pipeline: "standard", speed: "4",
-  })) get(id).value = value;
-  get("labPresets").value = presetOptions.find(option => option.selected)?.value ?? presetOptions[0].value;
-  get("labPresets").options = presetOptions.map(option => ({ ...option }));
+  get("speed").value = "4";
   get("runError").hidden = true;
+  const buttons = Object.fromEntries(caseIds.map(id => {
+    const button = new Node();
+    button.dataset.case = id;
+    return [id, button];
+  }));
+  get("caseNav").append(...Object.values(buttons));
   const document = new Events(), window = new Events();
-  Object.assign(document, { getElementById: get, createElement: () => new Node(),
+  Object.assign(document, { getElementById: id => [...removedChartIds, ...removedSettingsIds].includes(id) ? null : get(id),
+    querySelectorAll: selector => get("caseNav").querySelectorAll(selector),
+    createElement: tag => Object.assign(new Node(), { tagName: tag.toUpperCase() }),
+    currentScript: { src: new URL(liveLabScript, location).href },
     head: { append: script => scripts.push(script) } });
   Object.assign(window, { matchMedia: () => ({ matches: true, addEventListener() {} }) });
-  class Worker {
-    constructor() { workers.push(this); }
+  class Worker extends Events {
+    constructor(url) { super(); this.url = new URL(url, location); workers.push(this); }
     postMessage(params) { this.request = params; }
     terminate() { this.terminated = true; }
-    send(data) { this.onmessage({ data }); }
-  }
-  class Option {
-    constructor(text, value) { this.text = text; this.value = String(value); }
+    send(data) { this.onmessage?.({ data }); this.emit("message", { data }); }
   }
   const replace = (_data, _unused, url) => { location.href = new URL(url, location); };
   const context = createContext({
-    document, window, location, Worker, Option, URL, URLSearchParams, performance,
+    document, window, location, Worker, URL, URLSearchParams, performance,
+    navigator: { hardwareConcurrency: 8 }, fetch: async url => {
+      requests.push(String(url));
+      return serve(new URL(url, location));
+    },
     getComputedStyle: () => ({ getPropertyValue: () => "" }),
-    history: { replaceState: replace },
+    history: { replaceState: replace, pushState: replace },
     requestAnimationFrame: fn => frames.push(fn),
     setTimeout: render ? (fn, delay) => {
       const id = Symbol();
@@ -89,9 +107,7 @@ function lab(hash = "", { render = false } = {}) {
   run(source);
   // Use actual DOM/card updates when given complete generation records.
   // The other tests use minimal records to exercise only routing, workers and playback state.
-  if (render) run("renderChart = () => {};");
-  else run(`buildViews = () => { state.views = { bests: {} }; };
-    renderTileLegend = renderDomainNote = renderChart = () => {};
+  if (!render) run(`buildViews = () => { state.views = { bests: {} }; };
     show = gen => { state.gen = gen; };`);
   const flush = () => { while (frames.length) frames.shift()(); };
   const tick = () => {
@@ -106,8 +122,9 @@ function lab(hash = "", { render = false } = {}) {
   const settle = async () => { await new Promise(setImmediate); flush(); };
   const navigate = hash => { location.hash = hash; window.emit("hashchange"); flush(); };
   const change = (id, value, kind = "change") => { get(id).value = value; get(id).emit(kind); flush(); };
+  const pick = id => { buttons[id].emit("click", { isTrusted: true }); flush(); };
   const parse = hash => JSON.parse(run(`JSON.stringify(parseLabLink(new URLSearchParams(${JSON.stringify(hash)})))`));
-  return { get, run, flush, tick, settle, navigate, change, location, parse, workers, scripts };
+  return { get, run, flush, tick, settle, navigate, change, pick, location, parse, workers, scripts, requests, buttons, timers };
 }
 
 function populationFrame(generation, { base, bestIndex, tile, origins = [] }) {
@@ -120,13 +137,11 @@ function populationFrame(generation, { base, bestIndex, tile, origins = [] }) {
   return {
     generation, individuals, best_index: bestIndex, record: { best: winner.fitness, mean: base + 0.03 },
     best_so_far: { genotype: winner.genotype, level: winner.level, fitness: winner.fitness, generation },
-    comparison: { original: winner.level, processed: winner.level, status: "standard", changed: [],
-      before_qualified: tile === 1, after_qualified: tile === 1 },
   };
 }
 
-async function launchPopulationRun(method) {
-  const a = lab(`#domain=maze&method=${method}&gens=3`, { render: true });
+async function launchPopulationRun() {
+  const a = lab("#case=maze", { render: true });
   a.flush();
   assert.equal(a.get("population").children.filter(node => node.classList.contains("population-group")).length, 0);
   a.get("run").emit("click", { isTrusted: true });
@@ -145,7 +160,7 @@ function individualCards(group) {
 }
 
 test("both populations show the current generation, including during fast playback", async () => {
-  const a = await launchPopulationRun("both");
+  const a = await launchPopulationRun();
   const ea = a.workers.find(worker => worker.request.method === "ea");
   const random = a.workers.find(worker => worker.request.method === "random");
   ea.send({ type: "generation", generation: populationFrame(0, { base: 0.2, bestIndex: 2, tile: 0 }) });
@@ -172,7 +187,7 @@ test("both populations show the current generation, including during fast playba
   a.change("speed", "6", "input");
   a.get("play").emit("click");
   assert.equal(a.tick(), 20);
-  assert.equal(a.get("genLabel").textContent, "Generation 1 / 2");
+  assert.equal(a.get("genLabel").textContent, "Generation 2 / 100");
   for (const [i, group] of populationGroups(a).entries()) assert.equal(group, groups[i]);
   assert.deepEqual(groups.map(group => Number(group.dataset.generation)), [1, 1]);
   assert.deepEqual([winnerIndex(eaCards), winnerIndex(randomCards)], [1, 0]);
@@ -191,25 +206,71 @@ test("both populations show the current generation, including during fast playba
   assert.equal(mutantBadge("ea"), "");
 });
 
-for (const method of ["ea", "random"]) {
-  test(`${method === "ea" ? "an EA" : "a random-search"}-only run renders just its own population`, async () => {
-    const a = await launchPopulationRun(method);
-    assert.equal(a.workers.length, 1);
-    a.workers[0].send({ type: "generation", generation: populationFrame(0, { base: 0.2, bestIndex: 2, tile: 0 }) });
-    a.flush();
-    const groups = populationGroups(a);
-    assert.equal(groups.length, 1);
-    assert.equal(groups[0].classList.contains(method), true);
-    assert.equal(individualCards(groups[0]).length, 10);
-  });
-}
+test("playback displays generations 1 through 100 without changing slider or link indices", async () => {
+  const a = await launchPopulationRun();
+  const generation = g => populationFrame(g, { base: 0.2, bestIndex: 2, tile: 0 });
+  assert.ok(a.workers.every(worker => worker.request.generations === 100));
+  assert.equal(a.get("scrub").getAttribute("aria-valuetext"), null);
+  for (const worker of a.workers) worker.send({ type: "generation", generation: generation(0) });
+  a.flush();
 
-test("the preset menu offers only the four experiment presets", () => {
-  assert.deepEqual(presetOptions.filter(option => !option.disabled && !option.hidden).map(option => option.text),
-    ["Maze comparison", "Zelda comparison", "Maze racing", "Zelda placement"]);
-  assert.deepEqual(presetOptions.map(option => option.value), ["", "maze", "zelda", "racing", "zelda-placement"]);
-  assert.ok(presetOptions[0].disabled && presetOptions[0].hidden);
-  assert.deepEqual(presetOptions.filter(option => option.selected).map(option => option.value), ["maze"]);
+  const expectGeneration = (g, text) => {
+    a.change("scrub", String(g), "input");
+    const label = `Generation ${text} / 100`;
+    assert.equal(a.get("genLabel").textContent, label);
+    assert.equal(a.get("scrub").getAttribute("aria-valuetext"), label);
+    assert.equal(a.get("popTitle").textContent, `Generation ${text} population`);
+    assert.equal(Number(a.get("scrub").value), g);
+    assert.equal(a.run("state.gen"), g);
+    assert.equal(new URLSearchParams(a.location.hash.slice(1)).get("gen"), String(g));
+  };
+  expectGeneration(0, 1);
+  assert.equal(Number(a.get("scrub").max), 99, "the slider spans every planned generation from the start");
+
+  for (let g = 1; g < 100; g++) {
+    for (const worker of a.workers) worker.send({ type: "generation", generation: generation(g) });
+  }
+  a.flush();
+  expectGeneration(99, 100);
+  assert.equal(Number(a.get("scrub").max), 99);
+  assert.equal(a.run("state.runs.ea.generations.at(-1).generation"), 99);
+});
+
+test("only five cases are navigable and experimental settings are not form controls", () => {
+  assert.deepEqual(caseIds, ["maze", "zelda", "e39", "e38", "e24"]);
+  assert.doesNotMatch(html, /<select\b/i);
+  for (const id of removedSettingsIds) assert.ok(!html.includes('id="' + id + '"'), id + " was removed");
+  const inputs = Array.from(html.matchAll(/<input\b[^>]*\bid="([^"]+)"/g), ([, id]) => id);
+  assert.deepEqual(inputs.sort(), ["replayScrub", "scrub", "seed", "speed"]);
+});
+
+test("the two live cases show their titles and fixed values without redundant header text", () => {
+  const optional = ["caseKicker", "caseIntro", "caseSettingsTitle"];
+  for (const id of optional) {
+    assert.match(html, new RegExp(`<\\w+\\b(?=[^>]*\\bid="${id}")(?=[^>]*\\bhidden\\b)[^>]*>`));
+  }
+
+  const a = lab();
+  const expectLiveHeader = domain => {
+    for (const id of optional) assert.equal(a.get(id).hidden, true, `${id} is hidden in ${domain}`);
+    assert.match(a.get("caseTitle").textContent, new RegExp(`${domain}.*EA vs\\. Random`, "i"));
+    const settings = a.get("caseSettings").children.map(pair => pair.children[0].textContent);
+    assert.deepEqual(settings, ["Level", "WFC", "Boundaries", "Search", "Validation"]);
+    assert.match(a.get("caseSettings").textContent, domain === "Maze" ? /8×8/ : /16×16/);
+  };
+
+  expectLiveHeader("Maze");
+  a.pick("zelda");
+  expectLiveHeader("Zelda");
+  for (const id of ["e39", "e38", "e24"]) {
+    a.pick(id);
+    for (const field of optional) assert.equal(a.get(field).hidden, false, `${field} is visible in ${id}`);
+    assert.match(a.get("caseKicker").textContent, new RegExp(id, "i"));
+    assert.ok(a.get("caseIntro").textContent.trim());
+    assert.ok(a.get("caseSettings").children.length);
+  }
+  a.pick("maze");
+  expectLiveHeader("Maze");
 });
 
 test("run settings have no summary block and the error alert starts hidden", () => {
@@ -230,106 +291,79 @@ test("run settings have no summary block and the error alert starts hidden", () 
   assert.equal(a.get("runError").hidden, true);
 });
 
-test("the lab starts with Maze comparison and stays idle until Run", () => {
+test("the chart has a canvas and legend but no options or notes panel", () => {
+  assert.match(html, /<canvas\b[^>]*\bid="chart"/);
+  assert.match(html, /\bid="chartLegend"/);
+  assert.doesNotMatch(html, /\bchart-details\b|Chart options and notes/);
+  for (const id of removedChartIds) assert.ok(!html.includes(`id="${id}"`), `${id} was removed`);
+});
+
+test("Best so far sits between the population and the chart", () => {
+  const order = ["populationDetails", "bestSoFar", "chartCard"].map(id => html.indexOf(`id="${id}"`));
+  assert.ok(order.every((at, i) => at > 0 && (i === 0 || at > order[i - 1])));
+});
+
+test("the lab starts in Maze without running; switching cases keeps their seed choices separate", () => {
   const a = lab();
   a.flush();
   assert.equal(a.get("run").disabled, false);
-  assert.equal(a.get("labPresets").value, "maze");
-  assert.equal(a.get("domain").value, "maze");
-  assert.equal(a.get("method").value, "both");
+  assert.equal(a.get("liveCase").hidden, false);
+  assert.equal(a.get("replayCase").hidden, true);
+  assert.equal(a.buttons.maze.getAttribute("aria-current"), "true");
   assert.equal(Number(a.get("seed").value), 25);
-  assert.equal(Number(a.get("generations").value), 100);
   assert.equal(a.workers.length, 0);
+
   a.change("seed", "77", "input");
-  for (const hash of ["#view=lab", "#view=overview", "#results", "#view=evidence&experiment=e39", "#tour=1", "#tour=10", ""]) {
-    a.navigate(hash);
-    assert.equal(a.get("run").disabled, false);
-    assert.equal(a.get("seed").value, "77");
-  }
-  a.navigate("#preset=zelda");
-  assert.equal(a.get("domain").value, "zelda");
-  assert.equal(a.get("labPresets").value, "zelda");
-  const oldQuickLaunch = "#view=lab&preset=racing&run=1";
-  a.navigate(oldQuickLaunch);
-  assert.equal(a.location.hash, oldQuickLaunch);
-  assert.equal(a.get("evaluation").value, "racing");
-  assert.equal(a.get("generations").value, 50);
-  assert.equal(a.get("labPresets").value, "racing");
+  a.pick("zelda");
+  assert.equal(a.buttons.zelda.getAttribute("aria-current"), "true");
+  assert.match(a.get("caseTitle").textContent, /Zelda/);
+  assert.equal(Number(a.get("seed").value), 7);
+  a.change("seed", "55", "input");
+  a.pick("maze");
+  assert.equal(Number(a.get("seed").value), 77);
+  a.pick("zelda");
+  assert.equal(Number(a.get("seed").value), 55);
   assert.equal(a.workers.length, 0);
-  a.navigate("#domain=zelda&method=both&setting=1/wrap&seed=2&gens=100&gen=99");
-  assert.equal(a.run("draftTarget"), 99);
-  assert.equal(a.get("domain").value, "zelda");
-  assert.equal(Number(a.get("seed").value), 2);
-  assert.equal(a.get("labPresets").value, "");
-  assert.deepEqual(a.get("labPresets").options, presetOptions, "opening a link does not add a menu option");
-  a.change("labPresets", "maze");
-  assert.equal(a.workers.length, 0);
-  assert.equal(a.get("run").disabled, false);
 });
 
-test("legacy link parameters round-trip, and a malformed seed, lock or generation is never run", () => {
+test("only compatible links may restore a case, an allowed seed and a zero-based position", async () => {
   const a = lab();
-  const legacy = "domain=zelda&method=ea&setting=8/open&seed=9007199254740991&gens=12&pipeline=placement&locks=15:7,0:1&gen=4";
-  const parsed = a.parse(legacy);
-  assert.deepEqual(parsed.params.locks, [{ row: 0, col: 0, tile: 1 }, { row: 3, col: 3, tile: 7 }]);
-  const canonical = a.run(`runHash(${JSON.stringify(parsed.params)}, ${parsed.gen})`);
-  assert.deepEqual(a.parse(canonical.slice(1)), parsed);
-  for (const invalid of ["seed=9007199254740992", "seed=1.1", "seed=-1", "locks=1.5:1", "locks=1:8", "locks=1:1,1:0",
-    "locks=16:1", "gen=100", "gen=1.1", "evals=racing&gens=100", "pipeline=placement"]) {
-    a.navigate(`#domain=maze&${invalid}&run=1`);
-    assert.equal(a.get("runError").hidden, false);
-    assert.match(a.get("runError").textContent, /Could not open the lab link/);
+  assert.deepEqual(a.parse("case=zelda&seed=9007199254740991&gen=99"), { id: "zelda", seed: 9007199254740991, gen: 99 });
+  assert.deepEqual(a.parse("domain=maze&method=both&setting=8/wrap&seed=31&gens=100&gen=3"),
+    { id: "maze", seed: 31, gen: 3 });
+  for (const invalid of ["case=unknown", "case=maze&seed=9007199254740992", "case=maze&seed=1.1",
+    "case=maze&seed=-1", "case=maze&gen=100", "case=maze&gen=1.1",
+    "domain=maze&method=ea", "domain=zelda&setting=8/open", "domain=maze&gens=20", "domain=zelda&pipeline=placement"]) {
+    a.navigate("#" + invalid);
+    assert.equal(a.get("runError").hidden, false, invalid);
+    assert.match(a.get("runError").textContent, /Could not open the lab link/i);
   }
-  a.navigate("#domain=maze&seed=7");
+  a.navigate("#case=zelda&seed=42");
   assert.equal(a.get("runError").hidden, true);
   assert.equal(a.workers.length, 0);
-});
-
-test("manual settings and locks survive evaluation mode changes", () => {
-  const a = lab("#view=lab");
-  a.change("domain", "zelda");
-  a.change("method", "random");
-  a.change("generations", "23", "input");
-  a.change("seed", "55", "input");
-  a.change("pipeline", "repair");
-  a.run("drafts.zelda.set(3, 2)");
-  a.change("evaluation", "racing");
-  assert.equal(a.get("method").value, "ea");
-  assert.equal(a.get("pipeline").value, "standard");
-  assert.equal(a.run("draftParams().locks.length"), 0);
-  a.change("evaluation", "single");
-  assert.equal(a.get("method").value, "random");
-  assert.equal(a.get("pipeline").value, "repair");
-  assert.equal(a.get("generations").value, "23");
-  assert.equal(a.get("labPresets").value, "");
-  assert.equal(a.get("domain").value, "zelda");
-  assert.equal(a.get("seed").value, "55");
-  assert.equal(a.run("draftParams().locks[0].tile"), 2);
-  assert.equal(a.workers.length, 0);
-});
-
-test("editing a preset keeps the draft but clears the preset selection", () => {
-  const a = lab();
-  a.change("labPresets", "zelda-placement");
-  assert.equal(a.get("labPresets").value, "zelda-placement");
-  assert.equal(a.get("domain").value, "zelda");
-  assert.equal(a.get("pipeline").value, "placement");
-  a.change("seed", "55", "input");
-  assert.equal(a.get("labPresets").value, "");
-  assert.equal(a.get("domain").value, "zelda");
-  assert.equal(a.get("pipeline").value, "placement");
-  assert.equal(a.run("draftParams().seed"), 55);
-  assert.equal(a.workers.length, 0);
+  assert.equal(Number(a.get("seed").value), 42);
+  a.get("run").emit("click", { isTrusted: true });
+  for (const worker of a.workers) worker.send({ type: "ready" });
+  await a.settle();
+  assert.deepEqual(a.workers.map(worker => worker.request.method), ["ea", "random"]);
+  for (const { request } of a.workers) {
+    assert.equal(request.domain, "zelda");
+    assert.equal(request.seed, 42);
+    assert.equal(request.symmetry, 8);
+    assert.equal(request.input_periodic, true);
+    assert.equal(request.generations, 100);
+    assert.equal(request.pipeline ?? "standard", "standard");
+    assert.equal(request.evaluation ?? "single", "single");
+  }
 });
 
 test("only a deliberate Run click launches; the address and canceled playback use the active snapshot", async () => {
-  const a = lab("#view=lab&preset=maze&run=1");
+  const a = lab("#case=maze&seed=25");
   assert.equal(a.workers.length, 0);
   a.get("run").emit("click", { isTrusted: false });
   assert.equal(a.workers.length, 0);
   a.get("run").emit("click", { isTrusted: true });
   assert.equal(a.workers.length, 2);
-  assert.equal(new URLSearchParams(a.location.hash.slice(1)).has("run"), false);
   for (const worker of a.workers) worker.send({ type: "ready" });
   await a.settle();
   for (const [i, worker] of a.workers.entries()) {
@@ -349,105 +383,379 @@ test("only a deliberate Run click launches; the address and canceled playback us
   assert.equal(a.run("state.gen"), 1);
   assert.equal(a.run("state.cancelled"), true);
   assert.equal(a.get("runError").hidden, true);
-  const shared = new URL(a.location);
-  assert.equal(new URLSearchParams(shared.hash.slice(1)).get("seed"), "25");
-  assert.equal(new URLSearchParams(shared.hash.slice(1)).get("gen"), "1");
-  a.navigate("#results");
-  assert.equal(a.run("state.gen"), 1);
-  a.run("requestShow(0)");
-  a.flush();
-  assert.equal(a.run("state.gen"), 0);
-  a.navigate(shared.hash);
-  assert.equal(a.workers.length, 2);
-  assert.equal(a.run("state.gen"), 1);
-  assert.equal(a.get("seed").value, "55");
+  const shared = new URLSearchParams(a.location.hash.slice(1));
+  assert.equal(shared.get("case"), "maze");
+  assert.equal(shared.get("seed"), "25");
+  assert.equal(shared.get("gen"), "1");
 });
 
-test("a shared final generation waits for Run and the held-out result", async () => {
-  const a = lab("#domain=maze&method=ea&seed=7&gens=2&gen=1");
+test("a shared final generation waits for both held-out results", async () => {
+  const a = lab("#case=maze&seed=7&gen=99");
   a.flush();
-  assert.equal(a.get("labPresets").value, "");
   assert.equal(Number(a.get("seed").value), 7);
   assert.equal(a.workers.length, 0);
-  assert.equal(a.run("draftTarget"), 1);
+  assert.equal(a.run("draftTarget"), 99);
   assert.equal(a.get("runError").hidden, true);
   a.get("run").emit("click", { isTrusted: true });
-  const worker = a.workers[0];
-  worker.send({ type: "ready" });
+  const [ea, random] = a.workers;
+  for (const worker of a.workers) worker.send({ type: "ready" });
   await a.settle();
-  assert.equal(worker.request.generations, 2);
-  assert.equal(worker.request.seed, 7);
-  for (let gen = 0; gen < 2; gen++) worker.send({ type: "generation", generation: {} });
+  for (const worker of a.workers) {
+    assert.equal(worker.request.generations, 100);
+    assert.equal(worker.request.seed, 7);
+    for (let gen = 0; gen < 100; gen++) worker.send({ type: "generation", generation: {} });
+  }
   a.flush();
   assert.equal(a.run("state.gen"), 0);
-  assert.equal(a.run("state.pending?.gen"), 1);
+  assert.equal(a.run("state.pending?.gen"), 99);
   assert.equal(a.run("state.pending?.final"), true);
   assert.equal(a.run("complete()"), false);
-  worker.send({ type: "result", run: { evaluations: 20, final: { scores: Array(30).fill(1) } } });
+  const result = { type: "result", run: { evaluations: 1000, final: { scores: Array(30).fill(1) } } };
+  ea.send(result);
   await a.settle();
-  assert.equal(a.run("state.gen"), 1);
+  assert.equal(a.run("state.gen"), 0);
+  random.send(result);
+  await a.settle();
+  assert.equal(a.run("state.gen"), 99);
   assert.equal(a.run("state.pending"), null);
   assert.equal(a.run("complete()"), true);
   assert.equal(a.run("state.runs.ea.final.scores.length"), 30);
   assert.equal(a.get("end").textContent, "Final check");
   assert.equal(a.get("runError").hidden, true);
-  const shared = a.location.hash;
-  assert.equal(new URLSearchParams(shared.slice(1)).get("gen"), "1");
-  a.navigate("#view=evidence&experiment=e17");
-  a.navigate(shared);
-  assert.equal(a.workers.length, 1);
-  assert.equal(a.run("state.gen"), 1);
+  assert.equal(new URLSearchParams(a.location.hash.slice(1)).get("gen"), "99");
 });
 
-test("consecutive searches reuse a ready worker and report a search error", async () => {
-  const a = lab("#domain=maze&method=ea&gens=1");
+test("consecutive searches reuse both ready workers and expose a search error", async () => {
+  const a = lab("#case=maze");
   a.get("run").emit("click", { isTrusted: true });
-  const worker = a.workers[0];
-  assert.equal(worker.request, undefined);
-  worker.send({ type: "ready" });
+  const workers = [...a.workers];
+  assert.equal(workers.length, 2);
+  assert.ok(workers.every(worker => worker.request === undefined));
+  for (const worker of workers) worker.send({ type: "ready" });
   await a.settle();
-  worker.send({ type: "generation", generation: { generation: 0 } });
-  worker.send({ type: "result", run: { evaluations: 10, final: { scores: Array(30).fill(1) } } });
+  for (const worker of workers) {
+    worker.send({ type: "generation", generation: { generation: 0 } });
+    worker.send({ type: "result", run: { evaluations: 1000, final: { scores: Array(30).fill(1) } } });
+  }
   await a.settle();
 
   a.change("seed", "31", "input");
   a.get("run").emit("click", { isTrusted: true });
   await a.settle();
-  assert.equal(a.workers.length, 1);
-  assert.equal(worker.request.seed, 31);
+  assert.deepEqual(a.workers, workers);
+  assert.ok(workers.every(worker => worker.request.seed === 31));
   assert.equal(a.run("available()"), 0);
-  worker.send({ type: "error", message: "invalid parameters" });
+  workers[0].send({ type: "error", message: "invalid parameters" });
   await a.settle();
   assert.equal(a.get("runError").hidden, false);
   assert.match(a.get("runError").textContent, /invalid parameters/);
-  assert.equal(worker.terminated, undefined);
 });
 
-test("cancel before readiness ignores the terminated worker's late messages", async () => {
-  const a = lab("#domain=maze&method=ea&gens=1");
+test("cancel before readiness ignores both terminated workers' late messages", async () => {
+  const a = lab("#case=maze");
   const launch = () => a.get("run").emit("click", { isTrusted: true });
   launch();
-  const old = a.workers[0];
+  const old = [...a.workers];
+  assert.equal(old.length, 2);
   a.get("cancel").emit("click");
   await a.settle();
-  assert.equal(old.terminated, true);
-  assert.equal(old.request, undefined);
+  assert.ok(old.every(worker => worker.terminated && worker.request === undefined));
   assert.equal(a.get("runError").hidden, true);
 
   launch();
-  const worker = a.workers[1];
-  worker.send({ type: "ready" });
+  const next = a.workers.slice(2);
+  assert.equal(next.length, 2);
+  for (const worker of next) worker.send({ type: "ready" });
   await a.settle();
-  old.send({ type: "ready" });
-  old.send({ type: "generation", generation: { generation: 99 } });
-  old.send({ type: "result", run: {} });
-  old.send({ type: "worker-error", message: "old runtime stopped" });
+  for (const worker of old) {
+    worker.send({ type: "ready" });
+    worker.send({ type: "generation", generation: { generation: 99 } });
+    worker.send({ type: "result", run: {} });
+    worker.send({ type: "worker-error", message: "old runtime stopped" });
+  }
   assert.equal(a.run("available()"), 0);
-  worker.send({ type: "worker-error", message: "new runtime stopped" });
+  assert.equal(a.get("runError").hidden, true);
+  next[0].send({ type: "worker-error", message: "new runtime stopped" });
   await a.settle();
   assert.equal(a.get("runError").hidden, false);
   assert.match(a.get("runError").textContent, /new runtime stopped/);
-  assert.equal(worker.terminated, true);
+  assert.ok(next.every(worker => worker.terminated));
+});
+
+test("live workers use the same asset version as the page script", async () => {
+  const a = lab("#case=maze");
+  const version = new URL(liveLabScript, a.location).searchParams.get("v");
+  assert.ok(version, "the page script declares an asset version");
+  const expected = new URL("worker.js", a.location);
+  expected.searchParams.set("v", version);
+
+  a.get("run").emit("click", { isTrusted: true });
+  assert.equal(a.workers.length, 2);
+  assert.ok(a.workers.every(worker => worker.url.href === expected.href));
+  a.get("cancel").emit("click", { isTrusted: true });
+  await a.settle();
+});
+
+test("the worker loads both runtime assets at its version and streams the live search", async () => {
+  const requests = [], messages = [];
+  let started;
+  const self = {
+    location: { href: "https://example.test/ewfc/worker.js?v=test-release" },
+    addEventListener(event, callback) {
+      assert.equal(event, "ewfc-ready");
+      started = callback;
+    },
+    ewfcRun(request, onGeneration) {
+      assert.deepEqual(JSON.parse(request), { domain: "maze", method: "ea" });
+      onGeneration('{"generation":0}');
+      return '{"run":{"evaluations":1000}}';
+    },
+  };
+  class Go {
+    run() { started(); return new Promise(() => {}); }
+  }
+  runInContext(workerSource, createContext({ self, URL, Go,
+    importScripts: url => { requests.push(url); },
+    fetch: async url => {
+      requests.push(url);
+      return { ok: true, headers: { get: () => "application/wasm" } };
+    },
+    WebAssembly: { instantiateStreaming: async () => ({ instance: {} }) },
+    postMessage: message => messages.push(message),
+  }));
+  await new Promise(setImmediate);
+  assert.deepEqual(requests, ["wasm_exec.js?v=test-release", "ewfc.wasm?v=test-release"]);
+  assert.equal(messages.at(-1).type, "ready");
+
+  self.onmessage({ data: { domain: "maze", method: "ea" } });
+  assert.equal(messages.at(-2).type, "generation");
+  assert.equal(messages.at(-2).generation.generation, 0);
+  assert.equal(messages.at(-1).type, "result");
+  assert.equal(messages.at(-1).run.evaluations, 1000);
+});
+
+const replayIds = ["e39", "e38", "e24"];
+const recording = id => JSON.parse(readFileSync(join(__dirname, "web", "replays", id + ".json"), "utf8"));
+const descend = node => node.children.flatMap(child => [child, ...descend(child)]);
+const replayValues = a => descend(a.get("replayResults"))
+  .filter(node => node.classList.contains("result-value")).map(node => node.textContent);
+const replayPosition = a => Number(a.get("replayScrub").value);
+const moveReplay = (a, position) => a.change("replayScrub", String(position), "input");
+const replayEnd = a => Number(a.get("replayScrub").max);
+function recordedE24Average(runs, condition) {
+  const rows = runs.filter(run => run.condition === condition.id);
+  return rows.reduce((sum, run) => sum + (run.scoreSum ?? 0) / (run.attempts || 1), 0) / rows.length;
+}
+
+test("recordings contain the exact report budgets and one detailed seed per condition", () => {
+  for (const [id, firstSeed, groups, calls, attempts] of [
+    ["e39", 4000, 3, 90000, 9000], ["e38", 4100, 2, 30000, 6000], ["e24", 0, 24, 720000, 14400],
+  ]) {
+    const data = recording(id);
+    assert.equal(data.version, 1);
+    assert.equal(data.case, id);
+    assert.equal(data.conditions.length, groups);
+    assert.equal(data.runs.length, 30 * groups);
+    assert.equal(data.runs.reduce((sum, row) => sum + row.searchCalls, 0), calls);
+    assert.equal(data.runs.reduce((sum, row) => sum + row.attempts, 0), attempts);
+    for (const [i, row] of data.runs.entries()) {
+      const config = data.conditions[i % groups];
+      assert.equal(row.condition, config.id);
+      assert.equal(row.seed, firstSeed + Math.floor(i / groups));
+      assert.equal(row.searchCalls, config.searchCalls);
+      assert.equal(row.attempts, config.attempts);
+      if (row.seed !== firstSeed) {
+        assert.ok(!row.search?.length && !row.samples?.length);
+        continue;
+      }
+      if (row.searchCalls > 0) {
+        assert.deepEqual(row.search.map(point => point.calls), [100, 200, 300, 400, 500, 600, 700, 800, 900, 1000]);
+        assert.ok(row.search.every(point => Number.isFinite(point.score)));
+      }
+      if (row.attempts > 0) {
+        assert.ok(row.samples.length >= 3);
+        assert.equal(row.samples.at(-1).at, row.attempts);
+        assert.ok(row.samples.some(sample => sample.level || sample.raw), id + " records an actual generated map");
+      }
+    }
+  }
+});
+
+test("all 24 recorded representation means match the saved Table 3 conditions", () => {
+  const path = join(__dirname, "..", "..", "Python", "EA", "experiments", "e24_algorithm_comparison", "table.csv");
+  const [columns, ...rows] = readFileSync(path, "utf8").trim().split(/\r?\n/).map(line => line.split(","));
+  const archived = new Map();
+  for (const values of rows) {
+    const row = Object.fromEntries(columns.map((column, i) => [column, values[i]]));
+    if (row.population === "10" && row.budget === "1000") {
+      archived.set([row.domain, row.representation, row.algorithm].join("/"), Number(row.final_mean));
+    }
+  }
+  const data = recording("e24");
+  assert.equal(archived.size, data.conditions.length);
+  for (const condition of data.conditions) {
+    const mean = recordedE24Average(data.runs, condition);
+    assert.ok(Math.abs(mean - archived.get(condition.id)) < 1e-12, condition.id);
+  }
+});
+
+test("replay gets its own versioned data, steps, plays, pauses on case switch and restores its position", async () => {
+  const a = lab("", { render: true });
+  a.flush();
+  assert.deepEqual(a.requests, []);
+  a.pick("e39");
+  await a.settle();
+  assert.equal(a.get("liveCase").hidden, true);
+  assert.equal(a.get("replayCase").hidden, false);
+  assert.match(a.get("replayStatus").textContent, /Recorded replay/i);
+  assert.equal(replayPosition(a), 0);
+  assert.equal(a.get("replayPlay").disabled, false);
+  assert.ok(replayEnd(a) > 1);
+  const initialText = a.get("replayStatus").textContent + a.get("replayScene").textContent;
+  a.get("replayStep").emit("click");
+  assert.equal(replayPosition(a), 1);
+  assert.notEqual(a.get("replayStatus").textContent + a.get("replayScene").textContent, initialText);
+
+  a.get("replayPlay").emit("click");
+  assert.match(a.get("replayPlay").textContent, /Pause/i);
+  const delay = a.tick();
+  assert.ok(Math.abs(delay * replayEnd(a) - 20000) < 100, "playback fast-forwards the whole recording in about 20 s");
+  const pausedAt = replayPosition(a);
+  assert.ok(pausedAt > 1);
+  a.pick("e38");
+  await a.settle();
+  assert.equal(a.timers.size, 0);
+  assert.equal(replayPosition(a), 0);
+  a.pick("e39");
+  await a.settle();
+  assert.equal(replayPosition(a), pausedAt);
+  assert.doesNotMatch(a.get("replayPlay").textContent, /Pause/i);
+  a.get("replayRestart").emit("click");
+  assert.equal(replayPosition(a), 0);
+  assert.deepEqual(a.requests.map(url => new URL(url, a.location).pathname),
+    ["/ewfc/replays/e39.json", "/ewfc/replays/e38.json"]);
+  const scriptVersion = new URL(liveLabScript, a.location).searchParams.get("v");
+  assert.ok(a.requests.every(url => new URL(url, a.location).searchParams.get("v") === scriptVersion));
+  assert.equal(a.workers.length, 0);
+  assert.equal(a.scripts.length, 0);
+});
+
+test("scrubbing each recorded run to the end shows full results, and rewinding clears them", async () => {
+  const a = lab();
+  for (const id of replayIds) {
+    a.pick(id);
+    await a.settle();
+    assert.equal(replayPosition(a), 0);
+    assert.ok(replayValues(a).includes("—"), id + " does not show final metrics in the first frame");
+    if (id === "e39") {
+      let firstCount;
+      for (let position = 1; position < replayEnd(a) && !firstCount; position++) {
+        moveReplay(a, position);
+        firstCount = replayValues(a).find(value => /\/\s*100\b/.test(value));
+      }
+      assert.ok(firstCount, "the first recorded seed updates the chart with the actual 100-attempt denominator");
+      assert.doesNotMatch(a.get("replayResults").textContent, /\/\s*3,?000\b/);
+    }
+    moveReplay(a, replayEnd(a));
+    assert.ok(replayValues(a).every(value => value !== "—"), id + " has complete metrics at the end");
+    const text = a.get("replayResults").textContent;
+    if (id === "e39") {
+      for (const value of [56.7, 76.8, 84.8]) assert.ok(text.includes(value + "%"));
+      assert.match(text, /3,?000/);
+      assert.match(text, /9,?000 held-out attempts/);
+    } else if (id === "e38") {
+      assert.match(text, /96\.1%/);
+      assert.match(text, /100%/);
+      assert.match(text, /6,?000 held-out attempts/);
+      assert.match(text, /0\.904/);
+      assert.match(text, /0\.306/, "wall variety excludes groups with fewer than two solvable maps");
+      assert.match(text, /0\.450/);
+      assert.match(text, /report.{0,40}(?:machine|timing)|(?:machine|timing).{0,40}report/i);
+    } else {
+      assert.match(text, /14,?400 held-out attempts/);
+      const { conditions, runs } = recording(id);
+      const expected = conditions.map(condition => recordedE24Average(runs, condition).toFixed(3));
+      const shown = replayValues(a).map(value => value.match(/\b\d\.\d{3}\b/)?.[0]).filter(Boolean);
+      assert.deepEqual(shown.sort(), expected.sort(), "all 24 cells use the recorded scores");
+    }
+    moveReplay(a, 0);
+    assert.ok(replayValues(a).includes("—"), id + " clears cumulative metrics again");
+  }
+  assert.equal(a.workers.length, 0);
+});
+
+test("a failed static replay request can be retried without starting a worker", async () => {
+  let first = true;
+  const a = lab("#case=e39", { serve: url => {
+    if (first) {
+      first = false;
+      return { ok: false, status: 503 };
+    }
+    return serveLabJSON(url);
+  } });
+  await a.settle();
+  assert.equal(a.get("replayError").hidden, false);
+  assert.match(a.get("replayError").textContent, /503/);
+  assert.equal(a.get("replayPlay").disabled, false);
+  a.get("replayPlay").emit("click");
+  await a.settle();
+  assert.equal(a.requests.length, 2);
+  assert.equal(a.get("replayError").hidden, true);
+  assert.match(a.get("replayStatus").textContent, /Recorded replay/i);
+  a.pick("maze");
+  assert.equal(a.workers.length, 0);
+});
+
+test("a replay that finishes loading after a case switch does not replace the active recording", async () => {
+  let finishFirst;
+  const a = lab("#case=e39", { serve: url => url.pathname.endsWith("e39.json") ?
+    new Promise(resolve => { finishFirst = () => resolve(serveLabJSON(url)); }) : serveLabJSON(url) });
+  a.pick("e38");
+  await a.settle();
+  const before = a.get("replayScene").textContent + a.get("replayResults").textContent;
+  assert.ok(before);
+  finishFirst();
+  await a.settle();
+  assert.equal(a.buttons.e38.getAttribute("aria-current"), "true");
+  assert.equal(a.get("replayScene").textContent + a.get("replayResults").textContent, before);
+  assert.equal(a.workers.length, 0);
+});
+
+test("final replay metrics are derived from the loaded rows, not the paper's displayed totals", async () => {
+  const payload = recording("e39");
+  for (const row of payload.runs.filter(run => run.condition === "single")) {
+    row.connected = 42;
+    row.path16 = 12;
+  }
+  const a = lab("#case=e39", { serve: () => ({ ok: true, json: async () => payload }) });
+  await a.settle();
+  moveReplay(a, replayEnd(a));
+  assert.ok(replayValues(a).some(value => /42%.*1,?260/.test(value)));
+  assert.ok(!replayValues(a).some(value => value.includes("56.7%")));
+});
+
+test("a failed recorded Zelda attempt replaces the previous placement maps with an explicit failure", async () => {
+  const payload = recording("e38");
+  const uniform = payload.runs[0];
+  const sample = uniform.samples[1];
+  uniform.samples[1] = { at: sample.at, seed: sample.seed, score: 0, status: "contradiction" };
+  const a = lab("#case=e38", { serve: () => ({ ok: true, json: async () => payload }) });
+  await a.settle();
+  const lane = () => descend(a.get("replayScene")).find(node => node.classList.contains("replay-lane"));
+  const labels = () => descend(lane()).filter(node => node.tagName === "CANVAS").map(node => node.getAttribute("aria-label"));
+  const showAttempt = number => {
+    for (let i = 0; i <= replayEnd(a); i++) {
+      moveReplay(a, i);
+      if (a.get("replayScene").textContent.includes("Held-out attempt " + number + " /")) return;
+    }
+    assert.fail("No recorded validation frame for attempt " + number);
+  };
+  showAttempt(uniform.samples[0].at);
+  assert.deepEqual(labels(), ["Selected input", "WFC terrain", "After placement"]);
+  showAttempt(sample.at);
+  assert.ok(lane().textContent.includes("Seed " + sample.seed + " · WFC contradiction"));
+  assert.match(lane().textContent, /No map generated/);
+  assert.deepEqual(labels(), ["Selected input"]);
 });
 
 test("the lab loads reference data lazily and retries a failed request", async () => {
@@ -465,30 +773,34 @@ test("the lab loads reference data lazily and retries a failed request", async (
   a.scripts[1].onload();
   assert.equal(await second, a.run("REF"));
   assert.equal(a.run("loadReference()"), second);
-  const note = periodic => a.run(`evaluationNote({
-    params: { domain: "maze", evaluation: "racing" }, symmetry: 8, input_periodic: ${periodic}
-  })`);
-  assert.match(note(true), /In E27/);
-  assert.doesNotMatch(note(false), /In E27/);
 });
 
-test("the lab draws a landscape reference map only for a different input", () => {
-  const a = lab();
-  const result = a.run(`(() => {
-    const entry = { top: [0.75, 0.7], count: 65536, best: { genotype: "0000000000000000", mean: 0.75 } };
-    REF = { landscape: { "maze/8/wrap": entry } };
-    const context = { params: { domain: "maze" }, symmetry: 8, input_periodic: true };
-    let drawn = 0;
-    drawGrid = () => drawn++;
-    const best = landscapeNode(context, 0.75, { genotype: genotypeGrid(entry.best.genotype) });
-    const afterBest = drawn;
-    const other = landscapeNode(context, 0.7, { genotype: genotypeGrid("1111111111111111") });
-    return { afterBest, drawn, bestChildren: best.children.length, otherChildren: other.children.length };
-  })()`);
-  assert.equal(result.afterBest, 0);
-  assert.equal(result.drawn, 1);
-  assert.equal(result.bestChildren, 1);
-  assert.equal(result.otherChildren, 2);
+test("Best so far keeps scores and held-out summaries without a Details disclosure", async () => {
+  const a = await launchPopulationRun();
+  const cards = a.get("bests");
+  for (let g = 0; g < 100; g++) {
+    for (const worker of a.workers) {
+      const base = worker.request.method === "ea" ? 0.6 : 0.4;
+      worker.send({ type: "generation", generation: populationFrame(g, { base, bestIndex: 0, tile: 1 }) });
+    }
+  }
+  a.flush();
+  a.get("end").emit("click");
+  a.flush();
+  for (const worker of a.workers) {
+    const mean = worker.request.method === "ea" ? 0.65 : 0.45;
+    worker.send({ type: "result", run: { final: {
+      mean, scores: Array(30).fill(mean), qualifications: { connected: 19, path_32: 2 },
+    } } });
+  }
+  await a.settle();
+  const score = card => card.children[1].children.find(child => child.className === "score").textContent;
+  assert.deepEqual(cards.children.map(score), ["0.690", "0.490"]);
+  assert.match(cards.children[0].textContent, /Held-out 0\.650/);
+  assert.match(cards.children[1].textContent, /Held-out 0\.450/);
+  for (const card of cards.children) assert.match(card.textContent, /19\/30 connected.*2\/30 path ≥32/);
+  const descendants = node => node.children.flatMap(child => [child, ...descendants(child)]);
+  assert.ok(!descendants(cards).some(node => node.tagName === "DETAILS" || node.tagName === "SUMMARY"));
 });
 
 test("the lab chart scales scores without a presentation script", () => {
@@ -500,4 +812,76 @@ test("the lab chart scales scores without a presentation script", () => {
   const narrow = range([0.66, 0.69]);
   assert.deepEqual([narrow.lo, narrow.hi], [0.5, 0.8]);
   assert.deepEqual(narrow.ticks.map(tick => Math.round(10 * tick)), [5, 6, 7, 8]);
+});
+
+test("the live charts automatically draw matching reference curves without extra run series", () => {
+  const a = lab();
+  Object.assign(a.get("chart"), { clientWidth: 640, clientHeight: 150 });
+  a.run(`const self = window; ${reference}`);
+  const [maze, zelda, cancelled] = JSON.parse(a.run(`JSON.stringify((() => {
+    REF = window.EWFC_REFERENCE;
+    const draw = (domain, cancelled = false) => {
+      const run = { params: { domain, seed: 25, generations: 100 }, symmetry: 8, input_periodic: true,
+        generations: [{ record: { best_so_far: 0.75, best: 0.95, mean: 0.5 } }] };
+      state.runs = { ea: run };
+      state.total = 100;
+      state.reference = referenceFor(run, cancelled);
+      const series = [];
+      chartLine = (_ctx, values, _sx, _sy, color) => series.push([values.length, color]);
+      renderChart();
+      return { series, legend: $("chartLegend").innerHTML };
+    };
+    return [draw("maze"), draw("zelda"), draw("maze", true)];
+  })())`));
+  const palette = JSON.parse(a.run("JSON.stringify(palette)"));
+  for (const chart of [maze, zelda]) {
+    assert.deepEqual(chart.series, [[100, palette.ea], [100, palette.ea], [1, palette["run-ea"]]]);
+    assert.match(chart.legend, /seed 25 · best so far<\/span><button[^>]*data-series="run:ea"[^>]*>.*<\/span>EA<\/button>/);
+    assert.match(chart.legend, /30 runs median · 25–75%<\/span><button[^>]*data-series="band:ea"[^>]*>.*<\/span>EA<\/button>/);
+  }
+  assert.match(maze.legend, /Paper · Fig\. 2/);
+  assert.match(zelda.legend, /Paper · Fig\. 3/);
+  assert.deepEqual(cancelled.series, [[1, palette["run-ea"]]]);
+  assert.doesNotMatch(cancelled.legend, /30 runs|Paper/);
+});
+
+test("legend buttons hide and show single chart series", () => {
+  const a = lab();
+  Object.assign(a.get("chart"), { clientWidth: 640, clientHeight: 150 });
+  a.run(`const self = window; ${reference}`);
+  const steps = JSON.parse(a.run(`JSON.stringify((() => {
+    REF = window.EWFC_REFERENCE;
+    const run = method => ({ params: { domain: "maze", seed: 25, generations: 100 }, symmetry: 8, input_periodic: true,
+      generations: [{ record: { best_so_far: 0.75, best: 0.95, mean: 0.5 } }] });
+    state.runs = { ea: run("ea"), random: run("random") };
+    state.total = 100;
+    state.reference = referenceFor(state.runs.ea);
+    let series;
+    chartLine = (_ctx, values) => series.push(values.length);
+    const draw = key => {
+      series = [];
+      if (key) toggleSeries(key);
+      else renderChart();
+      return { series, legend: $("chartLegend").innerHTML };
+    };
+    return [draw(), draw("band:ea"), draw("run:random"), draw("band:ea")];
+  })())`));
+  assert.deepEqual(steps.map(step => step.series), [
+    [100, 100, 100, 100, 1, 1], [100, 100, 100, 1, 1], [100, 100, 100, 1], [100, 100, 100, 100, 1]]);
+  assert.match(steps[1].legend, /data-series="band:ea" aria-pressed="false"/);
+  assert.match(steps[3].legend, /data-series="band:ea" aria-pressed="true"/);
+  assert.match(steps[3].legend, /data-series="run:random" aria-pressed="false"/);
+});
+
+test("the chart labels the first and last generations at their zero-based data positions", () => {
+  const a = lab();
+  const result = JSON.parse(a.run(`JSON.stringify((() => {
+    const axes = chartFrame(640, 170, 100, { lo: 0, hi: 1, ticks: [] });
+    const labels = [], ctx = { fillText: (value, x) => labels.push([String(value), x]) };
+    drawChartBackground(ctx, 640, 170, 100, axes, null, null);
+    return { labels, firstX: axes.sx(0), lastX: axes.sx(99) };
+  })())`));
+  const ticks = result.labels.filter(([text]) => /^\d+$/.test(text));
+  assert.deepEqual(ticks[0], ["1", result.firstX]);
+  assert.deepEqual(ticks.at(-1), ["100", result.lastX]);
 });

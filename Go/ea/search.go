@@ -67,10 +67,9 @@ type Config struct {
 	// Repeats is Python's SearchConfig.repeats: evaluations averaged per individual and generation
 	// (the paper's future work). 0 and 1 both mean one evaluation, so configs decoded from
 	// single-evaluation Python records, which omit the field, run as recorded.
-	Repeats           int          `json:"repeats,omitempty"`
-	LockedTiles       []LockedTile `json:"locked_tiles,omitempty"`
-	MutationCountRule string       `json:"mutation_count_rule,omitempty"`
-	PAdaptationRule   string       `json:"p_adaptation_rule,omitempty"`
+	Repeats           int    `json:"repeats,omitempty"`
+	MutationCountRule string `json:"mutation_count_rule,omitempty"`
+	PAdaptationRule   string `json:"p_adaptation_rule,omitempty"`
 	// E42 implementation variants (Python's SearchConfig fields); the zero values are the reproduction's choices.
 	CacheUnchanged        bool   `json:"cache_unchanged,omitempty"`        // children identical to their parent reuse its evaluation
 	TournamentReplacement bool   `json:"tournament_replacement,omitempty"` // tournament entrants drawn with replacement
@@ -257,19 +256,8 @@ func tournamentDraw(fitness []float64, size int, replacement bool, rng *numpy.Ge
 }
 
 func mutate(g []int, count int, p float64, d searchDomain, rng *numpy.Generator) []int {
-	return mutatePositions(g, count, p, d, rng, nil)
-}
-
-func mutatePositions(g []int, count int, p float64, d searchDomain, rng *numpy.Generator, free []int) []int {
 	g = slices.Clone(g)
-	n := len(g)
-	if free != nil {
-		n = len(free)
-	}
-	for _, pos := range rng.Choice(n, count) {
-		if free != nil {
-			pos = free[pos]
-		}
+	for _, pos := range rng.Choice(len(g), count) {
 		if rng.Float64() < p {
 			g[pos] = pick(d, rng)
 		}
@@ -447,17 +435,8 @@ func runSearch(method string, d searchDomain, seed uint64, c Config, observe fun
 	if method == "ea" && d.Cells < c.MaxMutations {
 		return searchResult{}, fmt.Errorf("max_mutations %d exceeds the %d genotype cells", c.MaxMutations, d.Cells)
 	}
-	free, err := unlockedPositions(c.LockedTiles, d.Tiles)
-	if err != nil {
-		return searchResult{}, err
-	}
 	rng := numpy.NewGenerator(seed)
-	newPopulation := func() [][]int {
-		population := randomPopulation(d, c.Population, rng)
-		applyLocks(population, c.LockedTiles)
-		return population
-	}
-	population := newPopulation()
+	population := randomPopulation(d, c.Population, rng)
 	randomOrigins := func() []Origin {
 		origins := make([]Origin, c.Population)
 		for k := range origins {
@@ -504,9 +483,6 @@ func runSearch(method string, d searchDomain, seed uint64, c Config, observe fun
 		count := 0
 		if method == "ea" {
 			count = mutationCount(std, c)
-			if free != nil {
-				count = min(count, len(free))
-			}
 			mutationP := p
 			record.MutationP, record.Mutations = &mutationP, &count
 		}
@@ -518,7 +494,7 @@ func runSearch(method string, d searchDomain, seed uint64, c Config, observe fun
 			break
 		}
 		if method == "random" {
-			population, cached = newPopulation(), nil
+			population, cached = randomPopulation(d, c.Population, rng), nil
 			if c.RandomKeepBest == RandomKeepCached || c.RandomKeepBest == RandomKeepReevaluate {
 				last := len(population) - 1 // the last fresh input gives way to the best so far
 				population[last] = slices.Clone(best.Genotype)
@@ -534,7 +510,7 @@ func runSearch(method string, d searchDomain, seed uint64, c Config, observe fun
 		childOrigins := make([]Origin, 0, c.Population)
 		for range c.Population / 2 {
 			j := tournamentDraw(fitness, c.Tournament, c.TournamentReplacement, rng)
-			children = append(children, slices.Clone(population[j]), mutatePositions(population[j], count, p, d, rng, free))
+			children = append(children, slices.Clone(population[j]), mutate(population[j], count, p, d, rng))
 			childOrigins = append(childOrigins, Origin{"copy", j}, Origin{"mutant", j})
 		}
 		if !slices.ContainsFunc(children, func(g []int) bool { return slices.Equal(g, population[i]) }) {

@@ -1,10 +1,12 @@
 "use strict";
 // Decode Go's JSON off the UI thread, then send each generation followed by the final run.
-importScripts("wasm_exec.js");
+const version = new URL(self.location.href).searchParams.get("v");
+const assetURL = name => version ? `${name}?v=${encodeURIComponent(version)}` : name;
 
 (async () => {
+  importScripts(assetURL("wasm_exec.js"));
   const go = new Go();
-  const response = await fetch("ewfc.wasm");
+  const response = await fetch(assetURL("ewfc.wasm"));
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   let result;
   if (WebAssembly.instantiateStreaming && response.headers.get("content-type") === "application/wasm") {

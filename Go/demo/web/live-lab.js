@@ -3,6 +3,9 @@
 // ---------- Live lab search workers ----------
 // Each search runs in its own worker.js, so EA and random search compute in parallel while the page stays
 // responsive. Workers stream every generation as it is recorded; cancelling terminates them.
+// Use the page script's version for the Worker as well, so a new message format cannot hit a cached old Worker.
+const scriptVersion = document.currentScript && new URL(document.currentScript.src).searchParams.get("v");
+const workerURL = scriptVersion ? `worker.js?v=${encodeURIComponent(scriptVersion)}` : "worker.js";
 const pool = [];
 let runToken = 0;
 const cancelledError = () => Object.assign(new Error("Cancelled"), { cancelled: true });
@@ -18,7 +21,7 @@ function releaseWorker(k, slot, error) {
 
 function workerFor(k) {
   if (pool[k]) return pool[k];
-  const slot = { worker: new Worker("worker.js"), job: null, loaded: false };
+  const slot = { worker: new Worker(workerURL), job: null, loaded: false };
   slot.ready = new Promise((resolve, reject) => {
     slot.rejectReady = reject;
     slot.worker.onmessage = ({ data }) => {
@@ -66,70 +69,40 @@ function cancelSearch() {
 const $ = id => document.getElementById(id);
 const SPEEDS = [2000, 1200, 700, 400, 200, 80, 20]; // ms per generation; the slider starts at 0.2 s
 const LABELS = { ea: "Evolutionary search", random: "Random search" };
-const TIE = 0.0005; // the experiments' tie tolerance for percentiles
 let REF = null, referenceLoad = null;
 // runs[m].generations grow while the workers stream; total may shrink on cancel.
 const emptyRun = () => ({ runs: {}, domain: "maze", gen: 0, total: 0, timer: null, views: null,
   reference: null, params: null, pending: null, cancelled: false, running: false });
-let state = emptyRun(), draftTarget = null;
-let addressOnRun = false;
-const drafts = { maze: new Map(), zelda: new Map() };
-const choices = { method: "both", generations: "100", pipeline: "standard" };
+let state = emptyRun(), draftTarget = null, activeCase = null;
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
 const fmt = x => (Math.abs(x) < 0.0005 ? 0 : x).toFixed(3); // no "-0.000"
-// Ways to spend a search's 1,000 WFC calls (E13, E15, E27); params are sent to Go as given.
-const EVALUATIONS = {
-  single: { gens: null, params: {} },
-  repeat10: { gens: 10, params: { evaluation: "repeat", repeats: 10 } },
-  racing: { gens: 50, params: { evaluation: "racing" } },
-};
-const DOMAINS = ["maze", "zelda"], METHODS = ["both", "ea", "random"];
-const WFC_SETTINGS = ["8/wrap", "8/open", "1/wrap", "1/open"], PIPELINES = ["standard", "repair", "placement"];
-const DEFAULT_SETTINGS = Object.freeze({ domain: "maze", method: "both", setting: "8/wrap", seed: 0,
-  generations: 100, pipeline: "standard", evaluation: "single" });
-const preset = params => Object.freeze({ ...DEFAULT_SETTINGS, seed: 25, ...params });
-const PRESETS = {
-  maze: preset({}),
-  zelda: preset({ domain: "zelda", seed: 7 }),
-  racing: preset({ method: "ea", seed: 29, evaluation: "racing", generations: 50 }),
-  "zelda-placement": preset({ domain: "zelda", method: "ea", seed: 7, pipeline: "placement" }),
-};
+const LIVE_METHODS = ["ea", "random"], LIVE_GENERATIONS = 100;
+const CASES = Object.freeze({
+  maze: { title: "Maze · EA vs. Random", domain: "maze" },
+  zelda: { title: "Zelda · EA vs. Random", domain: "zelda" },
+  e39: { report: "Table 1 · E39", title: "Maze re-evaluation",
+    intro: "See how single evaluation, fixed five, and racing spend the same WFC budget, then test their selected inputs on new seeds." },
+  e38: { report: "Table 2 · E38", title: "Zelda with placement",
+    intro: "Compare a random input with an EA-selected input, then watch WFC and entity placement build Zelda levels." },
+  e24: { report: "Table 3 · E24", title: "Search representation",
+    intro: "Compare how four algorithms search direct maps and WFC inputs for Maze and Zelda." },
+});
+const DEFAULT_SEEDS = Object.freeze({ maze: 25, zelda: 7 });
+const seeds = { ...DEFAULT_SEEDS };
 const maxSeed = Number.MAX_SAFE_INTEGER;
 const decimal = (value, min, max) => {
   const n = /^\d+$/.test(value) ? Number(value) : NaN;
   return Number.isSafeInteger(n) && n >= min && n <= max ? n : null;
 };
-const tilesFor = (domain, pipeline) => domain === "maze" ? [0, 1] :
-  pipeline === "placement" ? [0, 1, 5, 6, 7] : [0, 1, 2, 3, 4, 5, 6, 7];
-const orderedLocks = entries => [...entries].sort(([a], [b]) => a - b)
-  .map(([i, tile]) => ({ row: Math.floor(i / 4), col: i % 4, tile }));
-const modeOf = run => ({ racing: "racing", repeat: "repeat10" })[run.params.evaluation] || "single";
 const settingKeyOf = run => `${run.params.domain}/${run.symmetry}/${run.input_periodic ? "wrap" : "open"}`;
 const methods = () => Object.keys(state.runs);
 const lastGen = () => state.total - 1;
+const generationNumber = index => index + 1; // Display only; run records and links use zero-based indices.
 const available = () => methods().length ? Math.min(...methods().map(m => state.runs[m].generations.length)) : 0;
 const complete = () => methods().length > 0 && methods().every(m => state.runs[m].final);
-const mean = values => values.reduce((s, v) => s + v, 0) / values.length;
-const median = values => {
-  const s = [...values].sort((a, b) => a - b), m = s.length >> 1;
-  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
-};
-function percentile(values, x) { // mid-rank percentile of x among values, as in the experiments
-  let below = 0, ties = 0;
-  for (const v of values) {
-    if (v < x - TIE) below++;
-    else if (Math.abs(v - x) <= TIE) ties++;
-  }
-  return 100 * (below + ties / 2) / values.length;
-}
-const ordinal = p => {
-  const n = Math.round(p), v = n % 100, s = ["th", "st", "nd", "rd"];
-  return n + (s[(v - 20) % 10] || s[v] || s[0]);
-};
-
 // Colors are read from the CSS variables once per theme, not once per tile.
-const COLOR_NAMES = ["bg", "card", "text", "muted", "border", "ea", "random", "best-ring", "wall", "floor", "zelda-wall",
+const COLOR_NAMES = ["bg", "card", "text", "muted", "border", "ea", "random", "run-ea", "run-random", "best-ring", "wall", "floor", "zelda-wall",
   "zelda-floor", "player", "key", "door", "bat", "scorpion", "spider", "fail", "edit"];
 let palette = {};
 function refreshPalette() {
@@ -269,84 +242,6 @@ function el(tag, className = "", text = "") {
   return node;
 }
 
-function zeldaFacts(level) {
-  if (!level) return "WFC failed";
-  const count = t => level.flat().filter(v => v === t).length;
-  const enemies = count(5) + count(6) + count(7);
-  return `${count(2)} player · ${count(3)} key · ${count(4)} door · ${enemies} enemies`;
-}
-
-// ---------- input locks ----------
-const lockButtons = Array.from({ length: 16 }, (_, i) => {
-  const button = document.createElement("button");
-  button.type = "button";
-  button.addEventListener("click", () => {
-    const draft = drafts[$("domain").value], selected = $("lockTile").value;
-    if (selected === "unlock") draft.delete(i);
-    else draft.set(i, Number(selected));
-    editedDraft();
-    renderLockGrid();
-  });
-  return button;
-});
-$("lockGrid").append(...lockButtons);
-
-function tileName(domain, tile) {
-  return domain === "maze" ? ["wall", "floor"][tile] : ZELDA_TILES[tile][0];
-}
-
-function renderLockGrid() {
-  const domain = $("domain").value, saved = drafts[domain], allowed = allowedTiles(domain);
-  const racing = $("evaluation").value === "racing";
-  const locks = new Map([...saved].filter(([, tile]) => !racing && allowed.includes(tile)));
-  lockButtons.forEach((button, i) => {
-    const locked = locks.has(i), tile = locks.get(i);
-    button.setAttribute("aria-pressed", locked);
-    button.setAttribute("aria-label", `Row ${Math.floor(i / 4) + 1}, column ${i % 4 + 1}: ` +
-      (locked ? `locked ${tileName(domain, tile)}` : "unlocked"));
-    button.disabled = racing;
-    button.replaceChildren();
-    if (locked) {
-      const c = newCanvas(1);
-      drawGrid(c, [[tile]], domain, 28);
-      button.append(c);
-    }
-  });
-  $("clearLocks").disabled = racing || saved.size === 0;
-  $("lockStatus").textContent = racing ? "Racing does not use locks." :
-    `${locks.size} of 16 input cells locked.` + (saved.size > locks.size ? " Other locks are retained for compatible pipelines." : "");
-}
-
-function allowedTiles(domain) {
-  return tilesFor(domain, $("pipeline").value);
-}
-
-function configuredGenerations(evaluation) {
-  return EVALUATIONS[evaluation].gens ?? decimal(choices.generations, 1, 500);
-}
-
-// Racing is EA-only without locks; fixed-budget modes fix the generation count; only single evaluation
-// supports Zelda's processing pipelines.
-function syncControls() {
-  const mode = $("evaluation").value, fixed = EVALUATIONS[mode].gens, gens = $("generations");
-  gens.value = fixed ?? choices.generations;
-  gens.disabled = fixed != null;
-  $("method").value = mode === "racing" ? "ea" : choices.method;
-  $("method").disabled = mode === "racing";
-  $("pipeline").value = mode === "single" ? choices.pipeline : "standard";
-  $("pipeline").disabled = mode !== "single";
-  $("lockTile").disabled = mode === "racing";
-  updatePalette();
-}
-
-function updatePalette() {
-  const domain = $("domain").value, select = $("lockTile"), previous = select.value, allowed = allowedTiles(domain);
-  $("pipelineSetting").hidden = domain !== "zelda";
-  select.replaceChildren(...allowed.map(tile => new Option(tileName(domain, tile), tile)), new Option("Unlock cell", "unlock"));
-  if (previous === "unlock" || (previous !== "" && allowed.includes(Number(previous)))) select.value = previous;
-  renderLockGrid();
-}
-
 // ---------- reference data ----------
 function loadReference() {
   referenceLoad ??= new Promise(resolve => {
@@ -363,63 +258,38 @@ function loadReference() {
   return referenceLoad;
 }
 
-// Our 30 runs and the paper's curve describe the standard 100-generation search without locks.
+// Our 30 runs and the paper's curve describe the standard 100-generation search.
 function referenceFor(run, cancelled = false) {
-  const p = run.params, standard = !p.pipeline || p.pipeline === "standard";
-  if (cancelled) return { why: "Incomplete run. Endpoint and held-out comparisons need a completed run." };
-  if (!REF) return { why: "Reference data (reference.js) is missing; see README." };
-  if (modeOf(run) !== "single") {
-    return { why: "Reference curves describe searches with one evaluation per input." };
-  }
-  if (!standard || (p.locked_tiles || []).length || p.generations !== 100) {
-    return { why: "Reference curves describe the standard 100-generation search without locks." };
-  }
-  return { setting: REF.settings[settingKeyOf(run)], paper: REF.paper[p.domain] };
+  const { domain, generations, pipeline, evaluation } = run.params;
+  if (cancelled || !REF || generations !== LIVE_GENERATIONS ||
+      (pipeline && pipeline !== "standard") || (evaluation && evaluation !== "single")) return {};
+  return { setting: REF.settings[settingKeyOf(run)], paper: REF.paper[domain] };
 }
 
 // ---------- views (built once per run, updated every generation) ----------
 const thumbnailCell = domain => domain === "maze" ? 5 : 3;
 
 function buildViews() {
-  const views = { bests: {}, comparisons: {}, population: {} };
+  const views = { bests: {}, population: {} };
   const size = state.runs[methods()[0]].level_size;
   $("bests").replaceChildren(...methods().map(m => {
-    const card = el("article", "best-card"), heading = el("div", "best-heading"), title = el("h3");
-    const racing = modeOf(state.runs[m]) === "racing";
-    title.innerHTML = `<span class="swatch" style="background:var(--${m})"></span>${m === "ea" ? (racing ? "EA incumbent" : "EA best") : "Random"}`;
-    title.title = `${LABELS[m]}: ${racing ? "incumbent" : "best so far"}`;
+    const card = el("article", "best-card"), title = el("h3");
+    title.innerHTML = `<span class="swatch" style="background:var(--run-${m})"></span>${m === "ea" ? "Evolutionary" : "Random"}`;
+    title.title = `${LABELS[m]}: best so far`;
     const pipe = el("div", "pipeline"), input = newCanvas(4), level = newCanvas(size), arrow = el("div", "arrow");
-    arrow.textContent = "→";
+    arrow.textContent = "↓";
     arrow.title = "WFC generation";
     input.title = "Selected 4×4 input";
     level.title = "Output from the selected input";
-    pipe.append(input, arrow, level);
-    const details = el("details", "result-details");
-    const v = { input, level, score: el("span", "score"), facts: el("p", "facts"), ref: el("p", "facts ref"),
-      final: el("div", "final"), finalDetails: el("div", "final-details"), finalAt: null };
-    heading.append(title, v.score);
-    details.append(el("summary", "", "Details"), v.facts, v.ref, v.finalDetails);
-    card.append(heading, pipe, v.final, details);
+    const v = { input, level, score: el("p", "score"), final: el("div", "final"), finalAt: null };
+    pipe.append(input, arrow, level, v.score);
+    card.append(title, pipe, v.final);
     views.bests[m] = v;
-    return card;
-  }));
-  $("comparisons").replaceChildren(...methods().map(m => {
-    const card = el("article", "comparison-card"), maps = el("div", "comparison-maps");
-    const v = { card, title: el("h3"), info: el("p", "comparison-info facts"), figures: [] };
-    for (let k = 0; k < 2; k++) {
-      const figure = el("figure"), caption = el("figcaption"), canvas = newCanvas(size), status = el("p", "facts");
-      canvas.setAttribute("role", "img");
-      figure.append(caption, canvas, status);
-      maps.append(figure);
-      v.figures.push({ caption, canvas, status });
-    }
-    card.append(v.title, maps, v.info);
-    views.comparisons[m] = v;
     return card;
   }));
   $("population").replaceChildren(...methods().map(m => {
     const group = el("section", `population-group ${m}`), heading = el("div", "pop-heading");
-    const title = el("h3", "", LABELS[m]), stats = el("span", "facts"), grid = el("div", "population-grid");
+    const title = el("h3", "", LABELS[m]), grid = el("div", "population-grid");
     const individuals = state.runs[m].generations[0].individuals.map(() => {
       const card = el("div", "indiv"), head = el("div", "indiv-heading"), number = el("b"), badge = el("span", "badge");
       const row = el("div", "row"), inputBlock = el("div", "mini-input"), input = newCanvas(4), level = newCanvas(size);
@@ -432,10 +302,10 @@ function buildViews() {
       card.append(head, row);
       return { card, number, badge, input, level, fit, samples };
     });
-    heading.append(title, stats);
+    heading.append(title);
     grid.replaceChildren(...individuals.map(v => v.card));
     group.append(heading, grid);
-    views.population[m] = { group, stats, individuals };
+    views.population[m] = { group, individuals };
     return group;
   }));
   state.views = views;
@@ -443,168 +313,62 @@ function buildViews() {
 
 // ---------- best-so-far cards ----------
 function renderBests() {
-  const outputCell = state.domain === "maze" ? 6 : 3, ref = state.reference, end = state.gen === lastGen();
+  const outputCell = state.domain === "maze" ? 6 : 3, end = state.gen === lastGen();
   for (const m of methods()) {
-    const v = state.views.bests[m], run = state.runs[m], g = run.generations[state.gen], b = g.best_so_far;
+    const v = state.views.bests[m], run = state.runs[m], b = run.generations[state.gen].best_so_far;
     drawGrid(v.input, b.genotype, state.domain, 7);
     drawGrid(v.level, b.level, state.domain, outputCell);
     v.score.textContent = fmt(b.fitness);
     v.score.title = "Search score";
-    const mode = modeOf(run), winner = g.individuals[g.best_index];
-    v.facts.textContent = (mode === "racing"
-      ? `incumbent since generation ${b.generation} · mean of ${winner.samples} WFC generations this generation`
-      : `found in generation ${b.generation}` + (mode === "repeat10" ? " · mean of 10 WFC generations" : "")) +
-      (state.domain === "zelda" ? ` · ${zeldaFacts(b.level)}` : "") +
-      (b.entity == null ? "" : ` · Rentity ${fmt(b.entity)}, Rplay ${fmt(b.play)}`) +
-      ` · this generation's best ${fmt(g.record.best)}, mean ${fmt(g.record.mean)}`;
-    if (ref.setting) {
-      const ours = ref.setting[m];
-      v.ref.textContent = end
-        ? `Endpoint: ${ordinal(percentile(ours.terminal, b.fitness))} percentile of our 30 runs (median ${fmt(median(ours.terminal))}) · ` +
-          `paper ${fmt(ref.paper[m][99])}` + (run.params.seed < 30 ? ` · seed ${run.params.seed} is one of these runs` : "")
-        : `Our 30 runs at this generation: median ${fmt(ours.median[state.gen])} · paper ${fmt(ref.paper[m][state.gen])}`;
-    } else {
-      const strat = strategyRef(m);
-      v.ref.textContent = strat && end ? `Search estimate: ${ordinal(percentile(strat.search, b.fitness))} percentile of ${strat.label} ` +
-        `(median ${fmt(median(strat.search))})` + (run.params.seed < 30 ? ` · seed ${run.params.seed} is one of these runs` : "") : "";
-    }
-    v.ref.hidden = !v.ref.textContent;
     const at = !end ? "early" : state.cancelled ? "cancelled" : run.final ? "end" : "wait";
     if (v.finalAt !== at) {
-      const { summary, details } = finalCheck(m, b, at);
-      v.final.replaceChildren(...summary);
-      v.finalDetails.replaceChildren(...details);
+      v.final.replaceChildren(...finalSummary(run.final, at));
       v.finalAt = at;
     }
   }
 }
 
-// The search score is one noisy WFC generation; the final check regenerates the final elite on the held-out
-// WFC seeds 30-59 (computed in Go, never used to reselect).
-function finalCheck(m, best, at) {
-  if (at === "early") return { summary: [], details: [] };
-  if (at === "wait") {
-    return { summary: [el("p", "muted", "Checking on new seeds…")], details: [] };
-  }
-  if (at === "cancelled") return { summary: [el("p", "muted", "Final check not run")], details: [] };
-  const f = state.runs[m].final, ours = state.reference.setting && state.reference.setting[m];
-  const attempts = f.scores.length, q = f.qualifications;
-  const summary = [el("p", "final-label", `Held-out mean ${fmt(f.mean)}`),
-    el("p", "facts", state.domain === "maze"
-      ? `${q.connected}/${attempts} connected · ${q.path_32}/${attempts} connected with path ≥32`
-      : `${q.solvable}/${attempts} statically solvable`)];
-  const details = [el("p", "facts", `New seeds 30 to 59 · search score minus held-out mean ${fmt(best.fitness - f.mean)} · standard deviation ${fmt(f.std)}` +
-    (f.success_rate < 1 ? ` · ${Math.round((1 - f.success_rate) * attempts)} of ${attempts} WFC runs failed` : "") + ".")];
-  const strat = strategyRef(m);
-  if (ours) {
-    details.push(el("p", "facts", `${ordinal(percentile(ours.heldout, f.mean))} percentile of our 30 elites (mean ${fmt(mean(ours.heldout))}).`));
-  } else if (strat) {
-    details.push(el("p", "facts", `${ordinal(percentile(strat.heldout, f.mean))} percentile of ${strat.label} (mean ${fmt(mean(strat.heldout))}).`));
-  }
-  const land = landscapeNode(state.runs[m], f.mean, best);
-  if (land) details.push(land);
-  const strip = document.createElement("canvas"), w = 240, h = 34, ctx = sizeCanvas(strip, w, h);
-  const bw = w / f.scores.length, lo = Math.min(0, ...f.scores), hi = Math.max(1, ...f.scores);
-  const y = score => h - 1 - (score - lo) * (h - 2) / (hi - lo);
-  ctx.fillStyle = palette[m];
-  f.scores.forEach((v, i) => ctx.fillRect(i * bw + 1, Math.min(y(0), y(v)), bw - 2, Math.max(1, Math.abs(y(0) - y(v)))));
-  strip.title = "Score on each held-out WFC seed 30-59";
-  details.push(strip);
-  return { summary, details };
-}
-
-// E27's 30 EA runs for a repeated or racing search with the same setting and budget, or null.
-function strategyRef(m) {
-  const run = state.runs[m], mode = modeOf(run), s = REF?.strategies[settingKeyOf(run)];
-  if (mode === "single" || m !== "ea" || !s || run.params.generations !== EVALUATIONS[mode].gens ||
-    (run.params.locked_tiles || []).length) return null;
-  return { ...s[mode], label: `our 30 EA runs with ${mode === "racing" ? "racing" : "10 evaluations per input"} (E27)` };
-}
-
-const genotypeGrid = bits => [0, 1, 2, 3].map(r => [...bits.slice(4 * r, 4 * r + 4)].map(Number));
-
-// Where a Maze elite's held-out quality ranks among all 65,536 inputs with the same WFC setting: exact within
-// the stored top 1,000 and ties at the cutoff, otherwise from the 0.1% quantiles.
-function landscapeNode(run, value, best) {
-  const L = REF?.landscape[settingKeyOf(run)];
-  if (!L) return null;
-  const top = L.top, eps = 5e-7;
-  let where;
-  if (value >= top[top.length - 1] - eps) {
-    const better = top.filter(v => v > value + eps).length, ties = top.filter(v => Math.abs(v - value) <= eps).length;
-    where = `rank ${ties > 1 ? `${better + 1}–${better + ties}` : better + 1} (top ${(100 * (better + 1) / L.count).toFixed(2)}%)`;
-  } else {
-    const q = L.quantiles, n = q.length - 1;
-    let i = 0;
-    while (i < n - 1 && q[i + 1] <= value) i++;
-    const below = (i + Math.max(0, Math.min(1, (value - q[i]) / ((q[i + 1] - q[i]) || 1)))) / n;
-    where = `top ${Math.max(0.1, 100 * (1 - below)).toFixed(1)}%`;
-  }
-  const isBest = best.genotype.flat().join("") === L.best.genotype;
-  const node = el("div", "landscape");
-  node.append(el("p", "facts", `Among all ${L.count.toLocaleString()} Maze inputs with this setting: ${where}. ` +
-    (isBest ? "This is the best input." : `The best input (right) scores ${fmt(L.best.mean)}.`)));
-  if (!isBest) {
-    const canvas = newCanvas(4);
-    drawGrid(canvas, genotypeGrid(L.best.genotype), "maze", 7);
-    canvas.title = "The best of all 65,536 inputs on held-out seeds 30-59";
-    node.append(canvas);
-  }
-  return node;
-}
-
-// ---------- current generation's winner ----------
-const COMPARISON_STATUS = {
-  no_room: () => "No room for the required entities · 0 edits",
-  over_budget: c => `Repair exceeds the 32-cell cap${c.required_edits == null ? "" : ` (${c.required_edits} needed)`} · 0 edits`,
-  contradiction: () => "WFC contradiction",
-};
-
-function renderComparisons() {
-  const maze = state.domain === "maze";
-  let visible = false;
-  for (const m of methods()) {
-    const v = state.views.comparisons[m], run = state.runs[m], g = run.generations[state.gen], change = g.comparison;
-    const n = change.changed.length, pipeline = run.params.pipeline;
-    v.card.hidden = maze ? n === 0 : pipeline !== "repair" && pipeline !== "placement";
-    if (v.card.hidden) continue;
-    visible = true;
-    v.title.textContent = `${m === "ea" ? "EA" : "Random"} · #${g.best_index + 1}`;
-    const caption = maze ? "Carved" : pipeline === "repair" ? "Repaired" : "Placed";
-    [["WFC", change.original, change.before_qualified], [caption, change.processed, change.after_qualified]].forEach(([name, level, qualified], k) => {
-      const f = v.figures[k], result = qualified == null ? "No level" : maze ? (qualified ? "Connected" : "Split") :
-        (qualified ? "Solvable" : "Unsolvable");
-      f.caption.textContent = name;
-      f.canvas.setAttribute("aria-label", `${name}: ${result}`);
-      drawGrid(f.canvas, level, state.domain, thumbnailCell(state.domain), change.changed);
-      f.status.textContent = result;
-    });
-    const describe = COMPARISON_STATUS[change.status];
-    v.info.textContent = describe ? describe(change) : `${n} ${n === 1 ? "edit" : "edits"}`;
-    v.info.title = n ? "Edited cells are outlined on both maps." : "";
-    v.info.classList.toggle("edit-key", n > 0);
-  }
-  $("comparisonDetails").hidden = !visible;
+// The final check regenerates the search's final elite on held-out seeds 30–59 without reselecting it.
+function finalSummary(result, at) {
+  if (at === "early") return [];
+  if (at === "wait") return [el("p", "muted", "Checking on new seeds…")];
+  if (at === "cancelled") return [el("p", "muted", "Final check not run")];
+  const attempts = result.scores.length, q = result.qualifications;
+  const line = (className, text, title) => {
+    const p = el("p", className, text);
+    p.title = title;
+    return p;
+  };
+  return [
+    line("final-label", `Held-out ${fmt(result.mean)}`, "Mean score on new WFC seeds 30–59"),
+    ...(state.domain === "maze" ? [
+      line("facts", `${q.connected}/${attempts} connected`, "Levels that are one connected region"),
+      line("facts", `${q.path_32}/${attempts} path ≥32`, "Connected levels whose longest path is at least 32"),
+    ] : [line("facts", `${q.solvable}/${attempts} solvable`, "Statically solvable levels")]),
+  ];
 }
 
 // ---------- chart ----------
+// Three layers per method: this run in the run colors, and in the method colors the archived runs of the same setting
+// (median line, interquartile band) and the paper's figure (dashed). Each legend button hides or shows one series.
 const LINE_SAMPLES = {
   run: '<svg width="26" height="8" aria-hidden="true"><line x1="0" y1="4" x2="26" y2="4" stroke="currentColor" stroke-width="3"/></svg>',
-  median: '<svg width="26" height="10" aria-hidden="true"><rect x="0" y="1" width="26" height="8" fill="currentColor" opacity=".18"/><line x1="0" y1="5" x2="26" y2="5" stroke="currentColor" stroke-width="1.5"/></svg>',
+  band: '<svg width="26" height="10" aria-hidden="true"><rect x="0" y="1" width="26" height="8" fill="currentColor" opacity=".18"/><line x1="0" y1="5" x2="26" y2="5" stroke="currentColor" stroke-width="1.5"/></svg>',
   paper: '<svg width="26" height="8" aria-hidden="true"><line x1="0" y1="4" x2="26" y2="4" stroke="currentColor" stroke-width="2" stroke-dasharray="7 4"/></svg>',
-  best: '<svg width="26" height="8" aria-hidden="true"><line x1="0" y1="4" x2="26" y2="4" stroke="currentColor" stroke-width="1" opacity=".5"/></svg>',
-  mean: '<svg width="26" height="8" aria-hidden="true"><line x1="0" y1="4" x2="26" y2="4" stroke="currentColor" stroke-width="1" stroke-dasharray="2 3"/></svg>',
 };
+const hiddenSeries = new Set();
+const shown = (layer, m) => !hiddenSeries.has(`${layer}:${m}`);
+function toggleSeries(key) {
+  if (!hiddenSeries.delete(key)) hiddenSeries.add(key);
+  renderChart();
+}
 
 // The score axis fits everything plotted: every streamed generation of this run (not only those played so far,
 // so playback never moves the axis) and the visible reference layers.
-function chartValues(band, paper, gens) {
+function chartValues(band, paper) {
   const values = [];
   for (const m of methods()) {
-    for (const g of state.runs[m].generations) {
-      values.push(g.record.best_so_far);
-      if (gens) values.push(g.record.best, g.record.mean);
-    }
+    for (const g of state.runs[m].generations) values.push(g.record.best_so_far);
     if (band) values.push(...band[m].q25, ...band[m].q75);
     if (paper) values.push(...paper[m]);
   }
@@ -644,11 +408,12 @@ function drawChartBackground(ctx, w, h, n, axes, band, paper) {
   ctx.textAlign = "center";
   ctx.textBaseline = "top";
   const xstep = n > 200 ? 100 : n > 50 ? 20 : n > 12 ? 5 : 1;
-  for (let g = 0; g < n; g += xstep) ctx.fillText(g, sx(g), h - B + 6);
+  ctx.fillText(1, sx(0), h - B + 6);
+  for (let g = Math.max(2, xstep); g <= n; g += xstep) ctx.fillText(g, sx(g - 1), h - B + 6);
   ctx.fillText("generation", L + (w - L - R) / 2, h - 18);
   for (const m of methods()) {
     const color = palette[m];
-    if (band) {
+    if (band && shown("band", m)) {
       const { q25, q75, median } = band[m];
       ctx.globalAlpha = 0.16;
       ctx.fillStyle = color;
@@ -660,7 +425,7 @@ function drawChartBackground(ctx, w, h, n, axes, band, paper) {
       ctx.globalAlpha = 1;
       chartLine(ctx, median, sx, sy, color, 1.5, [], 0.85);
     }
-    if (paper) chartLine(ctx, paper[m], sx, sy, color, 2, [7, 4]);
+    if (paper && shown("paper", m)) chartLine(ctx, paper[m], sx, sy, color, 2, [7, 4]);
   }
 }
 
@@ -682,14 +447,14 @@ let chartCache, chartLegend = "";
 function renderChart() {
   const canvas = $("chart"), w = canvas.clientWidth, h = canvas.clientHeight, dpr = window.devicePixelRatio || 1;
   if (!w || !h) return;
-  const bw = Math.round(w * dpr), bh = Math.round(h * dpr), n = lastGen() + 1, ref = state.reference;
+  const bw = Math.round(w * dpr), bh = Math.round(h * dpr), n = state.total;
   if (canvas.width !== bw || canvas.height !== bh) {
     canvas.width = bw;
     canvas.height = bh;
   }
-  const band = $("showBand").checked && ref.setting, paper = $("showPaper").checked && ref.paper, gens = $("showGen").checked;
-  const range = scoreRange(chartValues(band, paper, gens));
-  const key = [w, h, dpr, n, range.lo, range.hi, methods().join("/")].join(":");
+  const { setting: band, paper } = state.reference;
+  const range = scoreRange(chartValues(band, paper));
+  const key = [w, h, dpr, n, range.lo, range.hi, methods().join("/"), [...hiddenSeries].join("/")].join(":");
   if (!chartCache || chartCache.key !== key || chartCache.band !== band || chartCache.paper !== paper || chartCache.palette !== palette) {
     if (chartBackground.width !== bw || chartBackground.height !== bh) {
       chartBackground.width = bw;
@@ -706,25 +471,33 @@ function renderChart() {
   ctx.clearRect(0, 0, w, h);
   ctx.drawImage(chartBackground, 0, 0, w, h);
   for (const m of methods()) {
-    const run = state.runs[m].generations.slice(0, state.gen + 1), color = palette[m];
-    if (gens) {
-      chartLine(ctx, run.map(g => g.record.mean), sx, sy, color, 1, [2, 3]);
-      chartLine(ctx, run.map(g => g.record.best), sx, sy, color, 1, [], 0.5);
-    }
-    chartLine(ctx, run.map(g => g.record.best_so_far), sx, sy, color, 3, []);
+    if (!shown("run", m)) continue;
+    const run = state.runs[m].generations.slice(0, state.gen + 1);
+    chartLine(ctx, run.map(g => g.record.best_so_far), sx, sy, palette[`run-${m}`], 3, []);
   }
   ctx.strokeStyle = palette.muted;
   ctx.setLineDash([2, 4]);
   ctx.beginPath(); ctx.moveTo(sx(state.gen), T); ctx.lineTo(sx(state.gen), h - B); ctx.stroke();
   ctx.setLineDash([]);
-  const item = (sample, text) => `<span>${sample}${text}</span>`;
-  const legend = methods().map(m =>
-    `<span title="${LABELS[m]}"><span class="swatch" style="background:var(--${m})"></span>${m === "ea" ? "EA" : "Random"}</span>`).join("") +
-    item(LINE_SAMPLES.run, methods().some(m => modeOf(state.runs[m]) === "racing") ? "Incumbent estimate" : "Best so far") +
-    (band ? item(LINE_SAMPLES.median, `${band.source} median and IQR`) : "") +
-    (paper ? item(LINE_SAMPLES.paper, "Paper") : "") +
-    (gens ? item(LINE_SAMPLES.best, "generation best") + item(LINE_SAMPLES.mean, "generation mean") : "");
+  const legend = legendHTML(band, paper);
   if (legend !== chartLegend) $("chartLegend").innerHTML = chartLegend = legend;
+}
+
+function legendHTML(band, paper) {
+  const { domain, seed } = state.runs[methods()[0]].params, name = m => (m === "ea" ? "EA" : "Random");
+  const item = (layer, m, color, label, title) =>
+    `<button type="button" class="legend-item" data-series="${layer}:${m}" aria-pressed="${shown(layer, m)}" title="${title}">` +
+    `<span style="color:var(--${color})">${LINE_SAMPLES[layer]}</span>${label}</button>`;
+  const group = (head, layer, color, label, title) => `<div class="legend-group"><span class="legend-head">${head}</span>` +
+    methods().map(m => item(layer, m, color(m), label(m), title(m))).join("") + "</div>";
+  const runs = band && REF.search_seeds[1] - REF.search_seeds[0] + 1;
+  return group(`seed ${seed} · best so far`, "run", m => `run-${m}`, name,
+      m => `Highest single-evaluation score of this ${LABELS[m].toLowerCase()} so far, drawn up to the current generation`) +
+    (band ? group(`${runs} runs median · 25–75%`, "band", m => m, name,
+      m => `${LABELS[m]} in ${band.source}: median best so far over ${runs} runs, band from the 25th to the 75th percentile`) : "") +
+    (paper ? group(`Paper · Fig. ${domain === "maze" ? 2 : 3}`, "paper", m => m, name,
+      m => `${LABELS[m]} curve read from the paper's figure (one run)`) : "") +
+    '<p class="legend-hint">Click an item to hide or show it.</p>';
 }
 
 // ---------- population ----------
@@ -744,16 +517,11 @@ function originText(run, ind, g) {
 }
 
 function renderPopulation() {
-  $("popTitle").textContent = `Generation ${state.gen} population`;
-  const hint = state.gen === 0 ? "Initial inputs → WFC → score" : state.runs.ea && state.runs.random ?
-    "EA selects parents to copy or mutate. Random search samples new inputs." : state.runs.ea ?
-      "Select parents → copy or mutate → WFC → score" : "New inputs → WFC → score";
-  $("popNote").textContent = hint;
+  $("popTitle").textContent = `Generation ${generationNumber(state.gen)} population`;
+  $("popNote").textContent = "";
   for (const m of methods()) {
     const run = state.runs[m], g = run.generations[state.gen], view = state.views.population[m];
     view.group.dataset.generation = state.gen;
-    const racing = modeOf(run) === "racing";
-    view.stats.textContent = `${racing ? "Incumbent" : "Best"} ${fmt(racing ? g.best_so_far.fitness : g.record.best)} · Mean ${fmt(g.record.mean)}`;
     g.individuals.forEach((ind, k) => {
       const v = view.individuals[k], [kind, label, detail] = originText(run, ind, state.gen);
       v.card.classList.toggle("best", k === g.best_index);
@@ -773,155 +541,76 @@ function renderPopulation() {
   }
 }
 
-// ---------- notes under the chart ----------
-function referenceSentence(ref) {
-  if (!ref.setting) return "";
-  const s = ref.setting, med = m => fmt(median(s[m].terminal)), held = m => fmt(mean(s[m].heldout));
-  return `<p>Our 30 runs with this setting (${s.source}) end at medians of ${med("ea")} (EA) and ${med("random")} (random search);
-    the paper's published curves end at ${fmt(ref.paper.ea[99])} and ${fmt(ref.paper.random[99])}. Regenerated on the held-out
-    seeds, the elites' mean quality is ${held("ea")} and ${held("random")}.</p>`;
-}
-
-// What a repeated or racing search does, with E27's numbers for the same setting when available.
-function evaluationNote(run) {
-  const mode = modeOf(run);
-  if (mode === "single") return "";
-  const s = REF?.strategies[settingKeyOf(run)];
-  const gap = e => mean(e.search.map((v, i) => v - e.heldout[i]));
-  const stats = s ? ` In E27 with this setting, the EA's elites reached a held-out mean of ${fmt(mean(s.single.heldout))} ` +
-    `with one evaluation per input and ${fmt(mean(s[mode].heldout))} with ${mode === "racing" ? "racing" : "10"}; the search score ` +
-    `overestimated held-out quality by ${fmt(gap(s.single))} and ${fmt(gap(s[mode]))} on average.` : "";
-  return mode === "racing"
-    ? `<p><b>Racing</b>: each generation evaluates the 10 inputs once and spends 10 more WFC calls re-evaluating the incumbent
-      and up to two challengers, picked by an upper confidence bound; 50 generations keep 1,000 calls per search. The
-      incumbent's estimate can drop when a re-evaluation exposes a lucky score.${stats}</p>`
-    : `<p><b>10 evaluations per input</b>: each input is generated 10 times and scored by the mean; 10 generations keep
-      1,000 WFC calls per search.${stats}</p>`;
-}
-
-function renderDomainNote() {
-  const run = state.runs[methods()[0]], ref = state.reference, pipeline = run.params.pipeline;
-  const notes = {
-    repair: "Selection scores the repaired level and subtracts 0.01 per edited cell. A repair that fails or exceeds 32 cells scores the original level minus 0.33.",
-    placement: "WFC uses wall, floor and enemy tiles. The search scores the map after placing one player, key and door when a layout has room.",
-  };
-  if (notes[pipeline]) {
-    $("domainNote").innerHTML = `<p>${notes[pipeline]}</p>`;
-  } else if (state.domain === "maze") {
-    $("domainNote").innerHTML = `<h3>Reading the Maze scores</h3>
-      <p>Fitness = (connectivity + min(path / 32, 1)) / 2: full marks need one connected region and a longest shortest
-      path of at least 32 steps. With one WFC generation per score, a lucky map can make an unreliable input look good.</p>
-      ${referenceSentence(ref)}${evaluationNote(run)}`;
-  } else {
-    $("domainNote").innerHTML = `<h3>Why standard Zelda often stays below 0.7</h3>
-      <p>Fitness = 0.7 · Rentity + 0.3 · Rplay. <b>Rplay is 0 unless the level has exactly one player, one key and
-      one door.</b> WFC only reuses local 2×2 patterns, so any entity in the 4×4 input repeats across the 16×16 level,
-      and even the best levels contain several players, keys and doors. Their score comes mostly from Rentity
-      (at most 0.7). This is the paper's own finding: global constraints such as "exactly one" are hard for WFC.</p>
-      ${referenceSentence(ref)}${evaluationNote(run)}`;
-  }
-  if (run.symmetry === 1 && state.domain === "zelda" && !notes[pipeline]) {
-    $("domainNote").innerHTML += run.input_periodic
-      ? `<p><b>Symmetry 1 with periodic input</b> often repeats the same 4×4 tiles across the output.</p>`
-      : `<p><b>Symmetry 1 with non-periodic input</b>: most Zelda inputs cannot be expanded (WFC contradiction, score 0),
-        so the initial population usually scores 0.</p>`;
-  }
-  $("domainNote").hidden = false;
-  $("refNote").textContent = ref.why || "";
-  $("refNote").hidden = !ref.why;
-  $("showBand").disabled = !ref.setting;
-  $("showPaper").disabled = !ref.paper;
-}
-
-function renderTileLegend() {
-  const items = state.domain === "maze" ? [["wall", 0], ["floor", 1]] : ZELDA_TILES.map(([name], t) => [name, t]);
-  $("tileLegend").replaceChildren(...items.map(([name, t]) => {
-    const span = el("span"), c = newCanvas(1);
-    drawGrid(c, [[t]], state.domain, 16);
-    span.append(c, name);
-    return span;
-  }));
-}
-
-// ---------- lab links and draft settings ----------
+// ---------- case navigation and fixed settings ----------
 function runHash(p, gen = null) {
-  const h = new URLSearchParams({ domain: p.domain, method: p.method, setting: p.setting, seed: p.seed, gens: p.generations });
-  if (p.pipeline !== "standard") h.set("pipeline", p.pipeline);
-  if (p.evaluation !== "single") h.set("evals", p.evaluation);
-  if (p.locks.length) h.set("locks", p.locks.map(({ row, col, tile }) => `${row * 4 + col}:${tile}`).join(","));
+  const h = new URLSearchParams({ case: p.domain, seed: p.seed });
   if (gen != null) h.set("gen", gen);
   return `#${h}`;
 }
 
 function writeHash(gen = null) {
   if (!state.params) return;
-  addressOnRun = true;
   history.replaceState(null, "", `${location.pathname}${location.search}${runHash(state.params, gen)}`);
 }
 
 function parseLabLink(h) {
-  const presetName = h.get("preset");
-  if (presetName != null && !Object.hasOwn(PRESETS, presetName)) throw new Error("Unknown lab preset.");
-  if (!h.has("domain") && presetName == null) return null;
-  const defaults = presetName ? PRESETS[presetName] : DEFAULT_SETTINGS;
-  const get = (name, key = name) => h.get(name) ?? defaults[key];
-  const domain = get("domain"), method = get("method"), setting = get("setting");
-  const pipeline = get("pipeline"), evaluation = get("evals", "evaluation");
-  if (!DOMAINS.includes(domain) || !METHODS.includes(method) || !WFC_SETTINGS.includes(setting) ||
-      !PIPELINES.includes(pipeline) || !Object.hasOwn(EVALUATIONS, evaluation)) {
-    throw new Error("Unknown domain, method, WFC setting, pipeline, or evaluation mode.");
-  }
-  const seed = decimal(get("seed"), 0, maxSeed), fixed = EVALUATIONS[evaluation].gens;
-  const generations = decimal(h.get("gens") ?? fixed ?? defaults.generations, 1, 500);
-  if (seed == null) throw new Error(`Seed must be a whole number from 0 to ${maxSeed}.`);
-  if (generations == null || (fixed != null && fixed !== generations)) {
-    throw new Error(fixed == null ? "Generations must be a whole number from 1 to 500." : `This evaluation mode uses ${fixed} generations.`);
-  }
-  if ((domain !== "zelda" || evaluation !== "single") && pipeline !== "standard") {
-    throw new Error("This pipeline requires Zelda and once-per-input evaluation.");
-  }
-  if (evaluation === "racing" && h.has("method") && method !== "ea") throw new Error("Racing runs only with EA.");
-  const lockEntries = new Map(), allowed = tilesFor(domain, pipeline);
-  const lockText = h.get("locks");
-  for (const pair of lockText ? lockText.split(",") : []) {
-    const parts = pair.split(":"), i = decimal(parts[0], 0, 15), tile = decimal(parts[1], 0, 7);
-    if (parts.length !== 2 || i == null || !allowed.includes(tile) || lockEntries.has(i) || evaluation === "racing") {
-      throw new Error("Invalid or duplicate input lock for this search.");
+  const canonical = h.has("case");
+  const domain = h.get("domain"), preset = h.get("preset");
+  const legacy = !canonical && (domain != null || preset != null);
+  const id = canonical ? h.get("case") : domain ?? preset ?? "maze";
+  if (!Object.hasOwn(CASES, id)) throw new Error("Unknown report case.");
+  const live = Boolean(CASES[id].domain);
+  if (legacy) {
+    const fixed = { method: "both", setting: "8/wrap", gens: String(LIVE_GENERATIONS), pipeline: "standard", evals: "single" };
+    const allowed = ["domain", "preset", "seed", "gen", "view", "run", ...Object.keys(fixed)];
+    if (!live || (preset != null && preset !== id) || [...h.keys()].some(key => !allowed.includes(key)) ||
+        Object.entries(fixed).some(([key, expected]) => h.has(key) && h.get(key) !== expected)) {
+      throw new Error("This link's settings are not available in the five report cases.");
     }
-    lockEntries.set(i, tile);
+  } else {
+    const allowed = canonical ? live ? ["case", "seed", "gen"] : ["case"] : ["view"];
+    if ([...h.keys()].some(key => !allowed.includes(key) || h.getAll(key).length !== 1)) {
+      throw new Error("Only the seed and playback generation can be set for a Figure 1 case.");
+    }
   }
-  const gen = h.has("gen") ? decimal(h.get("gen"), 0, generations - 1) : null;
+  const seed = h.has("seed") ? decimal(h.get("seed"), 0, maxSeed) : legacy ? preset == null ? 0 : DEFAULT_SEEDS[id] : null;
+  if (h.has("seed") && seed == null) throw new Error("Invalid search seed.");
+  const gen = h.has("gen") ? decimal(h.get("gen"), 0, LIVE_GENERATIONS - 1) : null;
   if (h.has("gen") && gen == null) throw new Error("Invalid playback generation for this search.");
-  return { params: { domain, method: evaluation === "racing" ? "ea" : method, setting, seed, generations,
-    pipeline, evaluation, locks: orderedLocks(lockEntries) }, gen, presetName };
+  return { id, seed, gen };
 }
 
-function draftParams() {
-  const domain = $("domain").value, evaluation = $("evaluation").value;
-  const seed = decimal($("seed").value, 0, maxSeed), generations = configuredGenerations(evaluation);
-  if (seed == null) throw new Error(`Seed must be a whole number from 0 to ${maxSeed}.`);
-  if (generations == null) throw new Error("Generations must be a whole number from 1 to 500.");
-  const pipeline = domain === "zelda" && evaluation === "single" ? choices.pipeline : "standard";
-  const allowed = tilesFor(domain, pipeline);
-  return { domain, method: evaluation === "racing" ? "ea" : choices.method, setting: $("setting").value,
-    seed, generations, pipeline, evaluation, locks: evaluation === "racing" ? [] :
-      orderedLocks([...drafts[domain]].filter(([, tile]) => allowed.includes(tile))) };
-}
-
-const draftFields = ["domain", "setting", "seed", "evaluation"];
-
-function applyLinkedDraft({ params, gen, presetName }) {
-  draftFields.forEach(id => { $(id).value = params[id]; });
-  Object.assign(choices, { method: params.method, generations: String(params.generations), pipeline: params.pipeline });
-  for (const domain of DOMAINS) drafts[domain].clear();
-  for (const { row, col, tile } of params.locks) drafts[params.domain].set(row * 4 + col, tile);
-  draftTarget = gen;
-  $("labPresets").value = presetName ?? "";
-  syncControls();
-}
-
-function applyPreset(presetName) {
-  applyLinkedDraft({ params: { ...PRESETS[presetName], locks: [] }, gen: null, presetName });
+function settingsFor(id) {
+  if (CASES[id].domain) {
+    return [
+      ["Level", id === "maze" ? "8×8 · path target 32" : "16×16 · 8 tile types"],
+      ["WFC", "4×4 input · symmetry 8"],
+      ["Boundaries", "Periodic input · non-periodic output"],
+      ["Search", "100 generations × 10 candidates"],
+      ["Validation", "30 new seeds per input"],
+    ];
+  }
+  if (id === "e39") {
+    return [
+      ["Level", "8×8 · path target 32"],
+      ["Strategies", "Single · fixed five · racing"],
+      ["Budget", "1,000 WFC calls per search"],
+      ["Search seeds", "4000–4029"],
+      ["Validation", "100 new seeds per elite"],
+    ];
+  }
+  return id === "e38" ? [
+    ["Level", "16×16 · WFC symmetry 8"],
+    ["Post-processing", "Place player, key and door"],
+    ["Comparison", "Random inputs vs. EA"],
+    ["Validation", "30 inputs × 100 new seeds"],
+  ] : [
+    ["Domains", "Maze and Zelda"],
+    ["Representations", "Direct · WFC symmetry 1 or 8"],
+    ["Algorithms", "Paper EA · Random · GA · ES"],
+    ["Search", "30 seeds × 1,000 evaluations"],
+    ["Validation", "WFC scores on unseen seeds"],
+  ];
 }
 
 function setRunError(message = "") {
@@ -930,20 +619,71 @@ function setRunError(message = "") {
   alert.textContent = message;
 }
 
-function editedDraft() {
-  draftTarget = null;
-  setRunError();
-  $("labPresets").value = "";
+function resetLive() {
+  cancelSearch();
+  pause(false);
+  state = emptyRun();
+  clearRunViews();
+  setRunning(false);
+}
+
+function selectCase(id, seed = null, gen = null) {
+  const changed = activeCase !== id;
+  if (changed) {
+    pauseReplay();
+    resetLive();
+  }
+  activeCase = id;
+  draftTarget = gen;
+  const spec = CASES[id];
+  $("caseTitle").textContent = spec.title;
+  for (const [node, text] of [["caseKicker", spec.report], ["caseIntro", spec.intro]]) {
+    $(node).textContent = text ?? "";
+    $(node).hidden = !text;
+  }
+  $("caseSettingsTitle").hidden = Boolean(spec.domain);
+  $("caseSettings").replaceChildren(...settingsFor(id).map(([label, value]) => {
+    const item = el("div");
+    item.append(el("dt", "", label), el("dd", "", value));
+    return item;
+  }));
+  $("liveCase").hidden = !spec.domain;
+  $("replayCase").hidden = Boolean(spec.domain);
+  for (const button of document.querySelectorAll("[data-case]")) {
+    if (button.dataset.case === id) button.setAttribute("aria-current", "true");
+    else button.removeAttribute("aria-current");
+  }
+  if (spec.domain) {
+    if (seed != null) seeds[id] = seed;
+    $("seed").value = String(seeds[id]);
+    requestProgress();
+  } else if (changed) openReplay(id);
+}
+
+function draftParams() {
+  const seed = decimal($("seed").value, 0, maxSeed);
+  if (seed == null) throw new Error(`Seed must be a whole number from 0 to ${maxSeed}.`);
+  return { domain: activeCase, seed };
 }
 
 // ---------- playback ----------
+// The slider always spans every planned generation; its lighter track marks the generations computed so far.
+function paintScrub() {
+  const scrub = $("scrub"), span = Math.max(1, state.total - 1);
+  scrub.style.setProperty("--played", `${100 * state.gen / span}%`);
+  scrub.style.setProperty("--ready", `${100 * Math.max(0, available() - 1) / span}%`);
+}
+
 function show(gen) {
   state.gen = Math.max(0, Math.min(gen, available() - 1));
-  $("scrub").value = state.gen;
-  $("genLabel").textContent = `Generation ${state.gen} / ${lastGen()}`;
+  const label = `Generation ${generationNumber(state.gen)} / ${state.total}`;
+  const scrub = $("scrub");
+  scrub.value = state.gen;
+  scrub.setAttribute("aria-valuetext", label);
+  paintScrub();
+  $("genLabel").textContent = label;
   renderPopulation();
   renderBests();
-  renderComparisons();
   renderChart();
 }
 
@@ -1030,14 +770,15 @@ function setRunning(running) {
 }
 
 function clearRunViews() {
-  for (const id of ["bests", "population", "comparisons", "chartLegend", "tileLegend"]) $(id).replaceChildren();
-  for (const id of ["comparisonDetails", "domainNote", "refNote"]) $(id).hidden = true;
+  for (const id of ["bests", "population", "chartLegend"]) $(id).replaceChildren();
   $("popTitle").textContent = "Population";
   $("popNote").textContent = "Run to see the first generation.";
   const canvas = $("chart");
   canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height);
   $("genLabel").textContent = "Generation –";
   $("scrub").value = 0;
+  $("scrub").removeAttribute("aria-valuetext");
+  paintScrub();
   chartLegend = "";
   paint = null;
 }
@@ -1047,18 +788,17 @@ function renderProgress() {
   const ready = available(), first = !state.views && ready > 0;
   if (first) {
     buildViews();
-    renderTileLegend();
-    renderDomainNote();
     paint = { gen: state.gen };
   }
   const pending = state.pending;
   if (pending && ready > pending.gen && (!pending.final || complete())) {
     state.pending = null;
     paint = { gen: pending.gen };
-    if (addressOnRun) writeHash(pending.gen);
+    writeHash(pending.gen);
   }
-  $("scrub").max = Math.max(0, ready - 1);
+  $("scrub").max = Math.max(0, state.total - 1);
   $("scrub").disabled = ready === 0;
+  paintScrub();
   for (const id of ["play", "step"]) $(id).disabled = ready === 0 || lastGen() === 0;
   const end = $("end");
   end.disabled = !state.total || (ready === 0 && !state.running);
@@ -1070,15 +810,10 @@ function renderProgress() {
 async function start(params, target = null) {
   if (state.running) cancelSearch();
   pause(false);
-  const { domain, method, setting, seed, evaluation, generations, pipeline, locks } = params;
-  const [symmetry, wrap] = setting.split("/");
-  const info = EVALUATIONS[evaluation];
-  const list = method === "both" ? ["ea", "random"] : [method];
+  const { domain, seed } = params, generations = LIVE_GENERATIONS, list = LIVE_METHODS;
   const runs = {};
   for (const method of list) {
-    const p = { domain, method, seed, generations, symmetry: Number(symmetry), input_periodic: wrap === "wrap", ...info.params };
-    if (pipeline !== "standard") p.pipeline = pipeline;
-    if (locks.length) p.locked_tiles = locks;
+    const p = { domain, method, seed, generations, symmetry: 8, input_periodic: true };
     runs[method] = { params: p, generations: [], final: null, level_size: domain === "maze" ? 8 : 16,
       symmetry: p.symmetry, input_periodic: p.input_periodic };
   }
@@ -1095,8 +830,6 @@ async function start(params, target = null) {
     if (!ref || state !== current) return;
     current.reference = referenceFor(runs[list[0]], current.cancelled);
     if (current.views) {
-      renderDomainNote();
-      for (const v of Object.values(current.views.bests)) v.finalAt = null;
       requestShow(paint?.gen ?? current.gen);
     }
   });
@@ -1124,11 +857,10 @@ async function start(params, target = null) {
     pause(false);
     current.gen = Math.max(0, Math.min(paint?.gen ?? current.gen, lastGen()));
     if (current.views) {
-      renderDomainNote();
       requestShow(current.gen);
     }
     if (!err.cancelled) setRunError(`Error: ${err.message}`);
-    if (addressOnRun) writeHash(current.total ? current.gen : null);
+    writeHash(current.total ? current.gen : null);
   } finally {
     if (state === current) {
       current.running = false;
@@ -1139,92 +871,456 @@ async function start(params, target = null) {
 }
 
 function loadLabLink() {
-  const h = new URLSearchParams(location.hash.slice(1));
-  addressOnRun = false;
   try {
-    const linked = parseLabLink(h);
+    const { id, seed, gen } = parseLabLink(new URLSearchParams(location.hash.slice(1)));
     setRunError();
-    if (!linked) {
-      if (state.params && draftTarget == null) writeHash(available() ? state.gen : null);
-      requestProgress();
-      return;
-    }
-    const { params, gen } = linked;
-    pause(false);
-    state.autoplay = false;
-    const same = state.params && runHash(params) === runHash(state.params);
-    if (same && (state.running || (available() && (gen == null || gen < available())))) {
+    if (id === activeCase && state.params && seed === state.params.seed &&
+        (state.running || (available() && (gen == null || gen < available())))) {
+      pause(false);
+      state.autoplay = false;
       if (gen != null) {
         if (gen < available() && (gen !== lastGen() || !state.running || complete())) stepTo(gen);
-        else {
-          state.pending = { gen, final: gen === lastGen() };
-          writeHash(gen);
-        }
-      } else writeHash(available() ? state.gen : null);
+        else state.pending = { gen, final: gen === lastGen() };
+      }
       requestProgress();
       return;
     }
-    applyLinkedDraft(linked);
+    if (id === activeCase && state.params) resetLive();
+    selectCase(id, seed, gen);
   } catch (err) {
+    if (activeCase == null) selectCase("maze");
     setRunError(`Could not open the lab link. ${err.message}`);
   }
-  requestProgress();
 }
 
 function launchDraft() {
   try {
     const params = draftParams(), target = draftTarget;
     draftTarget = null;
+    seeds[activeCase] = params.seed;
     start(params, target);
   } catch (err) {
     setRunError(err.message);
   }
 }
 
-const showSpeed = () => { $("speedLabel").textContent = `${SPEEDS[$("speed").value] / 1000} s / generation`; };
+// ---------- recorded report experiments ----------
+const REPLAY_PLAN = {
+  e39: { size: 3, seed: 4000, group: 3 },
+  e38: { size: 2, seed: 4100, group: 2 },
+  e24: { size: 24, seed: 0, group: 4 },
+};
+const replayStates = {};
+let replayTimer = null;
+const percent = value => `${(value * 100).toFixed(1).replace(/\.0$/, "")}%`;
+const number = value => value.toLocaleString("en-US");
+const titleCase = name => name[0].toUpperCase() + name.slice(1);
+const REP_NAMES = { direct: "Direct maps", wfc_symmetry1: "WFC · symmetry 1", wfc_symmetry8: "WFC · symmetry 8" };
+const REPLAY_COLORS = ["ea", "random", "bat", "door"];
+
+function resultBar(label, value, ratio, series) {
+  const row = el("div", "result-row");
+  const track = el("span", "result-track");
+  const fill = el("span", `result-fill series-${series + 1}`);
+  track.setAttribute("aria-hidden", "true");
+  fill.style.width = `${Math.min(100, Math.max(0, ratio * 100))}%`;
+  track.append(fill);
+  row.append(el("span", "result-label", label), track, el("strong", "result-value", value));
+  return row;
+}
+
+function metricCard(title, bars) {
+  const card = el("div", "metric-card");
+  const group = el("div", "result-bars");
+  group.append(...bars);
+  card.append(el("h3", "", title), group);
+  return card;
+}
+
+function makeReplayFrames(data, groupSize) {
+  const frames = [];
+  for (let group = 0; group < data.conditions.length; group += groupSize) {
+    const details = data.runs.slice(group, group + groupSize);
+    frames.push({ group, stage: "ready", calls: 0, at: 0, completed: group });
+    for (const calls of new Set(details.flatMap(run => run.search?.map(point => point.calls) ?? []))) {
+      frames.push({ group, stage: "search", calls, at: 0, completed: group });
+    }
+    const checkpoints = [...new Set(details.flatMap(run => run.samples?.map(s => s.at) ?? []))].sort((a, b) => a - b);
+    for (const at of checkpoints) frames.push({ group, stage: "validation", calls: 1000, at, completed: group });
+    frames.push({ group, stage: "seed-complete", calls: 1000, at: checkpoints.at(-1) ?? 0, completed: group + groupSize });
+  }
+  for (let completed = 2 * data.conditions.length; completed <= data.runs.length; completed += data.conditions.length) {
+    frames.push({ ...frames.at(-1), stage: "batch", completed });
+  }
+  return frames;
+}
+
+function checkReplay(id, data) {
+  const plan = REPLAY_PLAN[id];
+  const validGrid = (grid, size, maxTile) => grid === undefined || (Array.isArray(grid) && grid.length === size &&
+    grid.every(row => Array.isArray(row) && row.length === size && row.every(tile => Number.isInteger(tile) && tile >= 0 && tile <= maxTile)));
+  const finiteScore = n => Number.isFinite(n) && n >= 0 && n <= 1;
+  if (data?.version !== 1 || data.case !== id || data.conditions?.length !== plan.size || data.runs?.length !== plan.size * 30 ||
+      new Set(data.conditions.map(c => c?.id)).size !== plan.size) throw new Error("Unexpected recording format.");
+  for (const [i, run] of data.runs.entries()) {
+    const condition = data.conditions[i % plan.size];
+    const seed = plan.seed + Math.floor(i / plan.size);
+    const searchCalls = id === "e38" && condition?.id === "uniform" ? 0 : 1000;
+    const attempts = id !== "e24" ? 100 : condition?.representation === "direct" ? 0 : 30;
+    if (!condition || !run || typeof condition.id !== "string" || typeof condition.label !== "string" ||
+        !["maze", "zelda"].includes(condition.domain) || (id === "e24" && !Object.hasOwn(REP_NAMES, condition.representation)) ||
+        run.condition !== condition.id || run.seed !== seed || condition.searchCalls !== searchCalls ||
+        run.searchCalls !== searchCalls || condition.attempts !== attempts || run.attempts !== attempts ||
+        !finiteScore((run.scoreSum ?? 0) / (attempts || 1)) ||
+        (run.wallVariety != null && !finiteScore(run.wallVariety))) throw new Error("Invalid recorded experiment result.");
+    const counts = ["path32", "path16", "connected"].map(key => run[key] ?? 0);
+    const solvable = run.solvable ?? 0, distinct = run.distinct ?? 0;
+    if (![...counts, solvable, distinct].every(n => Number.isInteger(n) && n >= 0 && n <= attempts) ||
+        counts[0] > counts[1] || counts[1] > counts[2] || distinct > solvable) throw new Error("Invalid recorded counts.");
+    if (i >= plan.size) {
+      if (run.search || run.samples || run.input || run.level) throw new Error("Unexpected extra replay frames.");
+      continue;
+    }
+    const [size, maxTile] = condition.domain === "maze" ? [8, 1] : [16, 7];
+    const points = run.search ?? [], samples = run.samples ?? [];
+    if (!Array.isArray(points) || points.length !== searchCalls / 100 ||
+        !points.every((p, j) => p?.calls === (j + 1) * 100 && finiteScore(p.score)) ||
+        !validGrid(run.input, 4, maxTile) || !validGrid(run.level, size, maxTile) ||
+        !Array.isArray(samples) || (attempts ? samples.at(-1)?.at !== attempts : samples.length !== 0)) {
+      throw new Error("Invalid search or validation frames.");
+    }
+    const firstAttemptSeed = id === "e39" ? 5000 : id === "e38" ? 5100 : 30;
+    if (!samples.every((s, j) => s && Number.isInteger(s.at) && s.at > (samples[j - 1]?.at ?? 0) &&
+        s.seed === firstAttemptSeed + s.at - 1 && finiteScore(s.score) && typeof s.status === "string" &&
+        validGrid(s.raw, size, maxTile) && validGrid(s.level, size, maxTile))) throw new Error("Invalid validation sample.");
+  }
+  return data;
+}
+
+function pauseReplay() {
+  if (replayTimer != null) clearTimeout(replayTimer);
+  replayTimer = null;
+}
+
+function openReplay(id) {
+  const replay = replayStates[id] ??= { position: 0 };
+  renderReplay(id);
+  if (replay.data || replay.loading || replay.error) return;
+  replay.loading = true;
+  const version = scriptVersion ? `?v=${encodeURIComponent(scriptVersion)}` : "";
+  fetch(`replays/${id}.json${version}`).then(response => {
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return response.json();
+  }).then(body => {
+    replay.data = checkReplay(id, body);
+    replay.frames = makeReplayFrames(replay.data, REPLAY_PLAN[id].group);
+  }).catch(err => {
+    replay.data = null;
+    replay.error = err.message;
+  }).finally(() => {
+    replay.loading = false;
+    if (activeCase === id) renderReplay(id);
+  });
+}
+
+function seekReplay(position) {
+  const replay = replayStates[activeCase];
+  if (!replay?.frames) return;
+  pauseReplay();
+  replay.position = Math.max(0, Math.min(replay.frames.length - 1, position));
+  renderReplay(activeCase);
+}
+
+function playReplay() {
+  const id = activeCase, replay = replayStates[id];
+  if (!replay) return;
+  if (replay.error) {
+    replay.error = "";
+    openReplay(id);
+    return;
+  }
+  if (!replay.frames) return;
+  if (replayTimer != null) {
+    pauseReplay();
+    renderReplay(id);
+    return;
+  }
+  if (replay.position === replay.frames.length - 1) replay.position = 0;
+  const delay = Math.round(20000 / (replay.frames.length - 1));
+  const advance = () => {
+    replayTimer = null;
+    if (id !== activeCase) return;
+    replay.position++;
+    if (replay.position < replay.frames.length - 1) replayTimer = setTimeout(advance, delay);
+    renderReplay(id);
+  };
+  replayTimer = setTimeout(advance, delay);
+  renderReplay(id);
+}
+
+function replayChart(rows, calls, id) {
+  const figure = el("div", "replay-trace");
+  const caption = id === "e24" ? "Search score by evaluations" : "Search score by WFC calls";
+  const chart = el("canvas", "replay-curve");
+  const w = 680, h = 130, left = 48, right = w - 16, top = 10, bottom = h - 28;
+  chart.setAttribute("role", "img");
+  chart.setAttribute("aria-label", caption + " · " + number(calls) + " recorded evaluations");
+  const ctx = sizeCanvas(chart, w, h);
+  // Override the renderer's pixel sizing so the trace scales on narrow screens.
+  chart.style.width = "";
+  chart.style.height = "";
+  ctx.font = "15px system-ui";
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = palette.border;
+  ctx.fillStyle = palette.muted;
+  const x = value => left + (right - left) * value / 1000;
+  const y = value => bottom - (bottom - top) * value;
+  for (const score of [0, 0.5, 1]) {
+    ctx.beginPath(); ctx.moveTo(left, y(score)); ctx.lineTo(right, y(score)); ctx.stroke();
+    ctx.fillText(score.toFixed(1), 5, y(score) + 5);
+  }
+  ctx.textAlign = "center";
+  for (const n of [0, 250, 500, 750, 1000]) ctx.fillText(number(n), x(n), h - 5);
+  for (const [i, row] of rows.entries()) {
+    const trace = (row.search ?? []).filter(point => point.calls <= calls);
+    if (!trace.length) continue;
+    const color = palette[REPLAY_COLORS[i]];
+    ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    for (const [j, p] of trace.entries()) {
+      if (j) ctx.lineTo(x(p.calls), y(p.score));
+      else ctx.moveTo(x(p.calls), y(p.score));
+    }
+    ctx.stroke();
+    const last = trace.at(-1);
+    ctx.beginPath(); ctx.arc(x(last.calls), y(last.score), 3, 0, 2 * Math.PI); ctx.fill();
+  }
+  figure.append(el("h3", "", caption), chart);
+  return figure;
+}
+
+function replayMap(label, grid, domain, changed = []) {
+  const figure = el("figure");
+  figure.append(el("figcaption", "", label));
+  if (grid) {
+    const canvas = newCanvas(grid.length);
+    canvas.setAttribute("role", "img");
+    canvas.setAttribute("aria-label", label);
+    drawGrid(canvas, grid, domain, grid.length === 16 ? 5 : grid.length === 8 ? 8 : 11, changed);
+    figure.append(canvas);
+  } else {
+    figure.append(el("div", "replay-empty-map muted", "No map generated"));
+  }
+  return figure;
+}
+
+function replayScene(id, replay, frame) {
+  const { data } = replay, groupSize = REPLAY_PLAN[id].group;
+  const details = data.runs.slice(frame.group, frame.group + groupSize);
+  const conditions = data.conditions.slice(frame.group, frame.group + groupSize);
+  const heading = el("div", "replay-subhead");
+  const first = conditions[0];
+  const title = id === "e24" ? `${titleCase(first.domain)} · ${REP_NAMES[first.representation]}` : "Search and validation";
+  const seed = details[0].seed;
+  const context = frame.stage === "ready" ? "Ready to review the recorded search." :
+    frame.stage === "search" ? `${number(frame.calls)} / 1,000 ${id === "e24" ? "evaluations" : "WFC calls"}` :
+    frame.stage === "validation" ? `Held-out attempt ${frame.at} / ${first.attempts}` :
+    frame.stage === "seed-complete" ? "Recorded example complete. Its results now count in the summary." :
+    frame.completed === data.runs.length ? "All recorded seeds are included in the final results below." :
+    "The remaining recorded seeds are being added to the summary below.";
+  heading.append(el("h2", "", title), el("p", "muted", `Example seed ${seed} · ${context}`));
+  const lanes = el("div", "replay-grid");
+  for (const [i, row] of details.entries()) {
+    const { label, domain } = conditions[i];
+    const lane = el("div", "metric-card replay-lane");
+    const color = el("i", "swatch");
+    color.setAttribute("aria-hidden", "true");
+    color.style.background = palette[REPLAY_COLORS[i]];
+    const name = el("h3", "replay-lane-heading");
+    name.append(color, el("span", "", label));
+    const point = row.search?.findLast(item => item.calls <= frame.calls);
+    lane.append(name, el("p", "facts", point ? `${row.condition === "racing" ? "Incumbent estimate" : "Best search score"} ${fmt(point.score)}` :
+      row.searchCalls ? "Search not started" : "Fixed random input · no search"));
+    const maps = el("div", "replay-maps");
+    const addMap = (...params) => {
+      if (maps.children.length) maps.append(el("span", "map-arrow", "→"));
+      maps.append(replayMap(...params));
+    };
+    if (row.input && (!row.searchCalls || frame.calls >= row.searchCalls)) addMap("Selected input", row.input, domain);
+    const sample = row.samples?.findLast(item => item.at <= frame.at);
+    if (sample) {
+      lane.append(el("p", "facts", sample.status === "success" ?
+        `Seed ${sample.seed} · score ${fmt(sample.score)}${sample.placement ? ` · placement ${sample.placement}` : ""}` :
+        `Seed ${sample.seed} · WFC ${sample.status}`));
+      if (id === "e38" && sample.raw) {
+        const changed = [];
+        sample.level?.forEach((tiles, y) => tiles.forEach((tile, x) => {
+          if (tile !== sample.raw[y][x]) changed.push([y, x]);
+        }));
+        addMap("WFC terrain", sample.raw, domain);
+        addMap("After placement", sample.level, domain, changed);
+      } else {
+        addMap("Held-out level", sample.level, domain);
+      }
+    } else if (row.searchCalls && frame.calls >= row.searchCalls && id !== "e38") {
+      addMap(row.input ? "Selected search output" : "Selected map", row.level, domain);
+    }
+    if (maps.children.length) lane.append(maps);
+    lanes.append(lane);
+  }
+  const scene = $("replayScene");
+  scene.dataset.stage = frame.stage;
+  scene.replaceChildren(heading, replayChart(details, frame.calls, id), lanes);
+}
+
+function replayMetrics(id, data, frame) {
+  const rowsByCondition = new Map(data.conditions.map(c => [c.id, []]));
+  for (const row of data.runs.slice(0, frame.completed)) rowsByCondition.get(row.condition).push(row);
+  const sums = (rows, key) => rows.reduce((sum, row) => sum + (row[key] ?? 0), 0);
+  const rate = (count, total) => total ? count / total : 0;
+  const ratioText = (count, total) => total ? `${percent(count / total)} · ${number(count)} / ${number(total)}` : "—";
+  const metrics = el("div", "metric-grid");
+  if (id === "e39") {
+    for (const [key, label] of [["connected", "Connected"], ["path16", "Connected · path ≥16"], ["path32", "Connected · path ≥32"]]) {
+      metrics.append(metricCard(label, data.conditions.map((c, i) => {
+        const rows = rowsByCondition.get(c.id), total = sums(rows, "attempts"), count = sums(rows, key);
+        return resultBar(c.label, ratioText(count, total), rate(count, total), i);
+      })));
+    }
+  } else if (id === "e38") {
+    for (const [key, label] of [["solvable", "Statically solvable"], ["scoreSum", "Mean score"], ["wallVariety", "Wall variety"]]) {
+      metrics.append(metricCard(label, data.conditions.map((c, i) => {
+        let rows = rowsByCondition.get(c.id);
+        if (key === "wallVariety") rows = rows.filter(row => row.wallVariety != null);
+        const count = sums(rows, key), total = key === "wallVariety" ? rows.length : sums(rows, "attempts");
+        const value = rate(count, total);
+        const text = key === "solvable" ? ratioText(count, total) : total ? fmt(value) : "—";
+        return resultBar(c.label, text, value, i);
+      })));
+    }
+    const timing = data.conditions.filter(c => Number.isFinite(c.reportTimeMs) && c.reportTimeMs > 0);
+    if (timing.length === data.conditions.length) {
+      const max = Math.max(...timing.map(c => c.reportTimeMs));
+      const done = frame.completed === data.runs.length;
+      const card = metricCard("Time per distinct solvable level", timing.map((c, i) => resultBar(c.label,
+        done ? `${c.reportTimeMs.toFixed(c.reportTimeMs < 10 ? 1 : 0)} ms` : "—", done ? c.reportTimeMs / max : 0, i)));
+      card.append(el("p", "facts", "Original report machine · includes search"));
+      metrics.append(card);
+    }
+  } else {
+    metrics.className += " representation-grid";
+    for (const domain of ["maze", "zelda"]) {
+      const panel = el("div", "result-panel");
+      panel.append(el("h3", "", titleCase(domain)));
+      for (const [representation, label] of Object.entries(REP_NAMES)) {
+        const conditions = data.conditions.filter(c => c.domain === domain && c.representation === representation);
+        const card = metricCard(label, conditions.map((c, i) => {
+          const rows = rowsByCondition.get(c.id);
+          const average = rate(rows.reduce((sum, row) => sum + (row.scoreSum ?? 0) / (row.attempts || 1), 0), rows.length);
+          return resultBar(c.label, rows.length ? `${fmt(average)} · ${rows.length}/30 seeds` : "—", average, i);
+        }));
+        if (data.conditions[frame.group].domain === domain && data.conditions[frame.group].representation === representation) {
+          card.className += " replay-focus";
+        }
+        panel.append(card);
+      }
+      metrics.append(panel);
+    }
+  }
+  return metrics;
+}
+
+function renderReplay(id) {
+  const replay = replayStates[id];
+  const data = replay.data, frame = replay.frames?.[replay.position];
+  const done = frame?.completed === data?.runs.length && !!frame;
+  const playing = replayTimer != null;
+  const play = $("replayPlay"), scrub = $("replayScrub");
+  play.disabled = !frame && !replay.error;
+  play.textContent = replay.error ? "Retry" : playing ? "Pause" : done ? "Replay" :
+    replay.position ? "Resume replay" : "Play replay";
+  $("replayStep").disabled = !frame || done;
+  $("replayRestart").disabled = !frame || replay.position === 0;
+  scrub.disabled = !frame;
+  scrub.max = frame ? replay.frames.length - 1 : 0;
+  scrub.value = String(replay.position);
+  $("replayError").hidden = !replay.error;
+  $("replayError").textContent = replay.error ? `Could not load the recorded experiment. ${replay.error}` : "";
+  $("replayStatus").textContent = frame ?
+    `Recorded replay · ${number(frame.completed)} / ${number(data.runs.length)} seed runs shown` :
+    (replay.error ? `Recording unavailable · ${replay.error}` : "Loading recorded experiment…");
+  if (!frame) {
+    $("replayScene").replaceChildren();
+    $("replayResults").replaceChildren();
+    delete $("replayScene").dataset.stage;
+    scrub.removeAttribute("aria-valuetext");
+    return;
+  }
+  scrub.setAttribute("aria-valuetext", `Frame ${replay.position + 1} of ${replay.frames.length} · ${frame.completed} seed runs shown`);
+  replayScene(id, replay, frame);
+  const attempts = data.runs.slice(0, frame.completed).reduce((sum, row) => sum + row.attempts, 0);
+  $("replayResults").replaceChildren(el("h2", "", done ? "Final results" : "Results so far"),
+    el("p", "muted replay-results-meta", `${number(frame.completed)} completed seed runs · ${number(attempts)} held-out attempts included`),
+    replayMetrics(id, data, frame));
+}
+
+$("replayPlay").addEventListener("click", playReplay);
+$("replayStep").addEventListener("click", () => seekReplay((replayStates[activeCase]?.position ?? 0) + 1));
+$("replayRestart").addEventListener("click", () => seekReplay(0));
+$("replayScrub").addEventListener("input", e => seekReplay(Number(e.target.value)));
+
+const showSpeed = () => {
+  const speed = $("speed");
+  $("speedLabel").textContent = `${SPEEDS[speed.value] / 1000} s / generation`;
+  speed.style.setProperty("--played", `${100 * speed.value / (SPEEDS.length - 1)}%`);
+};
 $("speed").addEventListener("input", showSpeed);
 showSpeed();
 $("run").addEventListener("click", e => { if (e.isTrusted) launchDraft(); });
 $("cancel").addEventListener("click", cancelSearch);
-$("labPresets").addEventListener("change", e => {
-  const name = e.target.value;
-  if (Object.hasOwn(PRESETS, name)) {
-    setRunError();
-    applyPreset(name);
-  }
-});
-for (const id of ["domain", "method", "setting", "evaluation", "pipeline", "seed", "generations"]) {
-  const control = $(id), field = ["seed", "generations"].includes(id) ? "input" : "change";
-  control.addEventListener(field, () => {
-    if (Object.hasOwn(choices, id) && !control.disabled) choices[id] = control.value;
-    editedDraft();
-    if (["domain", "evaluation", "pipeline"].includes(id)) syncControls();
+for (const button of document.querySelectorAll("[data-case]")) {
+  button.addEventListener("click", () => {
+    const id = button.dataset.case;
+    if (id === activeCase) return;
+    const hash = CASES[id].domain ? runHash({ domain: id, seed: seeds[id] }) : `#case=${id}`;
+    history.pushState(null, "", `${location.pathname}${location.search}${hash}`);
+    loadLabLink();
   });
 }
-$("clearLocks").addEventListener("click", () => {
-  drafts[$("domain").value].clear();
-  editedDraft();
-  renderLockGrid();
-});
 $("seed").max = maxSeed;
-applyPreset("maze");
+$("seed").addEventListener("input", () => {
+  draftTarget = null;
+  setRunError();
+  const seed = decimal($("seed").value, 0, maxSeed);
+  if (seed != null) seeds[activeCase] = seed;
+});
 
 $("play").addEventListener("click", () => (state.timer ? pause() : play()));
 $("step").addEventListener("click", () => stepTo((paint?.gen ?? state.gen) + 1));
 $("end").addEventListener("click", seekEnd);
 $("scrub").addEventListener("input", e => stepTo(Number(e.target.value)));
-for (const id of ["showBand", "showPaper", "showGen"]) $(id).addEventListener("change", requestChart);
+$("chartLegend").addEventListener("click", e => {
+  const key = e.target.closest("[data-series]")?.dataset.series;
+  if (!key) return;
+  toggleSeries(key);
+  $("chartLegend").querySelector(`[data-series="${key}"]`).focus();
+});
 window.addEventListener("resize", requestChart);
 window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
   refreshPalette();
-  renderLockGrid();
   if (state.views) {
-    renderTileLegend();
-    for (const v of Object.values(state.views.bests)) v.finalAt = null;
     requestShow(paint?.gen ?? state.gen);
   }
+  if (replayStates[activeCase]?.data) renderReplay(activeCase);
 });
-reducedMotion.addEventListener("change", e => { if (e.matches) pause(); });
+reducedMotion.addEventListener("change", e => {
+  if (!e.matches) return;
+  pause();
+  if (replayTimer != null) {
+    pauseReplay();
+    renderReplay(activeCase);
+  }
+});
 document.addEventListener("keydown", e => {
   if (!state.views || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey ||
     document.activeElement?.closest("input, select, button, summary, textarea, a")) return;
@@ -1240,6 +1336,4 @@ document.addEventListener("keydown", e => {
   e.preventDefault();
 });
 window.addEventListener("hashchange", loadLabLink);
-clearRunViews();
-setRunning(false);
 loadLabLink();

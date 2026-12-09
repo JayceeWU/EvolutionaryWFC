@@ -139,11 +139,9 @@ func TestRejectsBadParams(t *testing.T) {
 		{Domain: "zelda", Method: "ea", Generations: 501}, {Domain: "maze", Method: "ea", Generations: 10, Pipeline: "repair"},
 		{Domain: "maze", Method: "ea", Generations: 10, Symmetry: 9},
 		{Domain: "maze", Method: "random", Generations: 10, Evaluation: "racing"},
-		{Domain: "maze", Method: "ea", Generations: 10, Evaluation: "racing", LockedTiles: []ea.LockedTile{{Tile: 1}}},
 		{Domain: "zelda", Method: "ea", Generations: 10, Evaluation: "repeat", Repeats: 10, Pipeline: "placement"},
 		{Domain: "maze", Method: "ea", Generations: 10, Repeats: 10},
-		{Domain: "maze", Method: "ea", Generations: 10, Evaluation: "repeat", Repeats: 1},
-		{Domain: "zelda", Method: "ea", Generations: 10, Pipeline: "placement", LockedTiles: []ea.LockedTile{{Tile: 2}}}} {
+		{Domain: "maze", Method: "ea", Generations: 10, Evaluation: "repeat", Repeats: 1}} {
 		if _, err := execute(p); err == nil {
 			t.Errorf("%+v accepted", p)
 		}
@@ -269,100 +267,6 @@ func TestZeldaTerms(t *testing.T) {
 	}
 }
 
-func fullLocks(tile int) []ea.LockedTile {
-	var locks []ea.LockedTile
-	for i := range 16 {
-		locks = append(locks, ea.LockedTile{Row: i / 4, Col: i % 4, Tile: tile})
-	}
-	return locks
-}
-
-func TestGenerationComparisonPipelines(t *testing.T) {
-	for _, tt := range []struct {
-		name, domain, pipeline, status string
-		locks                          []ea.LockedTile
-		before, after                  bool
-		edits                          int
-	}{
-		{"standard", "zelda", "", "standard", fullLocks(0), false, false, 0},
-		{"placement", "zelda", "placement", "ok", fullLocks(1), false, true, 3},
-		{"no room", "zelda", "placement", "no_room", fullLocks(0), false, false, 0},
-		{"repair capped", "zelda", "repair", "over_budget", fullLocks(2), false, false, 0},
-		{"maze wall", "maze", "", "no_floor", fullLocks(0), false, false, 0},
-	} {
-		t.Run(tt.name, func(t *testing.T) {
-			r, err := execute(Params{Domain: tt.domain, Pipeline: tt.pipeline, Method: "ea", Generations: 2, LockedTiles: tt.locks})
-			if err != nil {
-				t.Fatal(err)
-			}
-			for _, g := range r.Generations {
-				c := g.Comparison
-				if c.Status != tt.status || len(c.Changed) != tt.edits || *c.BeforeQualified != tt.before || *c.AfterQualified != tt.after {
-					t.Fatalf("unexpected comparison %+v", c)
-				}
-				if !reflect.DeepEqual(c.Changed, changedCells(c.Original, c.Processed)) {
-					t.Fatal("comparison edits do not match the map cells")
-				}
-				if !reflect.DeepEqual(c.Processed, g.Individuals[g.BestIndex].Level) {
-					t.Fatal("comparison did not use the generation winner's processed map")
-				}
-				if tt.status == "over_budget" && g.Record.Best >= 0 {
-					t.Fatal("over-budget repair should test the negative search score")
-				}
-			}
-		})
-	}
-}
-
-func TestGenerationComparisonForWFCFailure(t *testing.T) {
-	result := compareWinner("zelda", ea.Evaluation{Status: wfc.Contradiction})
-	if result.Original != nil || result.Processed != nil || result.BeforeQualified != nil ||
-		result.AfterQualified != nil || len(result.Changed) != 0 || result.Status != "contradiction" {
-		t.Fatalf("WFC failure comparison: %+v", result)
-	}
-}
-
-func changedCells(before, after [][]int) [][2]int {
-	changed := [][2]int{}
-	for y, row := range before {
-		for x, v := range row {
-			if v != after[y][x] {
-				changed = append(changed, [2]int{y, x})
-			}
-		}
-	}
-	return changed
-}
-
-func TestMazeComparisonUsesTheCurrentWinner(t *testing.T) {
-	// The fixture (seed 0, symmetry 1) has winners with walls to carve within eight generations.
-	r, err := execute(Params{Domain: "maze", Method: "ea", Generations: 8, Symmetry: 1})
-	if err != nil {
-		t.Fatal(err)
-	}
-	carved := false
-	for _, g := range r.Generations {
-		c := g.Comparison
-		if !reflect.DeepEqual(c.Original, g.Individuals[g.BestIndex].Level) {
-			t.Fatal("original map must come from this generation's winner")
-		}
-		if len(c.Changed) > 0 {
-			carved = true
-			for _, pos := range c.Changed {
-				if c.Original[pos[0]][pos[1]] != 0 || c.Processed[pos[0]][pos[1]] != 1 {
-					t.Fatal("carve may only open walls")
-				}
-			}
-			if score := evaluation.ScoreMaze(c.Processed, 32); score.Regions != 1 {
-				t.Fatalf("carved map must be connected: %+v", score)
-			}
-		}
-	}
-	if !carved {
-		t.Fatal("fixture must contain a winner with walls to carve")
-	}
-}
-
 func TestExecuteObservedStreamsEveryGeneration(t *testing.T) {
 	p := Params{Domain: "zelda", Method: "ea", Seed: 3, Generations: 6}
 	var streamed []Generation
@@ -453,7 +357,7 @@ func TestRacingGenerations(t *testing.T) {
 		}
 		if total != RacingCalls || !reflect.DeepEqual(winner.Genotype, gen.BestSoFar.Genotype) ||
 			winner.Fitness != gen.BestSoFar.Fitness || gen.Record.BestSoFar != gen.BestSoFar.Fitness ||
-			gen.BestSoFar.Generation > g || !reflect.DeepEqual(gen.Comparison.Original, winner.Level) {
+			gen.BestSoFar.Generation > g {
 			t.Fatalf("generation %d: %d samples, winner %v (%v), incumbent %v", g, total, winner.Genotype, winner.Fitness, gen.BestSoFar)
 		}
 		for k, ind := range gen.Individuals {
