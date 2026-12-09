@@ -107,9 +107,7 @@ button:disabled { opacity: .5; cursor: default; }
 .run-actions button, .lab-settings > summary { min-height: 36px; }
 .run-notes { display: grid; gap: 2px; min-width: 0; }
 .run-notes p { margin: 0; font-size: .81rem; }
-.run-notes p:empty:not(.copy-run-status) { display: none; }
-.copy-run-status:empty { position: absolute; }
-.copy-run-status input { width: min(100%, 440px); }
+.run-notes p:empty { display: none; }
 .budget-line, #genLabel, #speedLabel { font-variant-numeric: tabular-nums; }
 .budget-line { color: var(--muted); }
 .lab-settings > summary {

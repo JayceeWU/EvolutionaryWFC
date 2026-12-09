@@ -8,7 +8,7 @@ const source = readFileSync(join(__dirname, "web", "live-lab.js"), "utf8");
 const reference = readFileSync(join(__dirname, "web", "reference.js"), "utf8");
 
 function lab(hash = "", { render = false } = {}) {
-  const nodes = new Map(), frames = [], workers = [], clipboard = [], scripts = [];
+  const nodes = new Map(), frames = [], workers = [], scripts = [];
   const timers = new Map();
   const location = new URL("https://example.test/ewfc/" + hash);
   class Events {
@@ -69,7 +69,6 @@ function lab(hash = "", { render = false } = {}) {
     document, window, location, Worker, Option, URL, URLSearchParams, performance,
     getComputedStyle: () => ({ getPropertyValue: () => "" }),
     history: { replaceState: replace },
-    navigator: { clipboard: { writeText: async value => clipboard.push(value) } },
     requestAnimationFrame: fn => frames.push(fn),
     setTimeout: render ? (fn, delay) => {
       const id = Symbol();
@@ -100,7 +99,7 @@ function lab(hash = "", { render = false } = {}) {
   const navigate = hash => { location.hash = hash; window.emit("hashchange"); flush(); };
   const change = (id, value, kind = "change") => { get(id).value = value; get(id).emit(kind); flush(); };
   const parse = hash => JSON.parse(run(`JSON.stringify(parseLabLink(new URLSearchParams(${JSON.stringify(hash)})))`));
-  return { get, run, flush, tick, settle, navigate, change, clipboard, location, parse, workers, scripts };
+  return { get, run, flush, tick, settle, navigate, change, location, parse, workers, scripts };
 }
 
 function populationFrame(generation, { base, bestIndex, tile, origins = [] }) {
@@ -264,7 +263,7 @@ test("custom settings and locks survive evaluation modes and preset visits", () 
   assert.equal(a.workers.length, 0);
 });
 
-test("only a deliberate Run click launches; copying and canceled playback use the active snapshot", async () => {
+test("only a deliberate Run click launches; the address and canceled playback use the active snapshot", async () => {
   const a = lab("#view=lab&preset=maze&run=1");
   assert.equal(a.workers.length, 0);
   a.get("run").emit("click", { isTrusted: false });
@@ -290,9 +289,7 @@ test("only a deliberate Run click launches; copying and canceled playback use th
   a.flush();
   assert.equal(a.run("state.gen"), 1);
   assert.match(a.get("status").textContent, /Cancelled after 2 generations/);
-  a.get("copyRunLink").emit("click");
-  await a.settle();
-  const shared = new URL(a.clipboard[0]);
+  const shared = new URL(a.location);
   assert.equal(new URLSearchParams(shared.hash.slice(1)).get("seed"), "25");
   assert.equal(new URLSearchParams(shared.hash.slice(1)).get("gen"), "1");
   a.navigate("#results");
@@ -325,12 +322,10 @@ test("a shared generation waits for Run and completion reports search and held-o
   await a.settle();
   assert.equal(a.run("state.gen"), 1);
   assert.match(a.get("status").textContent, /20 search WFC calls · 30 held-out attempts · .* s overall/);
-  a.run("requestShow(0)");  // A queued frame should not change the copied playback position yet.
-  a.get("copyRunLink").emit("click");
-  await a.settle();
-  assert.equal(new URLSearchParams(new URL(a.clipboard[0]).hash.slice(1)).get("gen"), "1");
+  const shared = a.location.hash;
+  assert.equal(new URLSearchParams(shared.slice(1)).get("gen"), "1");
   a.navigate("#view=evidence&experiment=e17");
-  a.navigate(new URL(a.clipboard[0]).hash);
+  a.navigate(shared);
   assert.equal(a.workers.length, 1);
   assert.equal(a.run("state.gen"), 1);
 });

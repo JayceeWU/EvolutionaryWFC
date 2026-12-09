@@ -13,7 +13,7 @@ The tiles available for locking vary with the domain and pipeline. The repair pi
 when the repair needs more than 32 cells or fails, the score is the original level's score minus 0.33.
 
 Space plays or pauses. Arrow keys step, and Home and End jump to the first and last generation. **Cancel** stops the
-search and keeps completed generations viewable. **Copy run link** shares the displayed run's settings and generation.
+search and keeps completed generations viewable. The address bar holds the displayed run's settings and generation.
 An existing matching run reopens without recomputing. In a new tab, click **Run** to reproduce the search and jump to the
 linked generation. With reduced motion on, playback is manual by default.
 

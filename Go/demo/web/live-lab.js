@@ -966,25 +966,6 @@ function editedDraft() {
   requestProgress();
 }
 
-async function copyRunLink() {
-  if (!state.params) return;
-  const gen = state.views ? state.gen : null;
-  const url = new URL(runHash(state.params, gen), location.href).href;
-  const status = $("copyRunStatus");
-  try {
-    await navigator.clipboard.writeText(url);
-    status.textContent = "Run link copied.";
-  } catch {
-    const field = document.createElement("input");
-    field.readOnly = true;
-    field.value = url;
-    field.setAttribute("aria-label", "Run link");
-    status.replaceChildren("Copy this run link: ", field);
-    field.focus();
-    field.select();
-  }
-}
-
 // ---------- playback ----------
 function show(gen) {
   state.gen = Math.max(0, Math.min(gen, available() - 1));
@@ -1113,7 +1094,6 @@ function renderProgress() {
   end.disabled = !state.total || (ready === 0 && !state.running);
   end.textContent = state.cancelled ? "Last generation" : "Final check";
   end.title = state.cancelled ? "Jump to the last recorded generation" : "Jump to the last generation and its held-out evaluation";
-  $("copyRunLink").disabled = !state.params;
   const active = $("activeRun"), p = state.params;
   active.hidden = !p;
   if (p) {
@@ -1153,7 +1133,6 @@ async function start(params, target = null) {
   const current = state = { ...emptyRun(), runs, domain, total: generations, pending, running: true,
     autoplay: !pending, reference: referenceFor(runs[list[0]]), params };
   draftNotice = "";
-  $("copyRunStatus").replaceChildren();
   clearRunViews();
   setRunning(true);
   requestProgress();
@@ -1263,7 +1242,6 @@ $("speed").addEventListener("input", showSpeed);
 showSpeed();
 $("run").addEventListener("click", e => { if (e.isTrusted) launchDraft(); });
 $("cancel").addEventListener("click", cancelSearch);
-$("copyRunLink").addEventListener("click", copyRunLink);
 $("labPresets").addEventListener("change", e => {
   const name = e.target.value;
   if (name === "custom") restoreCustom();
