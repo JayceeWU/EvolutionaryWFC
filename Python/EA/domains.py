@@ -28,7 +28,7 @@ def maze_domain(path_target=None, *, size=MAZE_SIZE, genotype_shape=(4, 4)):
     """Square Maze scored by Python.evaluation.evaluate_maze with a configurable path target.
 
     Default 32: every step in the paper's Fig. 2 equals (1 + path/32) / 2, and with 16 (BinaryProblem's
-    native 8x8 target) random search saturates at 1.0 (see EXPERIMENTS.md, D1).
+    native 8x8 target) random search saturates at 1.0 (see doc/EXPERIMENTS.md, D1).
     """
     target = maze_path_target(path_target, size)
 
@@ -40,7 +40,7 @@ def maze_domain(path_target=None, *, size=MAZE_SIZE, genotype_shape=(4, 4)):
 def zelda_domain(tiles=TILES, enemy_range=ENEMY_RANGE, path_target=ZELDA_PATH_TARGET, *, genotype_shape=(4, 4)):
     """16x16 Zelda scored by Python.evaluation.evaluate_zelda (0.7 * Rentity + 0.3 * Rplay).
 
-    Default tiles are the paper's eight (three enemy types, see EXPERIMENTS.md, D2); BENCHMARK_TILES
+    Default tiles are the paper's eight (three enemy types, see doc/EXPERIMENTS.md, D2); BENCHMARK_TILES
     uses the Benchmark's single enemy type. Rendering draws every enemy as the Benchmark's bat.
     """
     enemy_range = tuple(enemy_range)

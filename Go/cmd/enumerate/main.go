@@ -1,5 +1,5 @@
 // Command enumerate scores every 4x4 binary Maze genotype on fixed WFC seeds (Maze enumeration,
-// E08–E09 in Python/EA/EXPERIMENTS.md). Run from EWFC/Go with go run ./cmd/enumerate -help.
+// E08–E09 in doc/EXPERIMENTS.md). Run from EWFC/Go with go run ./cmd/enumerate -help.
 package main
 
 import (
@@ -364,7 +364,7 @@ func run(args []string) error {
 	}
 	summary := map[string]any{
 		"command":  strings.Join(append([]string{"go run ./cmd/enumerate"}, args...), " "),
-		"protocol": "Python/EA/EXPERIMENTS.md, E08–E09 Maze enumeration",
+		"protocol": "doc/EXPERIMENTS.md, E08–E09 Maze enumeration",
 		"encoding": encoding, "ranking": ranking,
 		"domain": evaluation.MazeDomainName(*pathTarget, *size), "config": cfg, "path_target": *pathTarget,
 		"seeds": seeds, "id_range": [2]uint64{idStart, idStop}, "genotypes": len(records), "generations": generations,

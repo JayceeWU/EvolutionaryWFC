@@ -2,8 +2,8 @@
 
 E38 tests what evolutionary search adds to Zelda entity placement. E39 tests whether re-evaluation improves the Maze
 qualification rate. Both use new seeds and keep the selected input fixed for evaluation. [E20
-placement](../Python/EA/EXPERIMENTS.md#e20-zelda-repair-and-placement) · [E27 adaptive
-re-evaluation](../Python/EA/EXPERIMENTS.md#e27-adaptive-re-evaluation-with-racing)
+placement](EXPERIMENTS.md#e20-zelda-repair-and-placement) · [E27 adaptive
+re-evaluation](EXPERIMENTS.md#e27-adaptive-re-evaluation-with-racing)
 
 ## E38 Zelda evolutionary search and entity placement
 

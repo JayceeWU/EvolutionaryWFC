@@ -2,7 +2,7 @@
 
 A reproduction of Rajesh, Khalifa and Togelius's [*Evolutionary Wave Function Collapse*](doc/EWFC.pdf). It compares the WFC inputs found by an EA and by random search, and uses independent seeds to test whether those inputs repeatedly generate high-quality, qualified Maze and Zelda levels.
 
-Read the [experiment log](Python/EA/EXPERIMENTS.md) for protocols, data and rerun commands.
+Read the [experiment log](doc/EXPERIMENTS.md) for protocols, data and rerun commands.
 
 ## Installation and tests
 

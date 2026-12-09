@@ -5,7 +5,7 @@ Figures 2 and 3 within the 5th to 95th percentiles of the reproduction distribut
 does. This criterion was set after seeing the Maze results and before seeing Zelda, and the main reproduction
 configuration E17 was also chosen after seeing these data. This round reruns all four settings on never-used search
 seeds 60 to 89 to test whether this conclusion replicates. [E34
-log](../Python/EA/EXPERIMENTS.md#e34-non-periodic-input-and-symmetry-8)
+log](EXPERIMENTS.md#e34-non-periodic-input-and-symmetry-8)
 
 ## Setup
 

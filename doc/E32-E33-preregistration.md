@@ -3,7 +3,7 @@
 This protocol takes E31's fixed elites and original searches as the baseline. E32 tests whether, after the native score
 reaches 1.0 very early, a single evaluation can select inputs that pass reliably. E33 separately measures how hard it is
 for a level to enter the native simulation and how hard it is to complete after entering. [E31
-log](../Python/EA/EXPERIMENTS.md#e31-four-native-benchmark-domains)
+log](EXPERIMENTS.md#e31-four-native-benchmark-domains)
 
 ## E32 Binary
 

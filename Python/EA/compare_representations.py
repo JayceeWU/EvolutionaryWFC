@@ -1,7 +1,7 @@
 """E12: compare fixed-budget WFC-input and direct-map searches on frozen final evaluations.
 
 Run from EWFC with python -m Python.EA.compare_representations --go-root runs/e12_go_timing
---output runs/e12_representation_comparison (see E10-E12 in EXPERIMENTS.md).
+--output runs/e12_representation_comparison (see E10-E12 in doc/EXPERIMENTS.md).
 All source directories can be overridden with the corresponding CLI option.
 """
 import argparse

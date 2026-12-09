@@ -1,5 +1,5 @@
 // Package enumerate scores every 4x4 binary Maze genotype on a fixed set of WFC seeds
-// (the E08 protocol in Python/EA/EXPERIMENTS.md).
+// (the E08 protocol in doc/EXPERIMENTS.md).
 //
 // Genotype IDs read the grid row by row as a 16-bit binary number: bit 15 (the most significant)
 // is cell (0, 0), bit 0 is cell (3, 3). So fmt.Sprintf("%016b", id) is the grid in row-major order,

@@ -57,5 +57,5 @@ patching; `output_mask` can restrict the allowed tiles of given output cells (E4
 - For non-periodic output, solve only the `(H-N+1)×(W-N+1)` valid origins, then fill the H×W output with the edge
   patterns.
 
-See the [reproduction settings](../EA/EXPERIMENTS.md#inferred-settings) and [evaluation
+See the [reproduction settings](../../doc/EXPERIMENTS.md#inferred-settings) and [evaluation
 module](../evaluation/README.md) for tile IDs and failure scoring.

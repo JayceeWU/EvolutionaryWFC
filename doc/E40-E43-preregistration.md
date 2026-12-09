@@ -3,8 +3,8 @@
 After E35 and E36, the paper's Maze EA endpoint remains near the bottom of the reproduction distribution, and Zelda EA
 rarely reaches 0.690 by generation 27. E40 compares whole curves, E41 checks claims across settings, E42 tests search
 implementation choices, and E43 analyzes the paper's example levels.
-[E35](../Python/EA/EXPERIMENTS.md#e35-preregistered-confirmation-of-curve-compatibility) ·
-[E36](../Python/EA/EXPERIMENTS.md#e36-mutation-rule-sweep)
+[E35](EXPERIMENTS.md#e35-preregistered-confirmation-of-curve-compatibility) ·
+[E36](EXPERIMENTS.md#e36-mutation-rule-sweep)
 
 Shared conventions: paper curves are read by `paper_figures.read_curves`, and paper generations 1 to 100 correspond to our
 generations 0 to 99. If a Maze paper readout differs from the nearest (1 + k/32)/2 by at most 0.002 (the reading error of

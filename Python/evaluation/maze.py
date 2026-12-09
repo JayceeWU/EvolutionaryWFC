@@ -8,7 +8,7 @@ from pcg_benchmark.probs.utils import get_range_reward
 from Python.WFC import Config, Result, generate
 from ._grid import game_grid
 
-# Every step in the paper's Fig. 2 equals (1 + path/32) / 2; see Python/EA/EXPERIMENTS.md, D1.
+# Every step in the paper's Fig. 2 equals (1 + path/32) / 2; see doc/EXPERIMENTS.md, D1.
 PATH_TARGET = 32
 MAZE_SIZE = 8
 

@@ -2,7 +2,7 @@
 
 Build the Go evaluator from Go/ with `go build -o ../.cache/maze-panel.exe ./cmd/maze-panel`.
 Then run from EWFC: `python -m Python.EA.cross_size --go .cache/maze-panel.exe --output runs/e25_maze_cross_size`.
-The direct and exhaustive input folders below follow the E25 commands in EXPERIMENTS.md.
+The direct and exhaustive input folders below follow the E25 commands in doc/EXPERIMENTS.md.
 """
 import argparse
 import json

@@ -4,7 +4,7 @@ E35 re-checked E17 and E34 on search seeds 60 to 89. Under both symmetry 8 setti
 is still low, and Zelda EA runs that reach 0.690 at generation 27 are still rare. This experiment tests whether one
 mutation rule shared by both domains can make Zelda reach the paper's early level more often while keeping the Maze
 curve compatible. [E35 preregistration and
-results](../Python/EA/EXPERIMENTS.md#e35-preregistered-confirmation-of-curve-compatibility)
+results](EXPERIMENTS.md#e35-preregistered-confirmation-of-curve-compatibility)
 
 ## Fixed conditions and candidate matrix
 

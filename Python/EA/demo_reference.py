@@ -6,7 +6,7 @@ endpoint; E34's per-seed table gives each elite's held-out quality on generation
 table gives the EA's search estimate and held-out quality with one, ten or racing evaluations per input
 (wrapping input). The four Maze enumerations on seeds 30-59 give the held-out quality of all 65,536 inputs:
 the top 1,000 and all their cutoff ties exactly, and every 0.1% quantile. Run from EWFC after the E34 source directories and the
-enumerations exist in runs/ (commands under E34 and E08-E09 in EXPERIMENTS.md):
+enumerations exist in runs/ (commands under E34 and E08-E09 in doc/EXPERIMENTS.md):
 
     python -m Python.EA.demo_reference
 """

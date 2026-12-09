@@ -46,8 +46,8 @@ comparison under symmetry 1 and seeks to generation 99 after the run starts.
 
 The checked-in `web/reference.js` supplies the lab's comparison curves, held-out distributions and Maze ranks. To
 regenerate it, first produce the eight E34 search groups and four Maze enumerations on generation seeds 30 to 59 in
-`runs/` using the commands for [E34](../../Python/EA/EXPERIMENTS.md#e34-non-periodic-input-and-symmetry-8) and
-[E08 and E09](../../Python/EA/EXPERIMENTS.md#e08-and-e09-maze-enumeration). Then run
+`runs/` using the commands for [E34](../../doc/EXPERIMENTS.md#e34-non-periodic-input-and-symmetry-8) and
+[E08 and E09](../../doc/EXPERIMENTS.md#e08-and-e09-maze-enumeration). Then run
 `uv run --locked python -m Python.EA.demo_reference` from the repository root.
 
 A program calling `ewfcRun(paramsJSON[, onGeneration])` can pass `symmetry` (default 8), `input_periodic` (default true),

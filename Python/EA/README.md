@@ -2,7 +2,7 @@
 
 Implements the paper's evolutionary algorithm (Section III-D) and random search baseline (Section III-E). The default
 WFC search evaluates one generated level per input; direct mode searches complete levels with the same scoring function.
-See the [experiment log](EXPERIMENTS.md) for protocols, rerun commands and archived results.
+See the [experiment log](../../doc/EXPERIMENTS.md) for protocols, rerun commands and archived results.
 
 ## Algorithm
 
@@ -38,7 +38,7 @@ the WFC seed of every evaluation is drawn, so under the same seed EA and random 
 populations and evaluation seeds. `repeats=k` (E13 to E15) evaluates each individual with k seeds per generation and takes
 the mean.
 
-See the [scoring formulas](../evaluation/README.md) and [inferred settings](EXPERIMENTS.md#inferred-settings).
+See the [scoring formulas](../evaluation/README.md) and [inferred settings](../../doc/EXPERIMENTS.md#inferred-settings).
 
 ## Python API
 
@@ -69,7 +69,7 @@ uv run --locked python -m Python.EA --domain zelda --symmetry 8 --seed-range 0 3
 ```
 
 The CLI runs both search methods by default. `--seed-range START STOP` excludes STOP. Symmetry defaults to 1;
-the main reproduction uses 8 ([decision D4](EXPERIMENTS.md#inferred-settings)). See `--help` for other options.
+the main reproduction uses 8 ([decision D4](../../doc/EXPERIMENTS.md#inferred-settings)). See `--help` for other options.
 
 Each run writes to a new directory.
 

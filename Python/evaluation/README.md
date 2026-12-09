@@ -33,7 +33,7 @@ fitness = (R(regions; 1 is best, 0 above 6.4) + min(path / path_target, 1)) / 2
 Both rewards use the Benchmark's `get_range_reward`. The default path target is **32 for 8×8 levels**, compared with 16
 in the Benchmark. The sustained plateaus in the paper's Figure 2 fit `(1 + path/32)/2`. With target 16, both searches
 quickly reach a perfect score. The `BinaryProblem` constructor rejects target 32 at 8×8, so we apply its scoring formula
-directly. See [Inferred settings](../EA/EXPERIMENTS.md#inferred-settings).
+directly. See [Inferred settings](../../doc/EXPERIMENTS.md#inferred-settings).
 
 `path` follows the Benchmark's `get_longest_path` (two shortest-path searches within each connected component), not the
 exact longest simple path. Scoring always uses non-periodic 4-adjacency, even when WFC output is periodic.

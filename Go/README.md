@@ -35,7 +35,7 @@ See each command's `-help` for other options. The EA writes `<method>/seed_N/run
 | `cmd/demo` | WebAssembly entry point of the browser demo, see [demo/README.md](demo/README.md) |
 
 Except for `cmd/ea` and `cmd/enumerate`, these commands are usually built and called by the Python experiment scripts;
-the full commands are in the [experiment log](../Python/EA/EXPERIMENTS.md).
+the full commands are in the [experiment log](../doc/EXPERIMENTS.md).
 
 `cmd/enumerate` writes three files. `scores.csv` has one row per input: ID, 16-bit string, rank, translation-equivalence
 class, `mean` (`np.mean`), `std` (ddof=0), `total`, success rate, failed seeds and the raw score of each seed, with floats
@@ -43,7 +43,7 @@ in their shortest round-trip form. `summary.json` records the configuration, the
 distribution and the timing. `best_outputs.json` stores the levels of the inputs tied for first under each seed. The most
 significant bit of the ID is cell (0,0), that is, `format(id, "016b")` read row by row.
 Inputs are ranked by `total` (the exact sum of the 30 scores, equal to Python's `math.fsum`) from high to low, and exactly
-equal totals tie; see [E08 and E09](../Python/EA/EXPERIMENTS.md#e08-and-e09-maze-enumeration).
+equal totals tie; see [E08 and E09](../doc/EXPERIMENTS.md#e08-and-e09-maze-enumeration).
 
 ## Go API
 
@@ -98,5 +98,5 @@ To be bit-exact, Go replicates these NumPy details:
 `log` is computed by each language's math library. The reference data match value for value on Windows and Linux; on a
 new platform, running `go test ./...` reveals any last-digit differences.
 
-See [E26](../Python/EA/EXPERIMENTS.md#e26-generation-cost-and-amortization) for the timing protocol, results and rerun
+See [E26](../doc/EXPERIMENTS.md#e26-generation-cost-and-amortization) for the timing protocol, results and rerun
 command.
