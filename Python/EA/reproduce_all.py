@@ -3,6 +3,8 @@
 import argparse
 from dataclasses import dataclass
 from datetime import datetime, timezone
+from hashlib import sha256
+import json
 import os
 from pathlib import Path
 import shlex
@@ -16,6 +18,7 @@ from .common import ROOT, atomic_json, git_state, read_json
 TOOLS = ("ea", "finalquality", "enumerate", "adaptive", "globalcheck", "maze-panel",
          "cost", "placementpanel", "e46search", "wfc")
 DEFAULT_OUTPUT = Path("runs/full_study")
+LEDGER_VERSION = 1
 
 
 @dataclass(frozen=True)
@@ -29,8 +32,9 @@ class Task:
     cwd: Path
 
     def description(self):
-        return {"experiments": self.experiments, "command": self.command, "cwd": str(self.cwd),
-                "inputs": tuple(map(str, self.inputs)), "outputs": tuple(map(str, self.outputs))}
+        return {"experiments": list(self.experiments), "command": list(self.command), "cwd": str(self.cwd),
+                "inputs": list(map(str, self.inputs)), "outputs": list(map(str, self.outputs)),
+                "owned": list(map(str, self.owned))}
 
 
 class Recipe:
@@ -72,6 +76,61 @@ def utc_now():
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
+def provenance(ctx, tasks):
+    lock = ctx.root / "uv.lock"
+    try:
+        lock_hash = sha256(lock.read_bytes()).hexdigest()
+    except FileNotFoundError:
+        lock_hash = None
+    except OSError as error:
+        raise ValueError(f"could not read {lock}: {error}") from error
+    recipe = json.dumps([(task.key, task.description()) for task in tasks], sort_keys=True, separators=(",", ":"))
+    # A user can place a batch in an unignored subdirectory. Exclude only its own generated files.
+    git = git_state(ctx.root, exclude=ctx.runs if ctx.runs != Path(".") else None)
+    return {"git": git, "lock_sha256": lock_hash, "plan_sha256": sha256(recipe.encode("utf-8")).hexdigest()}
+
+
+def clean_commit(provenance):
+    git = provenance.get("git")
+    return git.get("commit") if isinstance(git, dict) and git.get("dirty") is False else None
+
+
+def check_resume(ctx, tasks, ledger, current):
+    def refuse(reason):
+        raise ValueError(f"cannot resume {ctx.runs}: {reason}. Existing outputs were not changed; "
+                         "restore the original inputs or choose a new --output directory")
+
+    if not isinstance(ledger, dict) or ledger.get("version") != LEDGER_VERSION:
+        refuse("this ledger does not have the required provenance (use the original version of the runner to resume it)")
+    original_commit = clean_commit(ledger)
+    if not original_commit:
+        refuse("the original checkout was dirty or its Git commit could not be verified")
+    current_commit = clean_commit(current)
+    if not current_commit:
+        refuse("the current checkout is dirty or its Git commit could not be verified")
+    if current_commit != original_commit:
+        refuse(f"the Git commit changed (expected {original_commit}, found {current_commit})")
+    if not ledger.get("lock_sha256") or current["lock_sha256"] != ledger["lock_sha256"]:
+        refuse("uv.lock is missing, changed or was not recorded")
+    if current["plan_sha256"] != ledger.get("plan_sha256"):
+        refuse("the ordered task plan or its commands changed")
+
+    # Check the whole ledger before continuing, including steps after any failed step.
+    by_key = {task.key: task for task in tasks}
+    steps = ledger.get("steps")
+    if not isinstance(steps, dict):
+        refuse("the ledger's step records are invalid")
+    for key, step in steps.items():
+        task = by_key.get(key)
+        if (task is None or not isinstance(step, dict) or step.get("status") not in ("running", "failed", "complete")
+                or any(step.get(field) != value for field, value in task.description().items())):
+            refuse(f"the stored definition of {key} does not match the plan")
+        if step["status"] == "complete":
+            missing = next((path for path in task.outputs if not (ctx.root / path).exists()), None)
+            if missing is not None:
+                refuse(f"completed task {key} is missing {missing}")
+
+
 def isolate_partial(root, runs, task, stamp):
     for path in task.owned:
         source = root / path
@@ -82,6 +141,7 @@ def isolate_partial(root, runs, task, stamp):
 
 
 def execute(ctx, tasks, *, resume=False):
+    tasks = tuple(tasks)
     root = ctx.root
     run_root = root / ctx.runs
     ledger_path = run_root / "reproduction.json"
@@ -89,14 +149,19 @@ def execute(ctx, tasks, *, resume=False):
         if not ledger_path.is_file():
             raise ValueError(f"no batch to resume at {ctx.runs}; choose the previous output with --output")
         ledger = read_json(ledger_path)
+        check_resume(ctx, tasks, ledger, provenance(ctx, tasks))
     else:
+        current = provenance(ctx, tasks)
         # Reserve the batch directory without touching any sibling results.
         try:
             run_root.mkdir(parents=True)
         except FileExistsError as error:
             raise ValueError(f"{ctx.runs} already exists; use --resume or choose a new --output directory") from error
-        ledger = {"started": utc_now(), "git": git_state(), "steps": {}}
+        ledger = {"version": LEDGER_VERSION, "started": utc_now(), **current, "steps": {}}
         atomic_json(ledger_path, ledger)
+        if not clean_commit(current) or not current["lock_sha256"]:
+            print("This batch cannot be resumed: start from a clean Git checkout with uv.lock to enable resume.",
+                  file=sys.stderr)
     logs = run_root / "_logs"
     logs.mkdir(exist_ok=True)
     (run_root / "_tools").mkdir(exist_ok=True)
@@ -150,7 +215,8 @@ def main(argv=None):
     check_path = ctx.runs / "reproduction_audit.json"
     atomic_json(ctx.root / check_path, report)
     print(f"Archive comparison: {len(report['matched'])} matched, {len(report['differences'])} differences; {check_path}")
+    return int(bool(report["differences"]))
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

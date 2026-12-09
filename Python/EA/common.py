@@ -72,13 +72,21 @@ def first_hit(values, target):
     return next((generation for generation, value in enumerate(values, 1) if value >= target), None)
 
 
-def git_state():
+def git_state(root=ROOT, *, exclude=None):
     def git(*args):
-        done = subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True)
+        done = subprocess.run(["git", *args], cwd=root, capture_output=True, text=True)
         return done.stdout.strip() if done.returncode == 0 else None
-    status = git("status", "--porcelain")
+    if exclude is None:
+        status = git("status", "--porcelain")
+        dirty = bool(status) if status is not None else None
+    else:
+        # Ignore the batch's generated files, but never hide modifications to tracked files.
+        tracked = git("status", "--porcelain", "--untracked-files=no")
+        untracked = git("ls-files", "--others", "--exclude-standard", "--", ".",
+                        f":(top,exclude,literal){Path(exclude).as_posix()}")
+        dirty = bool(tracked or untracked) if tracked is not None and untracked is not None else None
     return {"commit": git("rev-parse", "HEAD"), "branch": git("rev-parse", "--abbrev-ref", "HEAD"),
-            "dirty": bool(status) if status is not None else None}
+            "dirty": dirty}
 
 
 def archive_files(output, record_dir, name, *files):

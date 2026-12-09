@@ -1,5 +1,7 @@
 # EWFC
 
+**[Read the final report (PDF)](doc/Reproducing%20and%20Extending%20Evolutionary%20WFC.pdf) · [Open the online demo](https://jayceewu.github.io/EvolutionaryWFC/)**
+
 A reproduction of Rajesh, Khalifa and Togelius's [*Evolutionary Wave Function Collapse*](doc/EWFC.pdf). It compares the WFC inputs found by an EA and by random search, and uses independent seeds to test whether those inputs repeatedly generate high-quality, qualified Maze and Zelda levels.
 
 Read the [experiment log](doc/EXPERIMENTS.md) for protocols, data and rerun commands.
@@ -30,7 +32,9 @@ The full study writes to `runs/full_study` by default and leaves `runs/paper_e17
 uv run --locked python -m Python.EA.reproduce_all
 ```
 
-Allow several hours and about 6 GiB. The batch writes `reproduction.json` and `reproduction_audit.json` inside its output directory. Add `--resume` to continue in the same directory with the same source and lockfile. For another fresh batch, choose a new directory with `--output`, such as `runs/full_study_2`. To resume a batch from the old layout, use `--output runs --resume`.
+Allow several hours and about 6 GiB. The batch writes `reproduction.json` and `reproduction_audit.json` inside its output directory. The command exits with a nonzero status if the archive comparison finds differences.
+
+Use `--resume` with the original output directory, a clean checkout of the same commit, and the same `uv.lock` and task plan. Resume also checks that completed outputs still exist. For an older batch without this provenance or a fresh run, choose a new directory with `--output`, such as `runs/full_study_2`.
 
 ## Implementation and license
 

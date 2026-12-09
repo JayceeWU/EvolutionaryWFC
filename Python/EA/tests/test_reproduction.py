@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 from Python.EA import reproduce_all
-from Python.EA.common import ROOT, atomic_json, read_json, write_csv
+from Python.EA.common import ROOT, atomic_json, git_state, read_json, write_csv
 from Python.EA.final_quality import Panel
 from Python.EA.go_final_quality import prefetch_go
 from Python.EA.reproduction_checks import audit, compare_rows
@@ -109,10 +109,39 @@ def test_atomic_json_retries_a_windows_sharing_conflict(tmp_path, monkeypatch):
     assert attempts == [path, path]
 
 
+def batch_source(root, monkeypatch):
+    (root / "uv.lock").write_text("locked dependencies", encoding="utf-8")
+    git = {"commit": "old-commit", "branch": "main", "dirty": False}
+    monkeypatch.setattr(reproduce_all, "git_state", lambda root, *, exclude: git.copy())
+    return git
+
+
+def test_batch_git_provenance_excludes_only_its_untracked_outputs(tmp_path):
+    def git(*args):
+        subprocess.run(["git", *args], cwd=tmp_path, capture_output=True, check=True)
+
+    git("init")
+    batch = Path("custom-output")
+    (tmp_path / batch).mkdir()
+    source = tmp_path / batch / "source.py"
+    source.write_text("original", encoding="utf-8")
+    git("add", source.relative_to(tmp_path).as_posix())
+    git("-c", "user.name=Test", "-c", "user.email=test@example.invalid", "-c", "commit.gpgsign=false",
+        "commit", "-m", "Record source")
+    (tmp_path / batch / "generated.csv").write_text("new output", encoding="utf-8")
+    assert git_state(tmp_path)["dirty"] is True
+    assert git_state(tmp_path, exclude=batch)["dirty"] is False
+    source.write_text("changed source", encoding="utf-8")
+    assert git_state(tmp_path, exclude=batch)["dirty"] is True
+    source.write_text("original", encoding="utf-8")
+    (tmp_path / "untracked.py").write_text("not a batch output", encoding="utf-8")
+    assert git_state(tmp_path, exclude=batch)["dirty"] is True
+
+
 def test_batch_resumes_after_isolating_partial_output(tmp_path, monkeypatch):
     root = tmp_path.resolve()
     ctx = reproduce_all.Recipe(root)
-    monkeypatch.setattr(reproduce_all, "git_state", lambda: {})
+    git = batch_source(root, monkeypatch)
     standalone = root / "runs/paper_e17/summary.json"
     standalone.parent.mkdir(parents=True)
     standalone.write_text("original", encoding="utf-8")
@@ -135,6 +164,7 @@ def test_batch_resumes_after_isolating_partial_output(tmp_path, monkeypatch):
     monkeypatch.setattr(reproduce_all.subprocess, "run", run)
     with pytest.raises(subprocess.CalledProcessError):
         reproduce_all.execute(ctx, [a, b])
+    git["branch"] = "same-commit-on-another-branch"
     state = reproduce_all.execute(ctx, [a, b], resume=True)
     assert seen == ["one", "two", "two"]
     assert state["experiments"] == ["E01", "E02"]
@@ -145,6 +175,67 @@ def test_batch_resumes_after_isolating_partial_output(tmp_path, monkeypatch):
     assert seen == ["one", "two", "two"]
 
 
+@pytest.mark.parametrize(("scenario", "reason"), [
+    ("older ledger", "required provenance"),
+    ("original dirty", "original checkout was dirty"),
+    ("current dirty", "current checkout is dirty"),
+    ("commit", "Git commit changed"),
+    ("lock", "uv.lock is missing, changed"),
+    ("plan", "ordered task plan"),
+    ("stored command", "stored definition of complete"),
+    ("missing output", "completed task complete is missing"),
+])
+def test_batch_refuses_incompatible_resume_before_touching_outputs(tmp_path, monkeypatch, scenario, reason):
+    root = tmp_path.resolve()
+    ctx = reproduce_all.Recipe(root)
+    git = batch_source(root, monkeypatch)
+    batch = root / ctx.runs
+    completed_output = ctx.runs / "done/result.csv"
+    partial = ctx.runs / "pending/partial.txt"
+    completed = ctx.step("complete", ("E01",), ("one",), outputs=(completed_output,))
+    pending = ctx.step("pending", ("E02",), ("two",), owned=(partial.parent,))
+    seen = []
+
+    def run(cmd, **kwargs):
+        seen.append(cmd[0])
+        destination = root / (completed_output if cmd[0] == "one" else partial)
+        destination.parent.mkdir()
+        destination.write_text("keep me", encoding="utf-8")
+        if cmd[0] == "two":
+            raise subprocess.CalledProcessError(1, cmd)
+
+    monkeypatch.setattr(reproduce_all.subprocess, "run", run)
+    with pytest.raises(subprocess.CalledProcessError):
+        reproduce_all.execute(ctx, [completed, pending])
+    ledger = batch / "reproduction.json"
+    if scenario == "current dirty":
+        git["dirty"] = True
+    elif scenario == "commit":
+        git["commit"] = "new-commit"
+    elif scenario == "lock":
+        (root / "uv.lock").write_text("updated dependencies", encoding="utf-8")
+    elif scenario == "plan":
+        pending = ctx.step("pending", ("E02",), ("two", "--changed"), owned=(partial.parent,))
+    elif scenario == "missing output":
+        (root / completed_output).unlink()
+    else:
+        record = read_json(ledger)
+        if scenario == "older ledger":
+            del record["version"]
+        elif scenario == "original dirty":
+            record["git"]["dirty"] = True
+        elif scenario == "stored command":
+            record["steps"]["complete"]["command"] = ["stale"]
+        atomic_json(ledger, record)
+    before = ledger.read_bytes()
+    with pytest.raises(ValueError, match=reason):
+        reproduce_all.execute(ctx, [completed, pending], resume=True)
+    assert ledger.read_bytes() == before
+    assert (root / partial).read_text(encoding="utf-8") == "keep me"
+    assert not (batch / "_failed").exists()
+    assert seen == ["one", "two"]
+
+
 def test_batch_child_uses_an_explicit_output_directory(tmp_path, monkeypatch):
     ctx = reproduce_all.Recipe(tmp_path, "runs/another_batch")
     output = ctx.runs / "resolved.txt"
@@ -152,7 +243,7 @@ def test_batch_child_uses_an_explicit_output_directory(tmp_path, monkeypatch):
               "from Python.EA.common import RUNS; "
               "(RUNS / 'resolved.txt').write_text(str(RUNS), encoding='utf-8')")
     task = ctx.step("probe", ("E01",), (sys.executable, "-c", script), outputs=(output,))
-    monkeypatch.setattr(reproduce_all, "git_state", lambda: {})
+    batch_source(ctx.root, monkeypatch)
     reproduce_all.execute(ctx, [task])
     assert (ctx.root / output).read_text(encoding="utf-8") == str(ctx.root / ctx.runs)
 
@@ -171,3 +262,15 @@ def test_batch_audit_reads_scoped_outputs(tmp_path):
     report = audit(ctx.root, tasks, ctx.runs)
     assert report["matched"] == [paper.as_posix(), csv_path.as_posix()]
     assert report["differences"] == {}
+
+
+@pytest.mark.parametrize("differences", [{}, {"result.csv": "wrong value"}])
+def test_batch_cli_exit_status_preserves_audit(tmp_path, monkeypatch, differences):
+    ctx = reproduce_all.Recipe(tmp_path)
+    report = {"matched": [], "differences": differences}
+    monkeypatch.setattr(reproduce_all, "Recipe", lambda **kwargs: ctx)
+    monkeypatch.setattr(reproduce_all, "plan", lambda ctx: [])
+    monkeypatch.setattr(reproduce_all, "execute", lambda *args, **kwargs: None)
+    monkeypatch.setattr("Python.EA.reproduction_checks.audit", lambda *args: report)
+    assert reproduce_all.main([]) == int(bool(differences))
+    assert read_json(ctx.root / ctx.runs / "reproduction_audit.json") == report
