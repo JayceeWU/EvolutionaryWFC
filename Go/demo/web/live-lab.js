@@ -720,17 +720,18 @@ function pause(updateAddress = true) {
   const wasPlaying = state.timer != null;
   clearTimeout(state.timer);
   state.timer = null;
+  if (wasPlaying && paint) paint = { gen: state.gen };
   $("play").textContent = "Play";
-  if (wasPlaying && updateAddress) writeHash(paint?.gen ?? state.gen);
+  if (wasPlaying && updateAddress) writeHash(state.views ? state.gen : null);
 }
 
 function play() {
-  if (!state.views || lastGen() < 1) return;
+  if (lastGen() < 1) return;
   if (state.pending) requestProgress();
   state.pending = null;
   if (state.gen >= lastGen()) requestShow(0);
   $("play").textContent = "Pause";
-  writeHash(paint?.gen ?? state.gen);
+  if (state.views) writeHash(paint?.gen ?? state.gen);
   const tick = () => {
     if (state.gen >= lastGen()) return pause();
     if (state.gen + 1 >= available()) { // playback caught up with the search: wait for the next generation
@@ -748,7 +749,6 @@ function stepTo(gen) {
   if (!available()) return;
   pause(false);
   state.pending = null;
-  state.autoplay = false;
   const target = Math.max(0, Math.min(gen, available() - 1));
   requestShow(target);
   requestProgress();
@@ -759,21 +759,19 @@ function seekEnd() {
   if (!state.total) return;
   if (!state.running) { stepTo(lastGen()); return; }
   pause(false);
-  state.autoplay = false;
   state.pending = { gen: lastGen(), final: true };
   requestProgress();
   writeHash(lastGen());
 }
 
 function setRunning(running) {
-  $("run").disabled = running;
-  $("cancel").hidden = !running;
+  $("seed").disabled = running;
 }
 
 function clearRunViews() {
   for (const id of ["bests", "population", "chartLegend"]) $(id).replaceChildren();
   $("popTitle").textContent = "Population";
-  $("popNote").textContent = "Run to see the first generation.";
+  $("popNote").textContent = "Press Play to start the search.";
   const canvas = $("chart");
   canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height);
   $("genLabel").textContent = "Generation –";
@@ -790,6 +788,9 @@ function renderProgress() {
   if (first) {
     buildViews();
     paint = { gen: state.gen };
+    if (!state.pending) writeHash(state.gen);
+  } else if (!state.views) {
+    $("popNote").textContent = state.running ? "Computing the first generation…" : "Press Play to start the search.";
   }
   const pending = state.pending;
   if (pending && ready > pending.gen && (!pending.final || complete())) {
@@ -800,16 +801,15 @@ function renderProgress() {
   $("scrub").max = Math.max(0, state.total - 1);
   $("scrub").disabled = ready === 0;
   paintScrub();
-  for (const id of ["play", "step"]) $(id).disabled = ready === 0 || lastGen() === 0;
+  $("step").disabled = ready === 0 || lastGen() === 0;
   const end = $("end");
   end.disabled = !state.total || (ready === 0 && !state.running);
   end.textContent = state.cancelled ? "Last generation" : "Final check";
   end.title = state.cancelled ? "Jump to the last recorded generation" : "Jump to the last generation and its held-out evaluation";
-  if (first && !pending && state.autoplay && !reducedMotion.matches) play();
 }
 
 async function start(params, target = null) {
-  if (state.running) cancelSearch();
+  if (state.running) return;
   pause(false);
   const { domain, seed } = params, generations = LIVE_GENERATIONS, list = LIVE_METHODS;
   const runs = {};
@@ -821,12 +821,13 @@ async function start(params, target = null) {
   const token = ++runToken;
   const pending = target == null ? null : { gen: target, final: target === generations - 1 };
   const current = state = { ...emptyRun(), runs, domain, total: generations, pending, running: true,
-    autoplay: !pending, reference: referenceFor(runs[list[0]]), params };
+    reference: referenceFor(runs[list[0]]), params };
   setRunError();
   clearRunViews();
   setRunning(true);
   requestProgress();
   writeHash(target);
+  if (!pending) play();
   loadReference().then(ref => {
     if (!ref || state !== current) return;
     current.reference = referenceFor(runs[list[0]]);
@@ -853,7 +854,6 @@ async function start(params, target = null) {
     current.cancelled = true;
     current.total = available();
     current.pending = null;
-    current.autoplay = false;
     pause(false);
     current.gen = Math.max(0, Math.min(paint?.gen ?? current.gen, lastGen()));
     if (current.views) {
@@ -877,7 +877,6 @@ function loadLabLink() {
     if (id === activeCase && state.params && seed === state.params.seed &&
         (state.running || (available() && (gen == null || gen < available())))) {
       pause(false);
-      state.autoplay = false;
       if (gen != null) {
         if (gen < available() && (gen !== lastGen() || !state.running || complete())) stepTo(gen);
         else state.pending = { gen, final: gen === lastGen() };
@@ -902,6 +901,17 @@ function launchDraft() {
   } catch (err) {
     setRunError(err.message);
   }
+}
+
+function toggleLivePlayback(allowStart) {
+  if (!CASES[activeCase]?.domain) return;
+  if (state.timer != null) { pause(); return; }
+  const seed = decimal($("seed").value, 0, maxSeed);
+  if (!state.running && (!state.params || state.cancelled || seed !== state.params.seed)) {
+    if (allowStart) launchDraft();
+    return;
+  }
+  play();
 }
 
 // ---------- recorded report experiments ----------
@@ -1237,10 +1247,8 @@ function renderReplay(id) {
   const playing = replayTimer != null;
   const play = $("replayPlay"), scrub = $("replayScrub");
   play.disabled = !frame && !replay.error;
-  play.textContent = replay.error ? "Retry" : playing ? "Pause" : done ? "Replay" :
-    replay.position ? "Resume replay" : "Play replay";
+  play.textContent = replay.error ? "Retry" : playing ? "Pause" : done ? "Replay" : "Play";
   $("replayStep").disabled = !frame || done;
-  $("replayRestart").disabled = !frame || replay.position === 0;
   scrub.disabled = !frame;
   scrub.max = frame ? replay.frames.length - 1 : 0;
   scrub.value = String(replay.position);
@@ -1266,7 +1274,6 @@ function renderReplay(id) {
 
 $("replayPlay").addEventListener("click", playReplay);
 $("replayStep").addEventListener("click", () => seekReplay((replayStates[activeCase]?.position ?? 0) + 1));
-$("replayRestart").addEventListener("click", () => seekReplay(0));
 $("replayScrub").addEventListener("input", e => seekReplay(Number(e.target.value)));
 
 const showSpeed = () => {
@@ -1276,8 +1283,6 @@ const showSpeed = () => {
 };
 $("speed").addEventListener("input", showSpeed);
 showSpeed();
-$("run").addEventListener("click", e => { if (e.isTrusted) launchDraft(); });
-$("cancel").addEventListener("click", cancelSearch);
 for (const button of document.querySelectorAll("[data-case]")) {
   button.addEventListener("click", () => {
     const id = button.dataset.case;
@@ -1295,7 +1300,7 @@ $("seed").addEventListener("input", () => {
   if (seed != null) seeds[activeCase] = seed;
 });
 
-$("play").addEventListener("click", () => (state.timer ? pause() : play()));
+$("play").addEventListener("click", e => toggleLivePlayback(e.isTrusted));
 $("step").addEventListener("click", () => stepTo((paint?.gen ?? state.gen) + 1));
 $("end").addEventListener("click", seekEnd);
 $("scrub").addEventListener("input", e => stepTo(Number(e.target.value)));
@@ -1322,11 +1327,12 @@ reducedMotion.addEventListener("change", e => {
   }
 });
 document.addEventListener("keydown", e => {
-  if (!state.views || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey ||
+  if (!CASES[activeCase]?.domain || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey ||
     document.activeElement?.closest("input, select, button, summary, textarea, a")) return;
+  if (e.key !== " " && !state.views) return;
   const gen = paint?.gen ?? state.gen;
   switch (e.key) {
-    case " ": state.timer ? pause() : play(); break;
+    case " ": if (!e.repeat) toggleLivePlayback(e.isTrusted); break;
     case "ArrowRight": stepTo(gen + 1); break;
     case "ArrowLeft": stepTo(gen - 1); break;
     case "Home": stepTo(0); break;

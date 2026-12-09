@@ -154,11 +154,6 @@ button:disabled { opacity: .5; cursor: default; }
 #replayError { margin: 0; }
 .run-actions { gap: 5px; }
 .run-actions button { min-height: 36px; }
-/* Run and Cancel share one slot so starting a run does not move the timeline. */
-.run-slot { display: grid; }
-.run-slot > button { grid-area: 1 / 1; }
-#cancel[hidden] { display: block !important; visibility: hidden; }
-.run-slot:has(#cancel:not([hidden])) #run { visibility: hidden; }
 .run-actions label { color: var(--muted); font-weight: 600; }
 #seed { min-width: 0; width: 13ch; max-width: 100%; min-height: 36px; font-variant-numeric: tabular-nums; }
 .run-error { margin: 0; padding: 8px 12px; border-left: 2px solid var(--fail); color: var(--fail); font-size: .84rem; }
@@ -167,7 +162,7 @@ button:disabled { opacity: .5; cursor: default; }
 .timeline { flex: 1 1 620px; min-width: 0; gap: 6px 12px; }
 .transport { gap: 5px; }
 .timeline > input[type=range] { flex: 1 1 min(132px, 100%); min-width: 0; }
-#play { min-width: 4.6em; }
+#play { min-width: 5.5em; }
 #genLabel { margin-inline-start: 3px; min-width: 19ch; font-weight: 650; }
 .live-controls input[type=range] {
   -webkit-appearance: none; appearance: none; height: 6px; border-radius: 999px; cursor: pointer;

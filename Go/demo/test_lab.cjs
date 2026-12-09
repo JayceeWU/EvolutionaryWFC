@@ -12,6 +12,7 @@ const liveLabScript = html.match(/<script\b[^>]*\bsrc="(live-lab\.js[^"]*)"/)[1]
 const caseIds = Array.from(html.matchAll(/<button\b[^>]*\bdata-case="([^"]+)"/g), ([, id]) => id);
 const removedChartIds = ["showBand", "showPaper", "showGen", "refNote", "domainNote", "tileLegend"];
 const removedSettingsIds = ["domain", "method", "setting", "generations", "pipeline", "evaluation", "labPresets"];
+const removedControlIds = ["run", "cancel"];
 
 function serveLabJSON(url) {
   const match = url.pathname.match(/^\/ewfc\/(replays\/(?:e39|e38|e24)\.json)$/);
@@ -29,6 +30,7 @@ function lab(hash = "", { render = false, serve = serveLabJSON } = {}) {
     emit(name, data = {}) { this.listeners.get(name)?.({ target: this, ...data }); }
   }
   class Node extends Events {
+    disabled = false;
     value = "";
     items = [];
     attributes = new Map();
@@ -74,15 +76,15 @@ function lab(hash = "", { render = false, serve = serveLabJSON } = {}) {
   }));
   get("caseNav").append(...Object.values(buttons));
   const document = new Events(), window = new Events();
-  Object.assign(document, { getElementById: id => [...removedChartIds, ...removedSettingsIds].includes(id) ? null : get(id),
+  Object.assign(document, { getElementById: id => [...removedChartIds, ...removedSettingsIds, ...removedControlIds].includes(id) ? null : get(id),
     querySelectorAll: selector => get("caseNav").querySelectorAll(selector),
     createElement: tag => Object.assign(new Node(), { tagName: tag.toUpperCase() }),
     currentScript: { src: new URL(liveLabScript, location).href },
     head: { append: script => scripts.push(script) } });
   Object.assign(window, { matchMedia: () => ({ matches: true, addEventListener() {} }) });
   class Worker extends Events {
-    constructor(url) { super(); this.url = new URL(url, location); workers.push(this); }
-    postMessage(params) { this.request = params; }
+    constructor(url) { super(); this.url = new URL(url, location); this.posted = []; workers.push(this); }
+    postMessage(params) { this.request = params; this.posted.push(params); }
     terminate() { this.terminated = true; }
     send(data) { this.onmessage?.({ data }); this.emit("message", { data }); }
   }
@@ -96,12 +98,12 @@ function lab(hash = "", { render = false, serve = serveLabJSON } = {}) {
     getComputedStyle: () => ({ getPropertyValue: () => "" }),
     history: { replaceState: replace, pushState: replace },
     requestAnimationFrame: fn => frames.push(fn),
-    setTimeout: render ? (fn, delay) => {
+    setTimeout: (fn, delay) => {
       const id = Symbol();
       timers.set(id, { fn, delay });
       return id;
-    } : setTimeout,
-    clearTimeout: render ? id => timers.delete(id) : clearTimeout,
+    },
+    clearTimeout: id => timers.delete(id),
   });
   const run = code => runInContext(code, context);
   run(source);
@@ -140,11 +142,17 @@ function populationFrame(generation, { base, bestIndex, tile, origins = [] }) {
   };
 }
 
-async function launchPopulationRun() {
+function pressPlay(a, isTrusted = true) {
+  a.get("play").emit("click", { isTrusted });
+  a.flush();
+}
+
+async function launchPopulationRun({ paused = true } = {}) {
   const a = lab("#case=maze", { render: true });
   a.flush();
   assert.equal(a.get("population").children.filter(node => node.classList.contains("population-group")).length, 0);
-  a.get("run").emit("click", { isTrusted: true });
+  pressPlay(a);
+  if (paused) pressPlay(a);
   for (const worker of a.workers) worker.send({ type: "ready" });
   await a.settle();
   return a;
@@ -185,7 +193,7 @@ test("both populations show the current generation, including during fast playba
     origins: [{ kind: "mutant", parent: 0 }, { kind: "copy", parent: 4 }, { kind: "elite", parent: 2 }] }) });
   random.send({ type: "generation", generation: populationFrame(1, { base: 0.6, bestIndex: 0, tile: 1 }) });
   a.change("speed", "6", "input");
-  a.get("play").emit("click");
+  pressPlay(a);
   assert.equal(a.tick(), 20);
   assert.equal(a.get("genLabel").textContent, "Generation 2 / 100");
   for (const [i, group] of populationGroups(a).entries()) assert.equal(group, groups[i]);
@@ -244,6 +252,11 @@ test("only five cases are navigable and experimental settings are not form contr
   assert.deepEqual(inputs.sort(), ["replayScrub", "scrub", "seed", "speed"]);
 });
 
+test("the live controls use Play without separate Run or Cancel buttons", () => {
+  assert.match(html, /<button\b[^>]*\bid="play"[^>]*>Play<\/button>/);
+  for (const id of removedControlIds) assert.ok(!html.includes('id="' + id + '"'), id + " was removed");
+});
+
 test("the two live cases show their titles and fixed values without redundant header text", () => {
   const optional = ["caseKicker", "caseIntro", "caseSettingsTitle"];
   for (const id of optional) {
@@ -286,7 +299,7 @@ test("run settings have no summary block and the error alert starts hidden", () 
   assert.equal(a.get("runError").hidden, true);
 
   a.change("seed", "-1", "input");
-  a.get("run").emit("click", { isTrusted: true });
+  pressPlay(a);
   a.flush();
   assert.equal(a.workers.length, 0);
   assert.equal(a.get("runError").hidden, false);
@@ -311,7 +324,7 @@ test("Best so far sits between the population and the chart", () => {
 test("the lab starts in Maze without running; switching cases keeps their seed choices separate", () => {
   const a = lab();
   a.flush();
-  assert.equal(a.get("run").disabled, false);
+  assert.equal(a.get("play").disabled, false);
   assert.equal(a.get("liveCase").hidden, false);
   assert.equal(a.get("replayCase").hidden, true);
   assert.equal(a.buttons.maze.getAttribute("aria-current"), "true");
@@ -347,7 +360,7 @@ test("only compatible links may restore a case, an allowed seed and a zero-based
   assert.equal(a.get("runError").hidden, true);
   assert.equal(a.workers.length, 0);
   assert.equal(Number(a.get("seed").value), 42);
-  a.get("run").emit("click", { isTrusted: true });
+  pressPlay(a);
   for (const worker of a.workers) worker.send({ type: "ready" });
   await a.settle();
   assert.deepEqual(a.workers.map(worker => worker.request.method), ["ea", "random"]);
@@ -362,36 +375,103 @@ test("only compatible links may restore a case, an allowed seed and a zero-based
   }
 });
 
-test("only a deliberate Run click launches; the address and canceled playback use the active snapshot", async () => {
+test("only a deliberate Play click launches; it can pause before both first generations arrive", async () => {
   const a = lab("#case=maze&seed=25");
+  a.flush();
   assert.equal(a.workers.length, 0);
-  a.get("run").emit("click", { isTrusted: false });
+  pressPlay(a, false);
   assert.equal(a.workers.length, 0);
-  a.get("run").emit("click", { isTrusted: true });
+  pressPlay(a);
   assert.equal(a.workers.length, 2);
-  for (const worker of a.workers) worker.send({ type: "ready" });
+  assert.equal(a.get("play").textContent, "Pause");
+  assert.equal(a.get("play").disabled, false);
+  assert.equal(a.get("seed").disabled, true);
+  assert.equal(new URLSearchParams(a.location.hash.slice(1)).has("gen"), false);
+  assert.equal(a.timers.size, 1, "Play starts listening even before WASM is ready");
+  a.tick();
+  assert.equal(a.run("available()"), 0);
+  assert.equal(a.get("play").textContent, "Pause");
+  const workers = [...a.workers];
+  for (const worker of workers) worker.send({ type: "ready" });
   await a.settle();
-  for (const [i, worker] of a.workers.entries()) {
-    assert.equal(worker.request.seed, 25);
-    for (let gen = 0; gen <= 1 + i; gen++) worker.send({ type: "generation", generation: {} });
+  assert.ok(workers.every(worker => worker.request.seed === 25));
+  const firstRequests = workers.map(worker => worker.request);
+  workers[0].send({ type: "generation", generation: { generation: 0 } });
+  a.flush();
+  assert.equal(a.run("available()"), 0);
+  pressPlay(a);
+  assert.equal(a.get("play").textContent, "Play");
+  assert.equal(a.get("seed").disabled, true);
+  assert.equal(a.timers.size, 0);
+  assert.ok(workers.every(worker => !worker.terminated));
+  workers[1].send({ type: "generation", generation: { generation: 0 } });
+  for (const worker of workers) {
+    for (let generation = 1; generation < 3; generation++) worker.send({ type: "generation", generation: { generation } });
   }
   a.flush();
-  a.change("seed", "55", "input");
-  a.get("end").emit("click");
-  a.get("cancel").emit("click");
-  await a.settle();
-  assert.equal(a.run("state.total"), 2);
-  assert.equal(a.run("state.pending"), null);
-  assert.equal(a.get("end").textContent, "Last generation");
-  a.get("end").emit("click");
-  a.flush();
+  assert.equal(a.run("available()"), 3);
+  assert.equal(a.run("state.gen"), 0);
+  assert.equal(a.timers.size, 0);
+  pressPlay(a);
+  assert.equal(a.get("play").textContent, "Pause");
+  a.tick();
   assert.equal(a.run("state.gen"), 1);
-  assert.equal(a.run("state.cancelled"), true);
+  assert.deepEqual(a.workers, workers);
+  assert.deepEqual(workers.map(worker => worker.request), firstRequests);
+  assert.ok(workers.every(worker => worker.posted.length === 1));
   assert.equal(a.get("runError").hidden, true);
+  pressPlay(a);
   const shared = new URLSearchParams(a.location.hash.slice(1));
   assert.equal(shared.get("case"), "maze");
   assert.equal(shared.get("seed"), "25");
   assert.equal(shared.get("gen"), "1");
+});
+
+test("pausing pins the displayed generation while both searches finish, and Play reuses their result", async () => {
+  const a = await launchPopulationRun({ paused: false });
+  const workers = [...a.workers];
+  const generation = g => populationFrame(g, { base: 0.5, bestIndex: 0, tile: 1 });
+  const sendGenerations = (first, stop) => {
+    for (let g = first; g < stop; g++) {
+      for (const worker of workers) worker.send({ type: "generation", generation: generation(g) });
+    }
+    a.flush();
+  };
+  const done = { type: "result", run: { evaluations: 1000, final: {
+    mean: 1, scores: Array(30).fill(1), qualifications: { connected: 30, path_32: 0 },
+  } } };
+  sendGenerations(0, 3);
+  a.tick();
+  assert.equal(a.get("genLabel").textContent, "Generation 2 / 100");
+  pressPlay(a);
+  assert.equal(a.get("play").textContent, "Play");
+  assert.equal(a.get("seed").disabled, true);
+  assert.equal(a.timers.size, 0);
+
+  sendGenerations(3, 100);
+  workers[0].send(done);
+  await a.settle();
+  assert.equal(a.get("seed").disabled, true, "both search methods must finish");
+  workers[1].send(done);
+  await a.settle();
+  assert.equal(a.get("seed").disabled, false);
+  assert.equal(a.run("complete()"), true);
+  assert.equal(a.get("genLabel").textContent, "Generation 2 / 100");
+  assert.equal(a.timers.size, 0);
+  assert.ok(workers.every(worker => worker.posted.length === 1 && !worker.terminated));
+
+  pressPlay(a);
+  a.tick();
+  assert.equal(a.get("genLabel").textContent, "Generation 3 / 100");
+  for (let i = 0; a.timers.size && i < 100; i++) a.tick();
+  assert.equal(a.timers.size, 0);
+  assert.equal(a.get("genLabel").textContent, "Generation 100 / 100");
+  pressPlay(a);
+  assert.equal(a.get("genLabel").textContent, "Generation 1 / 100");
+  assert.equal(a.get("play").textContent, "Pause");
+  assert.deepEqual(a.workers, workers);
+  assert.ok(workers.every(worker => worker.posted.length === 1));
+  pressPlay(a);
 });
 
 test("a shared final generation waits for both held-out results", async () => {
@@ -401,7 +481,7 @@ test("a shared final generation waits for both held-out results", async () => {
   assert.equal(a.workers.length, 0);
   assert.equal(a.run("draftTarget"), 99);
   assert.equal(a.get("runError").hidden, true);
-  a.get("run").emit("click", { isTrusted: true });
+  pressPlay(a);
   const [ea, random] = a.workers;
   for (const worker of a.workers) worker.send({ type: "ready" });
   await a.settle();
@@ -432,7 +512,8 @@ test("a shared final generation waits for both held-out results", async () => {
 
 test("consecutive searches reuse both ready workers and expose a search error", async () => {
   const a = lab("#case=maze");
-  a.get("run").emit("click", { isTrusted: true });
+  pressPlay(a);
+  pressPlay(a);
   const workers = [...a.workers];
   assert.equal(workers.length, 2);
   assert.ok(workers.every(worker => worker.request === undefined));
@@ -443,9 +524,10 @@ test("consecutive searches reuse both ready workers and expose a search error", 
     worker.send({ type: "result", run: { evaluations: 1000, final: { scores: Array(30).fill(1) } } });
   }
   await a.settle();
+  assert.equal(a.get("seed").disabled, false);
 
   a.change("seed", "31", "input");
-  a.get("run").emit("click", { isTrusted: true });
+  pressPlay(a);
   await a.settle();
   assert.deepEqual(a.workers, workers);
   assert.ok(workers.every(worker => worker.request.seed === 31));
@@ -454,24 +536,35 @@ test("consecutive searches reuse both ready workers and expose a search error", 
   await a.settle();
   assert.equal(a.get("runError").hidden, false);
   assert.match(a.get("runError").textContent, /invalid parameters/);
+  assert.equal(a.get("seed").disabled, false);
+  pressPlay(a);
+  for (const worker of a.workers.slice(workers.length)) worker.send({ type: "ready" });
+  await a.settle();
+  const retryWorkers = a.workers.filter(worker => !worker.terminated);
+  assert.equal(retryWorkers.length, 2);
+  assert.ok(retryWorkers.every(worker => worker.request.seed === 31));
+  assert.deepEqual(retryWorkers.map(worker => worker.request.method).sort(), ["ea", "random"]);
+  assert.equal(a.get("runError").hidden, true);
+  a.pick("zelda");
+  await a.settle();
 });
 
-test("cancel before readiness ignores both terminated workers' late messages", async () => {
+test("switching cases before readiness ignores both terminated workers' late messages", async () => {
   const a = lab("#case=maze");
-  const launch = () => a.get("run").emit("click", { isTrusted: true });
-  launch();
+  pressPlay(a);
   const old = [...a.workers];
   assert.equal(old.length, 2);
-  a.get("cancel").emit("click");
+  a.pick("zelda");
   await a.settle();
   assert.ok(old.every(worker => worker.terminated && worker.request === undefined));
   assert.equal(a.get("runError").hidden, true);
 
-  launch();
+  pressPlay(a);
   const next = a.workers.slice(2);
   assert.equal(next.length, 2);
   for (const worker of next) worker.send({ type: "ready" });
   await a.settle();
+  assert.ok(next.every(worker => worker.request.domain === "zelda"));
   for (const worker of old) {
     worker.send({ type: "ready" });
     worker.send({ type: "generation", generation: { generation: 99 } });
@@ -494,10 +587,10 @@ test("live workers use the same asset version as the page script", async () => {
   const expected = new URL("worker.js", a.location);
   expected.searchParams.set("v", version);
 
-  a.get("run").emit("click", { isTrusted: true });
+  pressPlay(a);
   assert.equal(a.workers.length, 2);
   assert.ok(a.workers.every(worker => worker.url.href === expected.href));
-  a.get("cancel").emit("click", { isTrusted: true });
+  a.pick("zelda");
   await a.settle();
 });
 
@@ -605,6 +698,7 @@ test("all 24 recorded representation means match the saved Table 3 conditions", 
 });
 
 test("replay gets its own versioned data, steps, plays, pauses on case switch and restores its position", async () => {
+  assert.doesNotMatch(html, /\bid="replayRestart"/);
   const a = lab("", { render: true });
   a.flush();
   assert.deepEqual(a.requests, []);
@@ -615,6 +709,7 @@ test("replay gets its own versioned data, steps, plays, pauses on case switch an
   assert.match(a.get("replayStatus").textContent, /Recorded replay/i);
   assert.equal(replayPosition(a), 0);
   assert.equal(a.get("replayPlay").disabled, false);
+  assert.equal(a.get("replayPlay").textContent, "Play");
   assert.ok(replayEnd(a) > 1);
   const initialText = a.get("replayStatus").textContent + a.get("replayScene").textContent;
   a.get("replayStep").emit("click");
@@ -627,6 +722,11 @@ test("replay gets its own versioned data, steps, plays, pauses on case switch an
   assert.ok(Math.abs(delay * replayEnd(a) - 20000) < 100, "playback fast-forwards the whole recording in about 20 s");
   const pausedAt = replayPosition(a);
   assert.ok(pausedAt > 1);
+  a.get("replayPlay").emit("click");
+  assert.equal(a.get("replayPlay").textContent, "Play");
+  assert.equal(replayPosition(a), pausedAt);
+  a.get("replayPlay").emit("click");
+  assert.equal(a.get("replayPlay").textContent, "Pause");
   a.pick("e38");
   await a.settle();
   assert.equal(a.timers.size, 0);
@@ -634,8 +734,8 @@ test("replay gets its own versioned data, steps, plays, pauses on case switch an
   a.pick("e39");
   await a.settle();
   assert.equal(replayPosition(a), pausedAt);
-  assert.doesNotMatch(a.get("replayPlay").textContent, /Pause/i);
-  a.get("replayRestart").emit("click");
+  assert.equal(a.get("replayPlay").textContent, "Play");
+  moveReplay(a, 0);
   assert.equal(replayPosition(a), 0);
   assert.deepEqual(a.requests.map(url => new URL(url, a.location).pathname),
     ["/ewfc/replays/e39.json", "/ewfc/replays/e38.json"]);

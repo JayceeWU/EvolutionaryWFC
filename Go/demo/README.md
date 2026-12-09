@@ -14,15 +14,16 @@ The sidebar lists five fixed cases from the report. Only the search seed in Case
 
 **Cases 1–2.** The two methods share one search seed and the fixed [E17 settings](../../doc/EXPERIMENTS.md#e17-main-reproduction-with-symmetry-8).
 Each method evaluates 10 candidates once per generation for 100 generations, using WFC symmetry 8 with periodic input
-and non-periodic output. Click **Run** to start. The chart distinguishes this run from the saved 30-run reference
+and non-periodic output. Click **Play** to start. The chart distinguishes this run from the saved 30-run reference
 statistics and the original paper's traces. **Final check** shows performance on held-out seeds 30–59.
 
-Space plays or pauses, arrow keys step, and Home and End jump to the first and last generation. **Cancel** stops a
-search and keeps completed generations viewable. With reduced motion on, playback is manual by default.
+**Pause** freezes the displayed generation while the search and held-out evaluation continue. **Play** resumes the
+display without starting another search. Once a run finishes, change the seed and click **Play** for a new search.
+Space plays or pauses, arrow keys step, and Home and End jump to the first and last generation.
 
-**Cases 3–5.** **Play replay** plays the recorded search checkpoints and sampled maps from the first fixed seed in each
-condition. The results below then accumulate from all 30 seed runs per condition. Pause, single-step, drag the timeline or
-restart at any time. Switching cases pauses replay and preserves the cursor until you reload. These cases fetch JSON only.
+**Cases 3–5.** Click **Play** to see the recorded search checkpoints and sampled maps from the first fixed seed in each
+condition. The results below then accumulate from all 30 seed runs per condition. Pause, single-step or drag the timeline
+at any time. Switching cases pauses replay and preserves the cursor until you reload. These cases fetch JSON only.
 Table 2's time per distinct solvable level is labeled separately as the measurement from the original report machine.
 
 ## Build and run locally
@@ -50,7 +51,7 @@ Open http://127.0.0.1:8000/ in a browser. `wasm_exec.js` must come from the same
 All five cases work from the static files and do not require an API server.
 
 Share a case with `#case=maze`, `#case=zelda`, `#case=e39`, `#case=e38`, or `#case=e24`. For live cases, a link can also
-set the seed and the generation, such as `#case=maze&seed=25&gen=99`. Click **Run** to reproduce the search and jump to
+set the seed and the generation, such as `#case=maze&seed=25&gen=99`. Click **Play** to reproduce the search and jump to
 the linked generation. The interface counts from 1, while `gen=99` is the zero-based index of the 100th generation.
 Legacy links are accepted only when their settings match one of the fixed live comparisons.
 

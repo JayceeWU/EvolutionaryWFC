@@ -49,18 +49,14 @@
       <p id="runError" class="run-error" role="alert" hidden></p>
 
       <div id="liveCase" class="case-panel">
-        <section class="live-controls" aria-label="Run and playback">
+        <section class="live-controls" aria-label="Search and playback">
           <div class="run-actions">
             <label for="seed">Seed</label>
             <input id="seed" type="number" min="0" max="9007199254740991" value="25" step="1">
-            <span class="run-slot">
-              <button id="run" class="primary" type="button" disabled>Run</button>
-              <button id="cancel" type="button" hidden>Cancel</button>
-            </span>
           </div>
           <div class="timeline" role="group" aria-label="Playback">
             <div class="transport">
-              <button id="play" type="button" disabled>Play</button>
+              <button id="play" class="primary" type="button">Play</button>
               <button id="step" type="button" disabled>Step</button>
               <button id="end" type="button" disabled title="Jump to the last generation and its held-out evaluation">Final check</button>
               <span id="genLabel">Generation –</span>
@@ -74,7 +70,7 @@
           <section id="populationDetails" class="population-card" aria-labelledby="popTitle">
             <div class="population-heading">
               <h2 id="popTitle">Population</h2>
-              <p class="muted" id="popNote">Run a search to see how its population changes.</p>
+              <p class="muted" id="popNote">Press Play to start the search.</p>
             </div>
             <div id="popCard">
               <div id="population" class="population"></div>
@@ -87,7 +83,7 @@
           </section>
           <section id="chartCard" class="chart-card" aria-labelledby="chartTitle">
             <h2 id="chartTitle">Fitness over generations</h2>
-            <p class="empty-chart muted">Run this case to compare both search curves.</p>
+            <p class="empty-chart muted">Press Play to compare both search curves.</p>
             <canvas id="chart" width="640" height="420" aria-label="Fitness curves" role="img"></canvas>
             <div id="chartLegend" class="legend"></div>
           </section>
@@ -98,9 +94,8 @@
         <section class="replay-controls" aria-label="Recorded experiment playback">
           <div class="replay-transport">
             <div class="run-actions">
-              <button id="replayPlay" class="primary" type="button" disabled>Play replay</button>
+              <button id="replayPlay" class="primary" type="button" disabled>Play</button>
               <button id="replayStep" type="button" disabled>Step</button>
-              <button id="replayRestart" type="button" disabled>Restart</button>
             </div>
             <input id="replayScrub" type="range" min="0" max="0" value="0" disabled aria-label="Replay progress">
           </div>
