@@ -91,7 +91,7 @@
     1612
   ],
   "path_target": 32,
-  "protocol": "Python/EA/EXPERIMENTS.md, E08–E09 Maze enumeration",
+  "protocol": "doc/EXPERIMENTS.md, E08–E09 Maze enumeration",
   "ranking": "total = exact sum of the seed scores rounded once (math.fsum); higher total ranks first; ties are exactly equal totals and share a rank; ties are listed by ID",
   "seeds": [
     0,
