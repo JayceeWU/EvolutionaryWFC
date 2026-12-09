@@ -6,6 +6,13 @@ const { createContext, runInContext } = require("node:vm");
 
 const source = readFileSync(join(__dirname, "web", "live-lab.js"), "utf8");
 const reference = readFileSync(join(__dirname, "web", "reference.js"), "utf8");
+const html = readFileSync(join(__dirname, "web", "index.html"), "utf8");
+const presetOptions = Array.from(html.match(/<select\b[^>]*\bid="labPresets"[^>]*>([\s\S]*?)<\/select>/)[1]
+  .matchAll(/<option\b([^>]*)>([^<]*)<\/option>/g), ([, attributes, text]) => ({
+    value: attributes.match(/\bvalue="([^"]*)"/)[1],
+    disabled: /\bdisabled\b/.test(attributes), hidden: /\bhidden\b/.test(attributes),
+    selected: /\bselected\b/.test(attributes), text: text.trim(),
+  }));
 
 function lab(hash = "", { render = false } = {}) {
   const nodes = new Map(), frames = [], workers = [], scripts = [];
@@ -47,9 +54,11 @@ function lab(hash = "", { render = false } = {}) {
   };
   for (const [id, value] of Object.entries({
     domain: "maze", setting: "8/wrap", seed: "0", evaluation: "single",
-    method: "both", generations: "100", pipeline: "standard", speed: "4", labPresets: "custom",
+    method: "both", generations: "100", pipeline: "standard", speed: "4",
   })) get(id).value = value;
-  get("labPresets").options = ["custom", "maze", "zelda", "racing", "zelda-placement"].map(value => ({ value }));
+  get("labPresets").value = presetOptions.find(option => option.selected)?.value ?? presetOptions[0].value;
+  get("labPresets").options = presetOptions.map(option => ({ ...option }));
+  get("runError").hidden = true;
   const document = new Events(), window = new Events();
   Object.assign(document, { getElementById: get, createElement: () => new Node(),
     head: { append: script => scripts.push(script) } });
@@ -62,7 +71,6 @@ function lab(hash = "", { render = false } = {}) {
   }
   class Option {
     constructor(text, value) { this.text = text; this.value = String(value); }
-    remove() { get("labPresets").options = get("labPresets").options.filter(option => option !== this); }
   }
   const replace = (_data, _unused, url) => { location.href = new URL(url, location); };
   const context = createContext({
@@ -196,11 +204,42 @@ for (const method of ["ea", "random"]) {
   });
 }
 
-test("the default lab and legacy page hashes stay idle, and preset links only load settings", () => {
+test("the preset menu offers only the four experiment presets", () => {
+  assert.deepEqual(presetOptions.filter(option => !option.disabled && !option.hidden).map(option => option.text),
+    ["Maze comparison", "Zelda comparison", "Maze racing", "Zelda placement"]);
+  assert.deepEqual(presetOptions.map(option => option.value), ["", "maze", "zelda", "racing", "zelda-placement"]);
+  assert.ok(presetOptions[0].disabled && presetOptions[0].hidden);
+  assert.deepEqual(presetOptions.filter(option => option.selected).map(option => option.value), ["maze"]);
+});
+
+test("run settings have no summary block and the error alert starts hidden", () => {
+  assert.doesNotMatch(html, /\bid="(?:runBudget|activeRun|status)"|\brun-notes\b/);
+  assert.match(html, /<p\b(?=[^>]*\bid="runError")(?=[^>]*\brole="alert")(?=[^>]*\bhidden\b)[^>]*>/);
+  const a = lab();
+  a.flush();
+  assert.equal(a.get("runError").hidden, true);
+
+  a.change("seed", "-1", "input");
+  a.get("run").emit("click", { isTrusted: true });
+  a.flush();
+  assert.equal(a.workers.length, 0);
+  assert.equal(a.get("runError").hidden, false);
+  assert.match(a.get("runError").textContent, /Seed must be a whole number/);
+
+  a.change("seed", "25", "input");
+  assert.equal(a.get("runError").hidden, true);
+});
+
+test("the lab starts with Maze comparison and stays idle until Run", () => {
   const a = lab();
   a.flush();
   assert.equal(a.get("run").disabled, false);
-  assert.equal(a.get("labPresets").value, "custom");
+  assert.equal(a.get("labPresets").value, "maze");
+  assert.equal(a.get("domain").value, "maze");
+  assert.equal(a.get("method").value, "both");
+  assert.equal(Number(a.get("seed").value), 25);
+  assert.equal(Number(a.get("generations").value), 100);
+  assert.equal(a.workers.length, 0);
   a.change("seed", "77", "input");
   for (const hash of ["#view=lab", "#view=overview", "#results", "#view=evidence&experiment=e39", "#tour=1", "#tour=10", ""]) {
     a.navigate(hash);
@@ -215,10 +254,14 @@ test("the default lab and legacy page hashes stay idle, and preset links only lo
   assert.equal(a.location.hash, oldQuickLaunch);
   assert.equal(a.get("evaluation").value, "racing");
   assert.equal(a.get("generations").value, 50);
+  assert.equal(a.get("labPresets").value, "racing");
   assert.equal(a.workers.length, 0);
   a.navigate("#domain=zelda&method=both&setting=1/wrap&seed=2&gens=100&gen=99");
   assert.equal(a.run("draftTarget"), 99);
   assert.equal(a.get("domain").value, "zelda");
+  assert.equal(Number(a.get("seed").value), 2);
+  assert.equal(a.get("labPresets").value, "");
+  assert.deepEqual(a.get("labPresets").options, presetOptions, "opening a link does not add a menu option");
   a.change("labPresets", "maze");
   assert.equal(a.workers.length, 0);
   assert.equal(a.get("run").disabled, false);
@@ -234,12 +277,15 @@ test("legacy link parameters round-trip, and a malformed seed, lock or generatio
   for (const invalid of ["seed=9007199254740992", "seed=1.1", "seed=-1", "locks=1.5:1", "locks=1:8", "locks=1:1,1:0",
     "locks=16:1", "gen=100", "gen=1.1", "evals=racing&gens=100", "pipeline=placement"]) {
     a.navigate(`#domain=maze&${invalid}&run=1`);
-    assert.match(a.get("status").textContent, /Could not open the lab link/);
+    assert.equal(a.get("runError").hidden, false);
+    assert.match(a.get("runError").textContent, /Could not open the lab link/);
   }
+  a.navigate("#domain=maze&seed=7");
+  assert.equal(a.get("runError").hidden, true);
   assert.equal(a.workers.length, 0);
 });
 
-test("custom settings and locks survive evaluation modes and preset visits", () => {
+test("manual settings and locks survive evaluation mode changes", () => {
   const a = lab("#view=lab");
   a.change("domain", "zelda");
   a.change("method", "random");
@@ -255,11 +301,24 @@ test("custom settings and locks survive evaluation modes and preset visits", () 
   assert.equal(a.get("method").value, "random");
   assert.equal(a.get("pipeline").value, "repair");
   assert.equal(a.get("generations").value, "23");
-  a.change("labPresets", "maze");
-  a.change("labPresets", "custom");
+  assert.equal(a.get("labPresets").value, "");
   assert.equal(a.get("domain").value, "zelda");
   assert.equal(a.get("seed").value, "55");
   assert.equal(a.run("draftParams().locks[0].tile"), 2);
+  assert.equal(a.workers.length, 0);
+});
+
+test("editing a preset keeps the draft but clears the preset selection", () => {
+  const a = lab();
+  a.change("labPresets", "zelda-placement");
+  assert.equal(a.get("labPresets").value, "zelda-placement");
+  assert.equal(a.get("domain").value, "zelda");
+  assert.equal(a.get("pipeline").value, "placement");
+  a.change("seed", "55", "input");
+  assert.equal(a.get("labPresets").value, "");
+  assert.equal(a.get("domain").value, "zelda");
+  assert.equal(a.get("pipeline").value, "placement");
+  assert.equal(a.run("draftParams().seed"), 55);
   assert.equal(a.workers.length, 0);
 });
 
@@ -288,7 +347,8 @@ test("only a deliberate Run click launches; the address and canceled playback us
   a.get("end").emit("click");
   a.flush();
   assert.equal(a.run("state.gen"), 1);
-  assert.match(a.get("status").textContent, /Cancelled after 2 generations/);
+  assert.equal(a.run("state.cancelled"), true);
+  assert.equal(a.get("runError").hidden, true);
   const shared = new URL(a.location);
   assert.equal(new URLSearchParams(shared.hash.slice(1)).get("seed"), "25");
   assert.equal(new URLSearchParams(shared.hash.slice(1)).get("gen"), "1");
@@ -303,11 +363,14 @@ test("only a deliberate Run click launches; the address and canceled playback us
   assert.equal(a.get("seed").value, "55");
 });
 
-test("a shared generation waits for Run and completion reports search and held-out work separately", async () => {
+test("a shared final generation waits for Run and the held-out result", async () => {
   const a = lab("#domain=maze&method=ea&seed=7&gens=2&gen=1");
   a.flush();
+  assert.equal(a.get("labPresets").value, "");
+  assert.equal(Number(a.get("seed").value), 7);
   assert.equal(a.workers.length, 0);
-  assert.match(a.get("status").textContent, /Select Run to replay generation 1/);
+  assert.equal(a.run("draftTarget"), 1);
+  assert.equal(a.get("runError").hidden, true);
   a.get("run").emit("click", { isTrusted: true });
   const worker = a.workers[0];
   worker.send({ type: "ready" });
@@ -317,11 +380,17 @@ test("a shared generation waits for Run and completion reports search and held-o
   for (let gen = 0; gen < 2; gen++) worker.send({ type: "generation", generation: {} });
   a.flush();
   assert.equal(a.run("state.gen"), 0);
-  assert.match(a.get("status").textContent, /Waiting for generation 1 and the final check/);
+  assert.equal(a.run("state.pending?.gen"), 1);
+  assert.equal(a.run("state.pending?.final"), true);
+  assert.equal(a.run("complete()"), false);
   worker.send({ type: "result", run: { evaluations: 20, final: { scores: Array(30).fill(1) } } });
   await a.settle();
   assert.equal(a.run("state.gen"), 1);
-  assert.match(a.get("status").textContent, /20 search WFC calls · 30 held-out attempts · .* s overall/);
+  assert.equal(a.run("state.pending"), null);
+  assert.equal(a.run("complete()"), true);
+  assert.equal(a.run("state.runs.ea.final.scores.length"), 30);
+  assert.equal(a.get("end").textContent, "Final check");
+  assert.equal(a.get("runError").hidden, true);
   const shared = a.location.hash;
   assert.equal(new URLSearchParams(shared.slice(1)).get("gen"), "1");
   a.navigate("#view=evidence&experiment=e17");
@@ -349,7 +418,8 @@ test("consecutive searches reuse a ready worker and report a search error", asyn
   assert.equal(a.run("available()"), 0);
   worker.send({ type: "error", message: "invalid parameters" });
   await a.settle();
-  assert.match(a.get("status").textContent, /Error: invalid parameters/);
+  assert.equal(a.get("runError").hidden, false);
+  assert.match(a.get("runError").textContent, /invalid parameters/);
   assert.equal(worker.terminated, undefined);
 });
 
@@ -362,6 +432,7 @@ test("cancel before readiness ignores the terminated worker's late messages", as
   await a.settle();
   assert.equal(old.terminated, true);
   assert.equal(old.request, undefined);
+  assert.equal(a.get("runError").hidden, true);
 
   launch();
   const worker = a.workers[1];
@@ -374,7 +445,8 @@ test("cancel before readiness ignores the terminated worker's late messages", as
   assert.equal(a.run("available()"), 0);
   worker.send({ type: "worker-error", message: "new runtime stopped" });
   await a.settle();
-  assert.match(a.get("status").textContent, /Error: new runtime stopped/);
+  assert.equal(a.get("runError").hidden, false);
+  assert.match(a.get("runError").textContent, /new runtime stopped/);
   assert.equal(worker.terminated, true);
 });
 

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>EWFC Live lab</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="style.css?v=dashboard-5">
+  <link rel="stylesheet" href="style.css?v=dashboard-6">
 </head>
 <body>
   <main id="lab" aria-labelledby="labTitle">
@@ -20,8 +20,8 @@
         </label>
         <label>Preset
           <select id="labPresets">
-            <option value="custom">Current settings</option>
-            <option value="maze">Maze comparison</option>
+            <option value="" disabled hidden>Choose a preset</option>
+            <option value="maze" selected>Maze comparison</option>
             <option value="zelda">Zelda comparison</option>
             <option value="racing">Maze racing</option>
             <option value="zelda-placement">Zelda placement</option>
@@ -31,11 +31,6 @@
           <button id="run" class="primary" disabled>Run</button>
           <button id="cancel" type="button" hidden>Cancel</button>
         </div>
-      </div>
-      <div class="run-notes">
-        <p id="runBudget" class="budget-line"></p>
-        <p id="activeRun" class="muted" hidden></p>
-        <p id="status" class="muted status" role="status"></p>
       </div>
       <div class="settings-panel">
         <div>
@@ -70,7 +65,7 @@
                 <option value="placement">Place entities after WFC</option>
               </select>
             </label>
-            <label>Seed <input id="seed" type="number" min="0" value="0"></label>
+            <label>Seed <input id="seed" type="number" min="0" value="25"></label>
             <label>Generations <input id="generations" type="number" min="1" max="500" value="100"></label>
           </div>
         </div>
@@ -87,6 +82,7 @@
           <div id="lockGrid" class="lock-grid" role="group" aria-label="4 by 4 input tile locks"></div>
         </div>
       </div>
+      <p id="runError" class="run-error" role="alert" hidden></p>
     </section>
 
     <section class="timeline" aria-label="Playback">
@@ -143,6 +139,6 @@
     </div>
   </main>
 
-  <script src="live-lab.js?v=dashboard-6" defer></script>
+  <script src="live-lab.js?v=dashboard-9" defer></script>
 </body>
 </html>

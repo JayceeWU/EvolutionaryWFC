@@ -66,13 +66,12 @@ function cancelSearch() {
 const $ = id => document.getElementById(id);
 const SPEEDS = [2000, 1200, 700, 400, 200, 80, 20]; // ms per generation; the slider starts at 0.2 s
 const LABELS = { ea: "Evolutionary search", random: "Random search" };
-const SHORT = { ea: "EA", random: "Random search" };
 const TIE = 0.0005; // the experiments' tie tolerance for percentiles
 let REF = null, referenceLoad = null;
 // runs[m].generations grow while the workers stream; total may shrink on cancel.
 const emptyRun = () => ({ runs: {}, domain: "maze", gen: 0, total: 0, timer: null, views: null,
-  reference: null, params: null, pending: null, cancelled: false, running: false, status: "" });
-let state = emptyRun(), draftTarget = null, draftSource = "custom", savedCustom = null;
+  reference: null, params: null, pending: null, cancelled: false, running: false });
+let state = emptyRun(), draftTarget = null;
 let addressOnRun = false;
 const drafts = { maze: new Map(), zelda: new Map() };
 const choices = { method: "both", generations: "100", pipeline: "standard" };
@@ -81,9 +80,9 @@ const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const fmt = x => (Math.abs(x) < 0.0005 ? 0 : x).toFixed(3); // no "-0.000"
 // Ways to spend a search's 1,000 WFC calls (E13, E15, E27); params are sent to Go as given.
 const EVALUATIONS = {
-  single: { gens: null, calls: 10, params: {} },
-  repeat10: { gens: 10, calls: 100, params: { evaluation: "repeat", repeats: 10 } },
-  racing: { gens: 50, calls: 20, params: { evaluation: "racing" } },
+  single: { gens: null, params: {} },
+  repeat10: { gens: 10, params: { evaluation: "repeat", repeats: 10 } },
+  racing: { gens: 50, params: { evaluation: "racing" } },
 };
 const DOMAINS = ["maze", "zelda"], METHODS = ["both", "ea", "random"];
 const WFC_SETTINGS = ["8/wrap", "8/open", "1/wrap", "1/open"], PIPELINES = ["standard", "repair", "placement"];
@@ -326,19 +325,6 @@ function configuredGenerations(evaluation) {
   return EVALUATIONS[evaluation].gens ?? decimal(choices.generations, 1, 500);
 }
 
-function renderBudget() {
-  const mode = $("evaluation").value, info = EVALUATIONS[mode], generations = configuredGenerations(mode);
-  if (generations == null) {
-    $("runBudget").textContent = "Enter 1–500 generations to plan a search.";
-    return;
-  }
-  const calls = info.calls * generations, compare = mode !== "racing" && $("method").value === "both";
-  $("runBudget").textContent = `${generations} ${generations === 1 ? "generation" : "generations"} · ` +
-    `${calls.toLocaleString()} WFC calls${compare ? " per method" : ""} · 30 held-out${compare ? " per method" : ""}`;
-  $("runBudget").title = `${info.calls} WFC calls per generation · ${compare ? 2 * calls : calls} total search calls` +
-    ` · ${compare ? 60 : 30} held-out attempts separately`;
-}
-
 // Racing is EA-only without locks; fixed-budget modes fix the generation count; only single evaluation
 // supports Zelda's processing pipelines.
 function syncControls() {
@@ -351,7 +337,6 @@ function syncControls() {
   $("pipeline").disabled = mode !== "single";
   $("lockTile").disabled = mode === "racing";
   updatePalette();
-  renderBudget();
 }
 
 function updatePalette() {
@@ -924,45 +909,31 @@ function draftParams() {
 }
 
 const draftFields = ["domain", "setting", "seed", "evaluation"];
-const snapshotDraft = () => ({ inputs: draftFields.map(id => $(id).value), choices: { ...choices },
-  locks: Object.fromEntries(DOMAINS.map(domain => [domain, new Map(drafts[domain])])) });
-
-function setDraftSource(source) {
-  const select = $("labPresets");
-  if (source === "shared" && ![...select.options].some(option => option.value === "shared")) {
-    select.append(new Option("Shared settings", "shared"));
-  }
-  draftSource = select.value = source;
-  if (source !== "shared") [...select.options].find(option => option.value === "shared")?.remove();
-}
 
 function applyLinkedDraft({ params, gen, presetName }) {
-  if (draftSource === "custom") savedCustom = snapshotDraft();
   draftFields.forEach(id => { $(id).value = params[id]; });
   Object.assign(choices, { method: params.method, generations: String(params.generations), pipeline: params.pipeline });
   for (const domain of DOMAINS) drafts[domain].clear();
   for (const { row, col, tile } of params.locks) drafts[params.domain].set(row * 4 + col, tile);
   draftTarget = gen;
-  setDraftSource(presetName ?? "shared");
+  $("labPresets").value = presetName ?? "";
   syncControls();
 }
 
-function restoreCustom() {
-  if (savedCustom) {
-    draftFields.forEach((id, i) => { $(id).value = savedCustom.inputs[i]; });
-    Object.assign(choices, savedCustom.choices);
-    for (const domain of DOMAINS) drafts[domain] = new Map(savedCustom.locks[domain]);
-  }
-  editedDraft();
-  syncControls();
+function applyPreset(presetName) {
+  applyLinkedDraft({ params: { ...PRESETS[presetName], locks: [] }, gen: null, presetName });
 }
 
-let draftNotice = "";
+function setRunError(message = "") {
+  const alert = $("runError");
+  alert.hidden = !message;
+  alert.textContent = message;
+}
+
 function editedDraft() {
   draftTarget = null;
-  draftNotice = "";
-  setDraftSource("custom");
-  requestProgress();
+  setRunError();
+  $("labPresets").value = "";
 }
 
 // ---------- playback ----------
@@ -1093,22 +1064,6 @@ function renderProgress() {
   end.disabled = !state.total || (ready === 0 && !state.running);
   end.textContent = state.cancelled ? "Last generation" : "Final check";
   end.title = state.cancelled ? "Jump to the last recorded generation" : "Jump to the last generation and its held-out evaluation";
-  const active = $("activeRun"), p = state.params;
-  active.hidden = !p;
-  if (p) {
-    const method = p.method === "both" ? "EA vs. random" : LABELS[p.method];
-    const text = `${p.domain === "maze" ? "Maze" : "Zelda"} · ${method} · seed ${p.seed}` +
-      (p.pipeline !== "standard" ? ` · ${p.pipeline}` : "") +
-      (p.evaluation === "racing" ? " · racing" : p.evaluation === "repeat10" ? " · mean of 10" : "") +
-      (p.locks.length ? ` · ${p.locks.length} locked cells` : "");
-    active.title = `Symmetry ${p.setting[0]} · ${p.setting.endsWith("wrap") ? "periodic" : "non-periodic"} input`;
-    if (active.textContent !== text) active.textContent = text;
-  }
-  const progress = !state.running ? state.status :
-    (state.pending ? `Waiting for generation ${state.pending.gen}${state.pending.final ? " and the final check" : ""}… ` : "Computing… ") +
-    methods().map(m => `${SHORT[m]} ${state.runs[m].generations.length}/${state.total}`).join(" · ");
-  const status = [draftNotice, progress].filter(Boolean).join(" ") || "Choose settings, then select Run.";
-  if ($("status").textContent !== status) $("status").textContent = status;
   if (first && !pending && state.autoplay && !reducedMotion.matches) play();
 }
 
@@ -1127,11 +1082,11 @@ async function start(params, target = null) {
     runs[method] = { params: p, generations: [], final: null, level_size: domain === "maze" ? 8 : 16,
       symmetry: p.symmetry, input_periodic: p.input_periodic };
   }
-  const token = ++runToken, t0 = performance.now();
+  const token = ++runToken;
   const pending = target == null ? null : { gen: target, final: target === generations - 1 };
   const current = state = { ...emptyRun(), runs, domain, total: generations, pending, running: true,
     autoplay: !pending, reference: referenceFor(runs[list[0]]), params };
-  draftNotice = "";
+  setRunError();
   clearRunViews();
   setRunning(true);
   requestProgress();
@@ -1157,10 +1112,6 @@ async function start(params, target = null) {
       Object.assign(run, reply, { generations: run.generations });
     }));
     if (token !== runToken) return;
-    const evals = Object.values(runs).reduce((s, r) => s + r.evaluations, 0);
-    const attempts = Object.values(runs).reduce((s, r) => s + r.final.scores.length, 0);
-    current.status = `${evals.toLocaleString()} search WFC calls · ${attempts} held-out attempts · ` +
-      `${((performance.now() - t0) / 1000).toFixed(2)} s overall.`;
     if (current.views) requestShow(paint?.gen ?? current.gen);
   } catch (err) {
     if (state !== current) return;
@@ -1176,7 +1127,7 @@ async function start(params, target = null) {
       renderDomainNote();
       requestShow(current.gen);
     }
-    current.status = err.cancelled ? `Cancelled after ${current.total} generations.` : `Error: ${err.message}`;
+    if (!err.cancelled) setRunError(`Error: ${err.message}`);
     if (addressOnRun) writeHash(current.total ? current.gen : null);
   } finally {
     if (state === current) {
@@ -1192,17 +1143,17 @@ function loadLabLink() {
   addressOnRun = false;
   try {
     const linked = parseLabLink(h);
+    setRunError();
     if (!linked) {
       if (state.params && draftTarget == null) writeHash(available() ? state.gen : null);
       requestProgress();
       return;
     }
-    const { params, gen, presetName } = linked;
+    const { params, gen } = linked;
     pause(false);
     state.autoplay = false;
     const same = state.params && runHash(params) === runHash(state.params);
     if (same && (state.running || (available() && (gen == null || gen < available())))) {
-      draftNotice = "";
       if (gen != null) {
         if (gen < available() && (gen !== lastGen() || !state.running || complete())) stepTo(gen);
         else {
@@ -1214,11 +1165,8 @@ function loadLabLink() {
       return;
     }
     applyLinkedDraft(linked);
-    draftNotice = presetName ? "Preset loaded. Select Run to launch it." : gen == null ?
-      "Shared settings loaded. Select Run to reproduce the search." :
-      `Shared settings loaded. Select Run to replay generation ${gen}.`;
   } catch (err) {
-    draftNotice = `Could not open the lab link. ${err.message}`;
+    setRunError(`Could not open the lab link. ${err.message}`);
   }
   requestProgress();
 }
@@ -1229,8 +1177,7 @@ function launchDraft() {
     draftTarget = null;
     start(params, target);
   } catch (err) {
-    draftNotice = err.message;
-    requestProgress();
+    setRunError(err.message);
   }
 }
 
@@ -1241,11 +1188,9 @@ $("run").addEventListener("click", e => { if (e.isTrusted) launchDraft(); });
 $("cancel").addEventListener("click", cancelSearch);
 $("labPresets").addEventListener("change", e => {
   const name = e.target.value;
-  if (name === "custom") restoreCustom();
-  else if (Object.hasOwn(PRESETS, name)) {
-    applyLinkedDraft({ params: { ...PRESETS[name], locks: [] }, gen: null, presetName: name });
-    draftNotice = "Preset loaded. Select Run to launch it.";
-    requestProgress();
+  if (Object.hasOwn(PRESETS, name)) {
+    setRunError();
+    applyPreset(name);
   }
 });
 for (const id of ["domain", "method", "setting", "evaluation", "pipeline", "seed", "generations"]) {
@@ -1254,7 +1199,6 @@ for (const id of ["domain", "method", "setting", "evaluation", "pipeline", "seed
     if (Object.hasOwn(choices, id) && !control.disabled) choices[id] = control.value;
     editedDraft();
     if (["domain", "evaluation", "pipeline"].includes(id)) syncControls();
-    else renderBudget();
   });
 }
 $("clearLocks").addEventListener("click", () => {
@@ -1263,7 +1207,7 @@ $("clearLocks").addEventListener("click", () => {
   renderLockGrid();
 });
 $("seed").max = maxSeed;
-syncControls();
+applyPreset("maze");
 
 $("play").addEventListener("click", () => (state.timer ? pause() : play()));
 $("step").addEventListener("click", () => stepTo((paint?.gen ?? state.gen) + 1));
