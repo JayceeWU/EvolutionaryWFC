@@ -825,18 +825,19 @@ test("the live charts automatically draw matching reference curves without extra
   a.run(`const self = window; ${reference}`);
   const [maze, zelda, cancelled] = JSON.parse(a.run(`JSON.stringify((() => {
     REF = window.EWFC_REFERENCE;
-    const draw = (domain, cancelled = false) => {
+    hiddenSeries.clear();
+    const draw = (domain, total = 100) => {
       const run = { params: { domain, seed: 25, generations: 100 }, symmetry: 8, input_periodic: true,
         generations: [{ record: { best_so_far: 0.75, best: 0.95, mean: 0.5 } }] };
       state.runs = { ea: run };
-      state.total = 100;
-      state.reference = referenceFor(run, cancelled);
+      state.total = total;
+      state.reference = referenceFor(run);
       const series = [];
       chartLine = (_ctx, values, _sx, _sy, color) => series.push([values.length, color]);
       renderChart();
       return { series, legend: $("chartLegend").innerHTML };
     };
-    return [draw("maze"), draw("zelda"), draw("maze", true)];
+    return [draw("maze"), draw("zelda"), draw("maze", 27)];
   })())`));
   const palette = JSON.parse(a.run("JSON.stringify(palette)"));
   for (const chart of [maze, zelda]) {
@@ -846,11 +847,12 @@ test("the live charts automatically draw matching reference curves without extra
   }
   assert.match(maze.legend, /Paper · Fig\. 2/);
   assert.match(zelda.legend, /Paper · Fig\. 3/);
-  assert.deepEqual(cancelled.series, [[1, palette["run-ea"]]]);
-  assert.doesNotMatch(cancelled.legend, /30 runs|Paper/);
+  // A cancelled run keeps the reference layers, cut to the generations it reached.
+  assert.deepEqual(cancelled.series, [[27, palette.ea], [27, palette.ea], [1, palette["run-ea"]]]);
+  assert.match(cancelled.legend, /30 runs median · 25–75%.*Paper · Fig\. 2/);
 });
 
-test("legend buttons hide and show single chart series", () => {
+test("reference layers start hidden and legend buttons toggle single chart series", () => {
   const a = lab();
   Object.assign(a.get("chart"), { clientWidth: 640, clientHeight: 150 });
   a.run(`const self = window; ${reference}`);
@@ -871,10 +873,12 @@ test("legend buttons hide and show single chart series", () => {
     };
     return [draw(), draw("band:ea"), draw("run:random"), draw("band:ea")];
   })())`));
-  assert.deepEqual(steps.map(step => step.series), [
-    [100, 100, 100, 100, 1, 1], [100, 100, 100, 1, 1], [100, 100, 100, 1], [100, 100, 100, 100, 1]]);
-  assert.match(steps[1].legend, /data-series="band:ea" aria-pressed="false"/);
-  assert.match(steps[3].legend, /data-series="band:ea" aria-pressed="true"/);
+  assert.deepEqual(steps.map(step => step.series), [[1, 1], [100, 1, 1], [100, 1], [1]]);
+  for (const key of ["band:ea", "band:random", "paper:ea", "paper:random"])
+    assert.match(steps[0].legend, new RegExp(`data-series="${key}" aria-pressed="false"`));
+  assert.match(steps[0].legend, /data-series="run:random" aria-pressed="true"/);
+  assert.match(steps[1].legend, /data-series="band:ea" aria-pressed="true"/);
+  assert.match(steps[3].legend, /data-series="band:ea" aria-pressed="false"/);
   assert.match(steps[3].legend, /data-series="run:random" aria-pressed="false"/);
 });
 

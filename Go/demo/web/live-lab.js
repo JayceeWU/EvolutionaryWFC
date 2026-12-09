@@ -258,10 +258,11 @@ function loadReference() {
   return referenceLoad;
 }
 
-// Our 30 runs and the paper's curve describe the standard 100-generation search.
-function referenceFor(run, cancelled = false) {
+// Our 30 runs and the paper's curve describe the standard 100-generation search; a cancelled run shows their first
+// generations.
+function referenceFor(run) {
   const { domain, generations, pipeline, evaluation } = run.params;
-  if (cancelled || !REF || generations !== LIVE_GENERATIONS ||
+  if (!REF || generations !== LIVE_GENERATIONS ||
       (pipeline && pipeline !== "standard") || (evaluation && evaluation !== "single")) return {};
   return { setting: REF.settings[settingKeyOf(run)], paper: REF.paper[domain] };
 }
@@ -356,7 +357,7 @@ const LINE_SAMPLES = {
   band: '<svg width="26" height="10" aria-hidden="true"><rect x="0" y="1" width="26" height="8" fill="currentColor" opacity=".18"/><line x1="0" y1="5" x2="26" y2="5" stroke="currentColor" stroke-width="1.5"/></svg>',
   paper: '<svg width="26" height="8" aria-hidden="true"><line x1="0" y1="4" x2="26" y2="4" stroke="currentColor" stroke-width="2" stroke-dasharray="7 4"/></svg>',
 };
-const hiddenSeries = new Set();
+const hiddenSeries = new Set(["band:ea", "band:random", "paper:ea", "paper:random"]); // reference layers start hidden
 const shown = (layer, m) => !hiddenSeries.has(`${layer}:${m}`);
 function toggleSeries(key) {
   if (!hiddenSeries.delete(key)) hiddenSeries.add(key);
@@ -369,8 +370,8 @@ function chartValues(band, paper) {
   const values = [];
   for (const m of methods()) {
     for (const g of state.runs[m].generations) values.push(g.record.best_so_far);
-    if (band) values.push(...band[m].q25, ...band[m].q75);
-    if (paper) values.push(...paper[m]);
+    if (band) values.push(...band[m].q25.slice(0, state.total), ...band[m].q75.slice(0, state.total));
+    if (paper) values.push(...paper[m].slice(0, state.total));
   }
   return values;
 }
@@ -414,7 +415,7 @@ function drawChartBackground(ctx, w, h, n, axes, band, paper) {
   for (const m of methods()) {
     const color = palette[m];
     if (band && shown("band", m)) {
-      const { q25, q75, median } = band[m];
+      const [q25, q75, median] = [band[m].q25, band[m].q75, band[m].median].map(values => values.slice(0, n));
       ctx.globalAlpha = 0.16;
       ctx.fillStyle = color;
       ctx.beginPath();
@@ -425,7 +426,7 @@ function drawChartBackground(ctx, w, h, n, axes, band, paper) {
       ctx.globalAlpha = 1;
       chartLine(ctx, median, sx, sy, color, 1.5, [], 0.85);
     }
-    if (paper && shown("paper", m)) chartLine(ctx, paper[m], sx, sy, color, 2, [7, 4]);
+    if (paper && shown("paper", m)) chartLine(ctx, paper[m].slice(0, n), sx, sy, color, 2, [7, 4]);
   }
 }
 
@@ -828,7 +829,7 @@ async function start(params, target = null) {
   writeHash(target);
   loadReference().then(ref => {
     if (!ref || state !== current) return;
-    current.reference = referenceFor(runs[list[0]], current.cancelled);
+    current.reference = referenceFor(runs[list[0]]);
     if (current.views) {
       requestShow(paint?.gen ?? current.gen);
     }
@@ -853,7 +854,6 @@ async function start(params, target = null) {
     current.total = available();
     current.pending = null;
     current.autoplay = false;
-    current.reference = referenceFor(runs[list[0]], true);
     pause(false);
     current.gen = Math.max(0, Math.min(paint?.gen ?? current.gen, lastGen()));
     if (current.views) {
