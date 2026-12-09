@@ -100,40 +100,35 @@ button:disabled { opacity: .5; cursor: default; }
   display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 6px 14px;
 }
 .primary-controls, .run-actions, .timeline, .transport { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
-.primary-controls { position: relative; }
 .primary-controls > label { font-size: .88rem; min-width: 0; }
 .controls select { min-width: 0; max-width: 100%; }
 .run-actions { gap: 5px; }
-.run-actions button, .lab-settings > summary { min-height: 36px; }
+.run-actions button { min-height: 36px; }
 .run-notes { display: grid; gap: 2px; min-width: 0; }
 .run-notes p { margin: 0; font-size: .81rem; }
 .run-notes p:empty { display: none; }
 .budget-line, #genLabel, #speedLabel { font-variant-numeric: tabular-nums; }
 .budget-line { color: var(--muted); }
-.lab-settings > summary {
-  display: list-item; border: 1px solid var(--border); border-radius: 6px;
-  background: var(--bg); padding: 7px 8px; font-size: .88rem;
-}
-.lab-settings[open] > summary { border-color: var(--accent); }
 .settings-panel {
-  position: absolute; z-index: 2; inset: calc(100% + 7px) auto auto 0;
-  width: min(520px, calc(100vw - 46px)); max-height: min(65vh, 490px); overflow: auto;
-  padding: 12px; background: var(--card); border: 1px solid var(--border); border-radius: 10px;
-  box-shadow: 0 8px 24px rgb(0 0 0 / .15);
+  grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(330px, .66fr);
+  gap: 10px 16px; padding-top: 8px; border-top: 1px solid var(--border);
 }
 .settings-grid {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 144px), 1fr)); gap: 8px 10px;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 10px;
 }
 .settings-grid label { display: grid; min-width: 0; gap: 3px; font-size: .84rem; }
 .settings-grid :is(input, select) { width: 100%; min-width: 0; }
-.advanced { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border); }
-.lock-editor { display: flex; gap: 8px 16px; flex-wrap: wrap; align-items: center; padding-top: 6px; }
+.lock-editor {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; align-items: start;
+  padding-inline-start: 16px; border-inline-start: 1px solid var(--border);
+}
+.lock-fields { min-width: 0; }
 .lock-instructions, .lock-status { margin: 0 0 6px; font-size: .84rem; }
 .lock-status { margin: 6px 0 0; }
 .lock-controls { display: flex; gap: 5px 8px; flex-wrap: wrap; }
-.lock-grid { display: grid; grid-template-columns: repeat(4, 38px); gap: 4px; }
+.lock-grid { display: grid; grid-template-columns: repeat(4, 34px); gap: 3px; }
 .lock-grid button {
-  width: 38px; height: 38px; padding: 0; display: grid; place-items: center; border: 1px dashed var(--border);
+  width: 34px; height: 34px; padding: 0; display: grid; place-items: center; border: 1px dashed var(--border);
 }
 .lock-grid button[aria-pressed="true"] { border: 2px solid var(--accent); }
 
@@ -250,13 +245,12 @@ canvas { display: block; image-rendering: pixelated; }
   .population { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 850px) {
-  .controls, .lab-results { grid-template-columns: minmax(0, 1fr); }
+  .controls, .settings-panel, .lab-results { grid-template-columns: minmax(0, 1fr); }
+  .lock-editor { padding: 8px 0 0; border: 0; border-top: 1px solid var(--border); }
 }
 @media (max-width: 560px) {
   .primary-controls { gap: 5px 7px; }
-  .lab-settings[open] { flex-basis: 100%; }
-  .lab-settings[open] > summary { display: inline-block; }
-  .settings-panel { position: static; width: 100%; margin-top: 5px; box-shadow: none; }
+  .settings-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .population-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 @media (max-width: 450px) {

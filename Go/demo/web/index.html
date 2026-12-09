@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>EWFC Live lab</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="style.css?v=dashboard-4">
+  <link rel="stylesheet" href="style.css?v=dashboard-5">
 </head>
 <body>
   <main id="lab" aria-labelledby="labTitle">
@@ -31,63 +31,61 @@
           <button id="run" class="primary" disabled>Run</button>
           <button id="cancel" type="button" hidden>Cancel</button>
         </div>
-        <details id="labSettings" class="lab-settings">
-          <summary>Settings</summary>
-          <div class="settings-panel">
-            <div class="settings-grid">
-              <label>Method
-                <select id="method">
-                  <option value="both">EA vs. random</option>
-                  <option value="ea">Evolutionary search</option>
-                  <option value="random">Random search</option>
-                </select>
-              </label>
-              <label>WFC setting
-                <select id="setting">
-                  <option value="8/wrap">Sym. 8 · periodic input (E17)</option>
-                  <option value="8/open">Sym. 8 · non-periodic input (E34)</option>
-                  <option value="1/wrap">Sym. 1 · periodic input</option>
-                  <option value="1/open">Sym. 1 · non-periodic input</option>
-                </select>
-              </label>
-              <label>Evaluations
-                <select id="evaluation">
-                  <option value="single">Once per input</option>
-                  <option value="repeat10">Mean of 10 per input</option>
-                  <option value="racing">Racing (EA)</option>
-                </select>
-              </label>
-              <label id="pipelineSetting" hidden>Zelda pipeline
-                <select id="pipeline">
-                  <option value="standard">Standard</option>
-                  <option value="repair">Repair during search</option>
-                  <option value="placement">Place entities after WFC</option>
-                </select>
-              </label>
-              <label>Seed <input id="seed" type="number" min="0" value="0"></label>
-              <label>Generations <input id="generations" type="number" min="1" max="500" value="100"></label>
-            </div>
-            <details id="advanced" class="advanced">
-              <summary>Lock input tiles</summary>
-              <div class="lock-editor">
-                <div>
-                  <p class="muted lock-instructions">Choose a tile and select a cell in the 4×4 input. Search fills the unlocked cells.</p>
-                  <div class="lock-controls">
-                    <label>Tile <select id="lockTile"></select></label>
-                    <button id="clearLocks" type="button" disabled>Clear locks</button>
-                  </div>
-                  <p id="lockStatus" class="muted lock-status" role="status"></p>
-                </div>
-                <div id="lockGrid" class="lock-grid" role="group" aria-label="4 by 4 input tile locks"></div>
-              </div>
-            </details>
-          </div>
-        </details>
       </div>
       <div class="run-notes">
         <p id="runBudget" class="budget-line"></p>
         <p id="activeRun" class="muted" hidden></p>
         <p id="status" class="muted status" role="status"></p>
+      </div>
+      <div class="settings-panel">
+        <div>
+          <h2>Settings</h2>
+          <div class="settings-grid">
+            <label>Method
+              <select id="method">
+                <option value="both">EA vs. random</option>
+                <option value="ea">Evolutionary search</option>
+                <option value="random">Random search</option>
+              </select>
+            </label>
+            <label>WFC setting
+              <select id="setting">
+                <option value="8/wrap">Sym. 8 · periodic input (E17)</option>
+                <option value="8/open">Sym. 8 · non-periodic input (E34)</option>
+                <option value="1/wrap">Sym. 1 · periodic input</option>
+                <option value="1/open">Sym. 1 · non-periodic input</option>
+              </select>
+            </label>
+            <label>Evaluations
+              <select id="evaluation">
+                <option value="single">Once per input</option>
+                <option value="repeat10">Mean of 10 per input</option>
+                <option value="racing">Racing (EA)</option>
+              </select>
+            </label>
+            <label id="pipelineSetting" hidden>Zelda pipeline
+              <select id="pipeline">
+                <option value="standard">Standard</option>
+                <option value="repair">Repair during search</option>
+                <option value="placement">Place entities after WFC</option>
+              </select>
+            </label>
+            <label>Seed <input id="seed" type="number" min="0" value="0"></label>
+            <label>Generations <input id="generations" type="number" min="1" max="500" value="100"></label>
+          </div>
+        </div>
+        <div class="lock-editor" role="group" aria-labelledby="lockTitle">
+          <div class="lock-fields">
+            <h2 id="lockTitle">Lock input tiles</h2>
+            <p class="muted lock-instructions">Choose a tile, then a cell. Search fills the unlocked cells.</p>
+            <div class="lock-controls">
+              <label>Tile <select id="lockTile"></select></label>
+              <button id="clearLocks" type="button" disabled>Clear locks</button>
+            </div>
+            <p id="lockStatus" class="muted lock-status" role="status"></p>
+          </div>
+          <div id="lockGrid" class="lock-grid" role="group" aria-label="4 by 4 input tile locks"></div>
+        </div>
       </div>
     </section>
 
@@ -145,6 +143,6 @@
     </div>
   </main>
 
-  <script src="live-lab.js?v=dashboard-5" defer></script>
+  <script src="live-lab.js?v=dashboard-6" defer></script>
 </body>
 </html>

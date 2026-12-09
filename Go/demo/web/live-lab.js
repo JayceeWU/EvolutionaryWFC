@@ -942,7 +942,6 @@ function applyLinkedDraft({ params, gen, presetName }) {
   Object.assign(choices, { method: params.method, generations: String(params.generations), pipeline: params.pipeline });
   for (const domain of DOMAINS) drafts[domain].clear();
   for (const { row, col, tile } of params.locks) drafts[params.domain].set(row * 4 + col, tile);
-  if (params.locks.length) $("advanced").open = true;
   draftTarget = gen;
   setDraftSource(presetName ?? "shared");
   syncControls();
@@ -1228,11 +1227,9 @@ function launchDraft() {
   try {
     const params = draftParams(), target = draftTarget;
     draftTarget = null;
-    $("labSettings").open = false;
     start(params, target);
   } catch (err) {
     draftNotice = err.message;
-    $("labSettings").open = true;
     requestProgress();
   }
 }
