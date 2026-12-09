@@ -908,6 +908,31 @@ test("Best so far keeps scores and held-out summaries without a Details disclosu
   assert.ok(!descendants(cards).some(node => node.tagName === "DETAILS" || node.tagName === "SUMMARY"));
 });
 
+test("clicking a best card enlarges its input and output and follows the shown generation", async () => {
+  const a = await launchPopulationRun();
+  const zoom = a.get("zoom");
+  zoom.showModal = () => { zoom.open = true; };
+  const send = (g, eaBase) => {
+    for (const worker of a.workers) {
+      const base = worker.request.method === "ea" ? eaBase : 0.4;
+      worker.send({ type: "generation", generation: populationFrame(g, { base, bestIndex: 0, tile: 1 }) });
+    }
+    a.flush();
+  };
+  send(0, 0.6);
+  const pipe = a.get("bests").children[0].children[1];
+  assert.equal(pipe.tagName, "BUTTON");
+  pipe.emit("click");
+  assert.equal(zoom.open, true);
+  assert.equal(a.get("zoomTitle").textContent, "Evolutionary · best at generation 1");
+  assert.equal(a.get("zoomOutputLabel").textContent, "8×8 output");
+  assert.equal(a.get("zoomScore").textContent, "Search score 0.690");
+  send(1, 0.7);
+  a.change("scrub", "1", "input");
+  assert.equal(a.get("zoomTitle").textContent, "Evolutionary · best at generation 2");
+  assert.equal(a.get("zoomScore").textContent, "Search score 0.790");
+});
+
 test("the lab chart scales scores without a presentation script", () => {
   const a = lab();
   const range = values => JSON.parse(a.run(`JSON.stringify(scoreRange(${JSON.stringify(values)}))`));

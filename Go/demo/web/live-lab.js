@@ -277,12 +277,11 @@ function buildViews() {
     const card = el("article", "best-card"), title = el("h3");
     title.innerHTML = `<span class="swatch" style="background:var(--run-${m})"></span>${m === "ea" ? "Evolutionary" : "Random"}`;
     title.title = `${LABELS[m]}: best so far`;
-    const pipe = el("div", "pipeline"), input = newCanvas(4), level = newCanvas(size), arrow = el("div", "arrow");
-    arrow.textContent = "↓";
-    arrow.title = "WFC generation";
-    input.title = "Selected 4×4 input";
-    level.title = "Output from the selected input";
-    const v = { input, level, score: el("p", "score"), final: el("div", "final"), finalAt: null };
+    const pipe = el("button", "pipeline"), input = newCanvas(4), level = newCanvas(size), arrow = el("span", "arrow", "↓");
+    pipe.type = "button";
+    pipe.title = "Enlarge input and output";
+    pipe.addEventListener("click", () => openZoom(m));
+    const v = { input, level, score: el("span", "score"), final: el("div", "final"), finalAt: null };
     pipe.append(input, arrow, level, v.score);
     card.append(title, pipe, v.final);
     views.bests[m] = v;
@@ -314,11 +313,11 @@ function buildViews() {
 
 // ---------- best-so-far cards ----------
 function renderBests() {
-  const outputCell = state.domain === "maze" ? 6 : 3, end = state.gen === lastGen();
+  const end = state.gen === lastGen();
   for (const m of methods()) {
     const v = state.views.bests[m], run = state.runs[m], b = run.generations[state.gen].best_so_far;
-    drawGrid(v.input, b.genotype, state.domain, 7);
-    drawGrid(v.level, b.level, state.domain, outputCell);
+    drawGrid(v.input, b.genotype, state.domain, 9);
+    drawGrid(v.level, b.level, state.domain, 80 / run.level_size);
     v.score.textContent = fmt(b.fitness);
     v.score.title = "Search score";
     const at = !end ? "early" : state.cancelled ? "cancelled" : run.final ? "end" : "wait";
@@ -327,6 +326,25 @@ function renderBests() {
       v.finalAt = at;
     }
   }
+  if ($("zoom").open) drawZoom();
+}
+
+// The enlarged view follows the displayed generation, so playback keeps it current.
+function drawZoom() {
+  const m = $("zoom").dataset.method, size = state.runs[m].level_size;
+  const b = state.runs[m].generations[state.gen].best_so_far;
+  $("zoomTitle").textContent = `${m === "ea" ? "Evolutionary" : "Random"} · best at generation ${generationNumber(state.gen)}`;
+  drawGrid($("zoomInput"), b.genotype, state.domain, 48);
+  $("zoomLevel").dataset.n = size;
+  drawGrid($("zoomLevel"), b.level, state.domain, 384 / size);
+  $("zoomOutputLabel").textContent = `${size}×${size} output`;
+  $("zoomScore").textContent = `Search score ${fmt(b.fitness)}`;
+}
+
+function openZoom(m) {
+  $("zoom").dataset.method = m;
+  drawZoom();
+  $("zoom").showModal();
 }
 
 // The final check regenerates the search's final elite on held-out seeds 30–59 without reselecting it.
@@ -1326,6 +1344,7 @@ reducedMotion.addEventListener("change", e => {
     renderReplay(activeCase);
   }
 });
+$("zoom").addEventListener("click", e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
 document.addEventListener("keydown", e => {
   if (!CASES[activeCase]?.domain || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey ||
     document.activeElement?.closest("input, select, button, summary, textarea, a")) return;
