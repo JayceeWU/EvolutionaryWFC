@@ -1,0 +1,172 @@
+{
+  "e38": {
+    "source": "Python/EA/experiments/e38_zelda_placement_increment/summary.json",
+    "groups": [
+      {
+        "label": "No search",
+        "attempts": 3000,
+        "solvableRate": 0.9613333333333334,
+        "meanScore": 0.7682538549491904,
+        "wallVariety": 0.30598747329039905,
+        "msPerDistinct": 2.294704854368932
+      },
+      {
+        "label": "EA",
+        "attempts": 3000,
+        "solvableRate": 1.0,
+        "meanScore": 0.9043391019471932,
+        "wallVariety": 0.44973882049663294,
+        "msPerDistinct": 19.072947766666665
+      }
+    ]
+  },
+  "e24": {
+    "source": "Python/EA/experiments/e24_algorithm_comparison/table.csv",
+    "rows": [
+      {
+        "domain": "maze",
+        "representation": "direct",
+        "algorithm": "ea",
+        "meanScore": 0.9552083332171224
+      },
+      {
+        "domain": "maze",
+        "representation": "direct",
+        "algorithm": "random",
+        "meanScore": 0.809722221890416
+      },
+      {
+        "domain": "maze",
+        "representation": "direct",
+        "algorithm": "ga",
+        "meanScore": 0.9734374999041342
+      },
+      {
+        "domain": "maze",
+        "representation": "direct",
+        "algorithm": "es",
+        "meanScore": 0.9552083332171225
+      },
+      {
+        "domain": "maze",
+        "representation": "wfc_symmetry1",
+        "algorithm": "ea",
+        "meanScore": 0.669893260932092
+      },
+      {
+        "domain": "maze",
+        "representation": "wfc_symmetry1",
+        "algorithm": "random",
+        "meanScore": 0.5951478905222879
+      },
+      {
+        "domain": "maze",
+        "representation": "wfc_symmetry1",
+        "algorithm": "ga",
+        "meanScore": 0.6319193668895251
+      },
+      {
+        "domain": "maze",
+        "representation": "wfc_symmetry1",
+        "algorithm": "es",
+        "meanScore": 0.6765599275862267
+      },
+      {
+        "domain": "maze",
+        "representation": "wfc_symmetry8",
+        "algorithm": "ea",
+        "meanScore": 0.6300990222542738
+      },
+      {
+        "domain": "maze",
+        "representation": "wfc_symmetry8",
+        "algorithm": "random",
+        "meanScore": 0.5596193411377838
+      },
+      {
+        "domain": "maze",
+        "representation": "wfc_symmetry8",
+        "algorithm": "ga",
+        "meanScore": 0.5689043205785417
+      },
+      {
+        "domain": "maze",
+        "representation": "wfc_symmetry8",
+        "algorithm": "es",
+        "meanScore": 0.5954719645771357
+      },
+      {
+        "domain": "zelda",
+        "representation": "direct",
+        "algorithm": "ea",
+        "meanScore": 0.6201226975389502
+      },
+      {
+        "domain": "zelda",
+        "representation": "direct",
+        "algorithm": "random",
+        "meanScore": 0.5994456327745371
+      },
+      {
+        "domain": "zelda",
+        "representation": "direct",
+        "algorithm": "ga",
+        "meanScore": 0.6477483659870135
+      },
+      {
+        "domain": "zelda",
+        "representation": "direct",
+        "algorithm": "es",
+        "meanScore": 0.6304518716324216
+      },
+      {
+        "domain": "zelda",
+        "representation": "wfc_symmetry1",
+        "algorithm": "ea",
+        "meanScore": 0.653823999007523
+      },
+      {
+        "domain": "zelda",
+        "representation": "wfc_symmetry1",
+        "algorithm": "random",
+        "meanScore": 0.6368115765247656
+      },
+      {
+        "domain": "zelda",
+        "representation": "wfc_symmetry1",
+        "algorithm": "ga",
+        "meanScore": 0.6462705380800033
+      },
+      {
+        "domain": "zelda",
+        "representation": "wfc_symmetry1",
+        "algorithm": "es",
+        "meanScore": 0.6533934666615406
+      },
+      {
+        "domain": "zelda",
+        "representation": "wfc_symmetry8",
+        "algorithm": "ea",
+        "meanScore": 0.6606423548984659
+      },
+      {
+        "domain": "zelda",
+        "representation": "wfc_symmetry8",
+        "algorithm": "random",
+        "meanScore": 0.6284111407957093
+      },
+      {
+        "domain": "zelda",
+        "representation": "wfc_symmetry8",
+        "algorithm": "ga",
+        "meanScore": 0.6554057139792447
+      },
+      {
+        "domain": "zelda",
+        "representation": "wfc_symmetry8",
+        "algorithm": "es",
+        "meanScore": 0.6563591998181499
+      }
+    ]
+  }
+}
