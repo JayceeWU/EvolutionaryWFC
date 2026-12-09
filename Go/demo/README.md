@@ -1,5 +1,9 @@
 # Live lab
 
+The [GitHub Pages demo](https://jayceewu.github.io/EvolutionaryWFC/) runs entirely in the browser. The **Deploy Live
+Lab** workflow tests the UI, builds the WebAssembly files and publishes the static site. For a new Pages setup,
+select **GitHub Actions** under the repository's **Settings → Pages → Source**.
+
 ## Choose an experiment
 
 The sidebar lists five fixed cases from the report. Cases 1–4 run live searches, and their search seed is editable.

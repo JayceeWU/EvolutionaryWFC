@@ -1,0 +1,63 @@
+name: Deploy Live Lab
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/deploy-demo.yml
+      - Go/**
+      - Python/EA/experiments/e24_algorithm_comparison/table.csv
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: Go/go.mod
+          cache: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Test the browser demo
+        run: node Go/demo/test_lab.cjs
+      - name: Build the site and its WebAssembly runtime
+        shell: bash
+        run: |
+          site="$RUNNER_TEMP/live-lab"
+          mkdir -p "$site"
+          cp -R Go/demo/web/. "$site/"
+          GOOS=js GOARCH=wasm go -C Go build -trimpath -o "$site/ewfc.wasm" ./cmd/demo
+          cp "$(go env GOROOT)/lib/wasm/wasm_exec.js" "$site/"
+          # The page version also reaches the worker, WASM runtime and replay JSON requests.
+          sed -i -E "s/(style[.]css[?]v=|live-lab[.]js[?]v=)[^\"]+/\1${GITHUB_SHA}/g" "$site/index.html"
+          grep -Fq "live-lab.js?v=$GITHUB_SHA" "$site/index.html"
+          grep -Fq "style.css?v=$GITHUB_SHA" "$site/index.html"
+          node -e 'if (!WebAssembly.validate(require("node:fs").readFileSync(process.argv[1]))) process.exit(1)' "$site/ewfc.wasm"
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: ${{ runner.temp }}/live-lab
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v5
+      - name: Publish the demo
+        id: deployment
+        uses: actions/deploy-pages@v4
