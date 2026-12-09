@@ -82,7 +82,7 @@ const CASES = Object.freeze({
   maze: { title: "Maze · EA vs. Random", domain: "maze" },
   zelda: { title: "Zelda · EA vs. Random", domain: "zelda" },
   e39: { report: "Table 1 · E39", title: "Maze re-evaluation",
-    intro: "See how single evaluation, fixed five, and racing spend the same WFC budget, then test their selected inputs on new seeds." },
+    intro: "Compare three strategies at equal WFC budgets, then test their best inputs on new seeds." },
   e38: { report: "Table 2 · E38", title: "Zelda with placement",
     intro: "Compare a random input with an EA-selected input, then watch WFC and entity placement build Zelda levels." },
   e24: { report: "Table 3 · E24", title: "Search representation",
@@ -641,7 +641,7 @@ function selectCase(id, seed = null, gen = null) {
     $(node).textContent = text ?? "";
     $(node).hidden = !text;
   }
-  $("caseSettingsTitle").hidden = Boolean(spec.domain);
+  $("caseSettingsTitle").hidden = Boolean(spec.domain) || id === "e39";
   $("caseSettings").replaceChildren(...settingsFor(id).map(([label, value]) => {
     const item = el("div");
     item.append(el("dt", "", label), el("dd", "", value));

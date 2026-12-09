@@ -137,7 +137,7 @@ button:disabled { opacity: .5; cursor: default; }
 .case-intro { color: var(--muted); margin: 5px 0 0; max-width: 76ch; }
 .case-intro:empty { display: none; }
 .settings-panel { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--border); }
-.settings-panel:has(> h3[hidden]) { padding-top: 0; border-top: 0; }
+.case-header:has(.case-intro[hidden]) .settings-panel { padding-top: 0; border-top: 0; }
 .settings-panel h3 { margin-bottom: 7px; }
 .settings-grid { margin: 0; display: flex; flex-wrap: wrap; gap: 8px 32px; }
 .settings-grid > div { flex: 1 1 auto; min-width: 0; }

@@ -264,10 +264,15 @@ test("the two live cases show their titles and fixed values without redundant he
   expectLiveHeader("Zelda");
   for (const id of ["e39", "e38", "e24"]) {
     a.pick(id);
-    for (const field of optional) assert.equal(a.get(field).hidden, false, `${field} is visible in ${id}`);
+    for (const field of optional) assert.equal(a.get(field).hidden, id === "e39" && field === "caseSettingsTitle", `${field} visibility in ${id}`);
     assert.match(a.get("caseKicker").textContent, new RegExp(id, "i"));
     assert.ok(a.get("caseIntro").textContent.trim());
     assert.ok(a.get("caseSettings").children.length);
+    if (id === "e39") {
+      assert.match(a.get("caseIntro").textContent, /equal WFC budgets.*new seeds/);
+      assert.deepEqual(a.get("caseSettings").children.map(pair => pair.children[0].textContent),
+        ["Level", "Strategies", "Budget", "Search seeds", "Validation"]);
+    }
   }
   a.pick("maze");
   expectLiveHeader("Maze");
