@@ -1,5 +1,5 @@
 "use strict";
-// Decode Go's JSON off the UI thread, then send each generation followed by the final run.
+// Decode Go's JSON off the UI thread, streaming generations for the live comparisons.
 const version = new URL(self.location.href).searchParams.get("v");
 const assetURL = name => version ? `${name}?v=${encodeURIComponent(version)}` : name;
 
@@ -23,8 +23,9 @@ const assetURL = name => version ? `${name}?v=${encodeURIComponent(version)}` : 
 
 self.onmessage = ({ data: params }) => {
   try {
-    const reply = self.ewfcRun(JSON.stringify(params), text =>
-      postMessage({ type: "generation", generation: JSON.parse(text) }));
+    const reply = params.case === "e24" ? self.ewfcReplayE24(params.condition, params.seed) :
+      self.ewfcRun(JSON.stringify(params), text =>
+        postMessage({ type: "generation", generation: JSON.parse(text) }));
     const { run, error } = JSON.parse(reply);
     if (error) postMessage({ type: "error", message: error });
     else postMessage({ type: "result", run });

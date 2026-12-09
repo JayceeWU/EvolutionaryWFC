@@ -6,7 +6,9 @@ select **GitHub Actions** under the repository's **Settings → Pages → Source
 
 ## Choose an experiment
 
-The sidebar lists five fixed cases from the report. Cases 1–4 run live searches, and their search seed is editable.
+The sidebar lists five fixed cases from the report. Searches run locally in the browser. A line under each case title
+says where its results come from: **Live run** for a search computed in the browser, or **Recorded replay** for Case 5
+on seed 0, which loads the report's recorded maps.
 
 | Case | What it shows |
 | --- | --- |
@@ -14,7 +16,7 @@ The sidebar lists five fixed cases from the report. Cases 1–4 run live searche
 | 2. Zelda EA vs. Random | Runs both methods for Figure 1 in 16×16 Zelda. The default seed is 7. |
 | 3. Maze Re-evaluation | Reruns one Table 1 (E39) search seed: three EA scoring strategies at 1,000 WFC calls each. |
 | 4. Zelda Placement | Reruns one Table 2 (E38) search seed: EA and random search with player, key and door placement. |
-| 5. Search Representation | Replays Table 3 (E24) for four algorithms and three representations in both domains. |
+| 5. Search Representation | Compares four algorithms for one Table 3 (E24) search seed across three representations in both domains. |
 
 **Cases 1–2.** The two methods share one search seed and the fixed [E17 settings](../../doc/EXPERIMENTS.md#e17-main-reproduction-with-symmetry-8).
 Each method evaluates 10 candidates once per generation for 100 generations, using WFC symmetry 8 with periodic input
@@ -25,22 +27,28 @@ statistics and the original paper's traces. **Final check** shows performance on
 display without starting another search. Once a run finishes, change the seed and click **Play** for a new search.
 Space plays or pauses, arrow keys step, and Home and End jump to the first and last generation.
 
-**Cases 3–4.** These run like Cases 1–2 on one of the report's 30 search seeds (4000–4029 for Case 3, 4100–4129 for
-Case 4). Case 3 plays its three searches on one axis of WFC calls: single evaluation runs 100 generations, fixed five
-scores each input five times for 20 generations, and racing re-scores the leading inputs for 50 generations. Case 4
-runs the EA and random search as in Case 2, placing a player, key and door in every level before scoring it.
+**Cases 3–5.** Choose a report search seed from the dropdown. When the selected results are ready, the view opens at
+**Final check**. Use **Step** to move through the search one frame at a time, or **Final check** to return to the end.
+Neither action requires **Play**.
 
-When playback reaches the end, **Final check** shows the 100 levels each best input generates on the report's held-out
-seeds, marking the levels that count toward the selected table row. The table below lists that row for all 30 search
-seeds from `replays/e39.json` or `replays/e38.json`; its last column is the report's number. A tick marks the cells
-of this seed that the live run reproduced. Click a seed in the table header to open it. Case 4's table adds the
-recorded No search arm, one random input per seed, and labels random search as outside Table 2. Table 2's time per
-distinct solvable level is quoted from the report machine.
+**Cases 3–4.** Case 3 offers seeds 4000–4029 and compares three strategies on a shared WFC-call axis. Single evaluation
+runs 100 generations, fixed five scores each input five times for 20 generations, and racing re-scores the leading inputs
+for 50 generations. Case 4 offers seeds 4100–4129 and runs the EA and random search as in Case 2, placing a player, key
+and door in every level before scoring it.
 
-**Case 5.** Pick Maze or Zelda and one representation to see four algorithms' best maps side by side. The gallery opens
-at 100 evaluations on search seed 0. **Final maps** jumps to 1,000, and WFC replays also show the 30 matched held-out
-generation seeds. Click a map to pause and enlarge it. The Table 3 mean under each card covers 30 search seeds, not just
-the example shown above. The gallery only reads the recording and never starts a live search.
+Each best input generates 100 levels on the report's held-out seeds, and **Final check** marks the levels that count
+toward the selected table row. The table below lists that row for all 30 search seeds from `replays/e39.json` or
+`replays/e38.json`. Its last column is the report's number, and ticks mark the cells reproduced by the live run.
+Click a seed in the table header to open it. Case 4's table adds the recorded No search arm, one random input per
+seed, and labels random search as outside Table 2. Table 2's time per distinct solvable level is quoted from the
+report machine.
+
+**Case 5.** Pick Maze or Zelda, a representation, and a search seed from 0–29 to see four algorithms' best maps side
+by side. Seed 0 uses the recorded maps. For any other seed, the browser reruns the four searches for the selected
+domain and representation. **Final check** shows the best maps at 1,000 evaluations and, for WFC representations,
+30 matched held-out maps per algorithm. **Step** from that view returns to the first checkpoint at 100 evaluations.
+Click a map to pause and enlarge it. The Table 3 mean under each card remains the recorded aggregate across all
+30 search seeds, not the result for the selected seed.
 
 ## Build and run locally
 
@@ -67,9 +75,9 @@ Open http://127.0.0.1:8000/ in a browser. `wasm_exec.js` must come from the same
 All five cases work from the static files and do not require an API server.
 
 Share a case with `#case=maze`, `#case=zelda`, `#case=e39`, `#case=e38`, or `#case=e24`. For Cases 1–4, a link can also
-set the seed and the playback position, such as `#case=maze&seed=25&gen=99` or `#case=e39&seed=4007`. Click **Play** to
-reproduce the search and jump to the linked position. The interface counts from 1, while `gen=99` is the zero-based index
-of the last of the 100 playback steps.
+set the seed and the playback position, such as `#case=maze&seed=25&gen=99` or `#case=e39&seed=4007`. Use **Play** to
+start Cases 1–2. Cases 3–4 start automatically. The interface counts from 1, while `gen=99` is the zero-based index of
+the last of the 100 playback steps.
 Legacy links are accepted only when their settings match one of the fixed live comparisons.
 
 ## Reference data and engine
@@ -111,4 +119,4 @@ mean-of-10 and racing results. The E39 test compares the new held-out counts aga
 live-case test checks that the Case 3 and 4 searches reproduce the recorded elites and held-out counts.
 
 From the repository root, `node Go/demo/test_lab.cjs` checks case navigation, saved links, live runs, the
-Case 3–4 final check and tables, and the Case 5 replay.
+Case 3–4 final check and tables, and the Case 5 seed selection and map gallery.

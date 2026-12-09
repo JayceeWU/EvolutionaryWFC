@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>EWFC Live Lab</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="style.css?v=dashboard-36">
+  <link rel="stylesheet" href="style.css?v=dashboard-41">
 </head>
 <body>
   <main id="lab" aria-labelledby="labTitle">
@@ -40,19 +40,17 @@
       <header class="case-header">
         <p id="caseKicker" class="case-kicker" hidden></p>
         <h2 id="caseTitle">Maze EA vs. Random</h2>
-        <p id="caseIntro" class="case-intro" hidden></p>
-        <div class="settings-panel">
-          <h3 id="caseSettingsTitle" hidden>Fixed experiment settings</h3>
-          <dl id="caseSettings" class="settings-grid"></dl>
-        </div>
+        <p id="caseMode" class="case-mode"></p>
+        <dl id="caseSettings" class="settings-grid"></dl>
       </header>
       <p id="runError" class="run-error" role="alert" hidden></p>
 
       <div id="liveCase" class="case-panel">
         <section class="live-controls" aria-label="Search and playback">
           <div class="run-actions">
-            <label for="seed">Seed</label>
+            <label id="seedLabel" for="seed">Seed</label>
             <input id="seed" type="number" min="0" max="9007199254740991" value="25" step="1">
+            <select id="reportSeed" hidden></select>
           </div>
           <div class="timeline" role="group" aria-label="Playback">
             <div class="transport">
@@ -83,7 +81,7 @@
           </section>
           <section id="chartCard" class="chart-card" aria-labelledby="chartTitle">
             <h2 id="chartTitle">Fitness over generations</h2>
-            <p class="empty-chart muted">Press Play to compare both search curves.</p>
+            <p id="chartPlaceholder" class="empty-chart muted">Press Play to compare both search curves.</p>
             <canvas id="chart" width="640" height="420" aria-label="Fitness curves" role="img"></canvas>
             <div id="chartLegend" class="legend"></div>
           </section>
@@ -106,7 +104,7 @@
       </div>
 
       <div id="replayCase" class="case-panel" hidden>
-        <section class="replay-controls" aria-label="Recorded experiment playback">
+        <section class="replay-controls" aria-label="Search representation playback">
           <div id="e24Filters" class="e24-filters">
             <div class="e24-choices" role="group" aria-label="Map domain">
               <span>Domain</span>
@@ -122,16 +120,18 @@
           </div>
           <div class="replay-transport">
             <div class="run-actions">
+              <label for="e24Seed">Seed</label>
+              <select id="e24Seed" disabled></select>
               <button id="replayPlay" class="primary" type="button" disabled>Play</button>
               <button id="replayStep" type="button" disabled>Step</button>
-              <button id="e24Final" type="button" disabled>Final maps</button>
+              <button id="e24Final" type="button" disabled>Final check</button>
             </div>
             <input id="replayScrub" type="range" min="0" max="0" value="0" disabled aria-label="Replay progress">
           </div>
-          <p id="replayStatus" class="muted"></p>
+          <p id="replayStatus" class="muted" role="status"></p>
           <p id="replayError" class="run-error" role="alert" hidden></p>
         </section>
-        <section id="replayScene" class="result-panel e24-scene" aria-label="Recorded experiment process"></section>
+        <section id="replayScene" class="result-panel e24-scene" aria-label="Search representation results"></section>
       </div>
     </section>
   </main>
@@ -157,6 +157,6 @@
     </div>
   </dialog>
 
-  <script src="live-lab.js?v=dashboard-36" defer></script>
+  <script src="live-lab.js?v=dashboard-41" defer></script>
 </body>
 </html>

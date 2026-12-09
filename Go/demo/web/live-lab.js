@@ -106,8 +106,6 @@ const CASES = Object.freeze({
   zelda: { title: "Zelda · EA vs. Random", domain: "zelda", searches: PAPER_SEARCHES, reference: true, checks: ["solvable"] },
   e39: { report: "Table 1 · E39", title: "Maze re-evaluation", domain: "maze", seeds: [4000, 4029], callAxis: true,
     table: "Table 1", checks: ["connected", "path16", "path32"],
-    intro: "Three ways to spend the same 1,000 WFC calls. Each chosen input is then tested on 100 new seeds; " +
-      "Table 1 adds up 30 such searches.",
     searches: {
       single: { method: "ea", generations: 100 },
       fixed5: { method: "ea", evaluation: "repeat", repeats: 5, generations: 20 },
@@ -118,15 +116,12 @@ const CASES = Object.freeze({
     table: "Table 2", checks: ["solvable", "score", "variety"], rows: ["uniform", "ea", "random"], extra: "random",
     timing: "Table 2's time per distinct solvable level (No search 2.3 ms, EA 19 ms) was measured on the report's " +
       "machine, search included, and is not recomputed here.",
-    intro: "Every WFC level gets a player, key and door before it is scored. As in Case 2, the EA and random search each " +
-      "pick an input, which is then tested on 100 new seeds. Table 2 compares the EA with no search over 30 such searches.",
     searches: {
       ea: { method: "ea", pipeline: "placement", generations: 100 },
       random: { method: "random", pipeline: "placement", generations: 100 },
     },
     holdout: seed => [5100 + (seed - 4100) * 100, 100] },
-  e24: { report: "Table 3 · E24", title: "Search representation",
-    intro: "Compare how four algorithms search direct maps and WFC inputs for Maze and Zelda." },
+  e24: { report: "Table 3 · E24", title: "Search representation", seeds: [0, 29] },
 });
 const DEFAULT_SEEDS = Object.freeze({ maze: 25, zelda: 7, e39: 4000, e38: 4100 });
 const seeds = { ...DEFAULT_SEEDS };
@@ -773,8 +768,8 @@ function renderWalls() {
   const seedsText = `WFC seeds ${start}–${start + count - 1}`;
   if (!state.walls) {
     $("checkWalls").replaceChildren();
-    $("checkNote").textContent = `When the search ends, each best input generates ${count} levels with ${seedsText}, ` +
-      "seeds the search never saw. Press Final check to jump there.";
+    $("checkNote").textContent = state.running ? `Each best input will generate ${count} levels on ${seedsText} after the search.` :
+      `Final check shows ${count} levels per best input on ${seedsText}.`;
     return;
   }
   const M = MEASURES[measure], shown = state.revealed;
@@ -948,6 +943,22 @@ function resetLive() {
   setRunning(false);
 }
 
+function seedOptions(id) {
+  const [min, max] = seedRange(id);
+  return Array.from({ length: max - min + 1 }, (_, k) => {
+    const value = String(min + k), option = el("option", "", value);
+    option.value = value;
+    return option;
+  });
+}
+
+// The line under the title says whether the shown results are computed now or read from the report's recording.
+function setCaseMode(recorded, note) {
+  const mode = $("caseMode");
+  mode.dataset.mode = recorded ? "recorded" : "live";
+  mode.replaceChildren(el("b", "", recorded ? "Recorded replay" : "Live run"), ` · ${note}`);
+}
+
 function selectCase(id, seed = null, gen = null) {
   const changed = activeCase !== id;
   if (changed) {
@@ -959,11 +970,8 @@ function selectCase(id, seed = null, gen = null) {
   draftTarget = gen;
   const spec = CASES[id];
   $("caseTitle").textContent = spec.title;
-  for (const [node, text] of [["caseKicker", spec.report], ["caseIntro", spec.intro]]) {
-    $(node).textContent = text ?? "";
-    $(node).hidden = !text;
-  }
-  $("caseSettingsTitle").hidden = Boolean(spec.domain);
+  $("caseKicker").textContent = spec.report ?? "";
+  $("caseKicker").hidden = !spec.report;
   $("caseSettings").replaceChildren(...settingsFor(id).map(([label, value]) => {
     const item = el("div");
     item.append(el("dt", "", label), el("dd", "", value));
@@ -973,22 +981,37 @@ function selectCase(id, seed = null, gen = null) {
   $("replayCase").hidden = Boolean(spec.domain);
   $("chartTitle").textContent = spec.callAxis ? "Search score over WFC calls" : "Fitness over generations";
   showSpeed();
-  [$("seed").min, $("seed").max] = seedRange(id);
   for (const button of document.querySelectorAll("[data-case]")) {
     if (button.dataset.case === id) button.setAttribute("aria-current", "true");
     else button.removeAttribute("aria-current");
   }
   if (spec.domain) {
+    setCaseMode(false, spec.table ? `computed in your browser, then compared with the recorded ${spec.table}` :
+      "computed in your browser");
     if (seed != null) seeds[id] = seed;
-    $("seed").value = String(seeds[id]);
+    const reportSeed = $("reportSeed");
+    const [min, max] = seedRange(id);
+    $("seed").hidden = Boolean(spec.table);
+    reportSeed.hidden = !spec.table;
+    $("seedLabel").htmlFor = spec.table ? "reportSeed" : "seed";
+    if (spec.table) {
+      reportSeed.replaceChildren(...seedOptions(id));
+      reportSeed.value = String(seeds[id]);
+    } else {
+      [$("seed").min, $("seed").max] = [min, max];
+      $("seed").value = String(seeds[id]);
+    }
     requestProgress();
     if (changed) measure = spec.checks[0];
     openTable(id);
+    if (spec.table) launchDraft(gen ?? LIVE_GENERATIONS - 1);
   } else if (changed) openReplay(id);
 }
 
+const seedControl = () => $(CASES[activeCase].table ? "reportSeed" : "seed");
+
 function draftParams() {
-  const [lo, hi] = seedRange(activeCase), seed = decimal($("seed").value, lo, hi);
+  const [lo, hi] = seedRange(activeCase), seed = decimal(seedControl().value, lo, hi);
   if (seed == null) throw new Error(`Seed must be a whole number from ${lo} to ${hi}.`);
   return { domain: activeCase, seed };
 }
@@ -1082,7 +1105,33 @@ function stepTo(gen) {
   writeHash(target);
 }
 
+function needsLiveRun() {
+  const seed = decimal(seedControl().value, ...seedRange(activeCase));
+  return !state.running && (!state.params || state.cancelled || seed !== state.params.seed);
+}
+
+// In the live table cases, a manual action can start the search without starting playback.
+function canStartManually() {
+  return Boolean(CASES[activeCase]?.table) && needsLiveRun();
+}
+
+function stepLive() {
+  if (canStartManually()) { launchDraft(0); return; }
+  const gen = paint?.gen ?? state.gen;
+  if (!CASES[activeCase]?.table) { stepTo(gen + 1); return; }
+  const ready = available();
+  const next = state.pending?.final || !ready || gen >= lastGen() ? 0 : gen + 1;
+  if (next < ready) stepTo(next);
+  else if (state.running) {
+    pause(false);
+    state.pending = { gen: next, final: false };
+    requestProgress();
+    writeHash(next);
+  }
+}
+
 function seekEnd() {
+  if (canStartManually()) { launchDraft(LIVE_GENERATIONS - 1); return; }
   if (!state.total) return;
   if (!state.running) { stepTo(lastGen()); return; }
   pause(false);
@@ -1113,12 +1162,16 @@ function clearRunViews() {
 // One update per frame even when the two Workers deliver many messages in a row.
 function renderProgress() {
   const ready = available(), first = !state.views && ready > 0;
+  const report = Boolean(CASES[activeCase]?.table);
+  const manualStart = canStartManually();
+  $("chartPlaceholder").textContent = report ? "Search curves appear as the search runs." : "Press Play to compare both search curves.";
   if (first) {
     buildViews();
     paint = { gen: state.gen };
     if (!state.pending) writeHash(state.gen);
   } else if (!state.views) {
-    $("popNote").textContent = state.running ? "Computing the first generation…" : "Press Play to start the search.";
+    $("popNote").textContent = state.running ? (state.pending?.final && report ? "Computing the final check…" : "Computing the first generation…") :
+      manualStart ? "Press Play, Step, or Final check to start the search." : "Press Play to start the search.";
   }
   const pending = state.pending;
   if (pending && ready > pending.gen && (!pending.final || complete())) {
@@ -1129,11 +1182,12 @@ function renderProgress() {
   $("scrub").max = Math.max(0, state.total - 1);
   $("scrub").disabled = ready === 0;
   paintScrub();
-  $("step").disabled = ready === 0 || lastGen() === 0;
+  $("step").disabled = !manualStart && !(report && state.running) && (ready === 0 || lastGen() === 0);
   const end = $("end");
-  end.disabled = !state.total || (ready === 0 && !state.running);
-  end.textContent = state.cancelled ? "Last generation" : "Final check";
-  end.title = state.cancelled ? "Jump to the last recorded generation" : "Jump to the last generation and its held-out evaluation";
+  end.disabled = !manualStart && (!state.total || (ready === 0 && !state.running));
+  const cancelled = state.cancelled && !manualStart;
+  end.textContent = cancelled ? "Last generation" : "Final check";
+  end.title = cancelled ? "Jump to the last recorded generation" : "Jump to the last generation and its held-out evaluation";
 }
 
 async function start(params, target = null) {
@@ -1223,9 +1277,9 @@ function loadLabLink() {
   }
 }
 
-function launchDraft() {
+function launchDraft(target = draftTarget) {
   try {
-    const params = draftParams(), target = draftTarget;
+    const params = draftParams();
     draftTarget = null;
     seeds[activeCase] = params.seed;
     start(params, target);
@@ -1237,16 +1291,14 @@ function launchDraft() {
 function toggleLivePlayback(allowStart) {
   if (!CASES[activeCase]?.domain) return;
   if (state.timer != null) { pause(); return; }
-  const seed = decimal($("seed").value, ...seedRange(activeCase));
-  if (!state.running && (!state.params || state.cancelled || seed !== state.params.seed)) {
+  if (needsLiveRun()) {
     if (allowStart) launchDraft();
     return;
   }
   play();
 }
 
-// ---------- recorded report experiments ----------
-const REPLAY_PLAN = { e24: { size: 24, seed: 0 } };
+// ---------- recorded and live Table 3 comparisons ----------
 const replayStates = {};
 let replayTimer = null;
 const percent = value => `${(value * 100).toFixed(1).replace(/\.0$/, "")}%`;
@@ -1254,24 +1306,25 @@ const number = value => value.toLocaleString("en-US");
 const titleCase = name => name[0].toUpperCase() + name.slice(1);
 const REP_NAMES = { direct: "Direct maps", wfc_symmetry1: "WFC · symmetry 1", wfc_symmetry8: "WFC · symmetry 8" };
 const E24_ALGORITHMS = ["ea", "random", "ga", "es"];
+const E24_PLAN = ["maze", "zelda"].flatMap(domain => Object.keys(REP_NAMES).flatMap(rep =>
+  E24_ALGORITHMS.map(method => `${domain}/${rep}/${method}`)));
+const E24_SIZE = E24_PLAN.length, E24_ARCHIVED_SEED = 0;
 const e24Buttons = document.querySelectorAll("[data-e24-domain], [data-e24-rep]");
 const REPLAY_COLORS = ["ea", "random", "bat", "door"];
 
+const finiteScore = n => Number.isFinite(n) && n >= 0 && n <= 1;
+
 function checkReplay(id, data) {
-  const plan = REPLAY_PLAN[id];
-  const validGrid = (grid, size, maxTile) => grid === undefined || (Array.isArray(grid) && grid.length === size &&
-    grid.every(row => Array.isArray(row) && row.length === size && row.every(tile => Number.isInteger(tile) && tile >= 0 && tile <= maxTile)));
-  const finiteScore = n => Number.isFinite(n) && n >= 0 && n <= 1;
-  if (data?.version !== 2 || data.case !== id || data.conditions?.length !== plan.size || data.runs?.length !== plan.size * 30 ||
-      new Set(data.conditions.map(c => c?.id)).size !== plan.size) throw new Error("Unexpected recording format.");
-  const expected = ["maze", "zelda"].flatMap(domain => Object.keys(REP_NAMES).flatMap(rep =>
-    E24_ALGORITHMS.map(method => `${domain}/${rep}/${method}`)));
-  if (!data.conditions.every((c, i) => c?.id === expected[i] && c.id.startsWith(`${c.domain}/${c.representation}/`))) {
+  const [min, max] = seedRange(id);
+  if (data?.version !== 2 || data.case !== id || data.conditions?.length !== E24_SIZE || data.runs?.length !== E24_SIZE * (max - min + 1)) {
+    throw new Error("Unexpected recording format.");
+  }
+  if (!data.conditions.every((c, i) => c?.id === E24_PLAN[i] && c.id.startsWith(`${c.domain}/${c.representation}/`))) {
     throw new Error("Unexpected Table 3 conditions.");
   }
   for (const [i, run] of data.runs.entries()) {
-    const condition = data.conditions[i % plan.size];
-    const seed = plan.seed + Math.floor(i / plan.size);
+    const condition = data.conditions[i % E24_SIZE];
+    const seed = min + Math.floor(i / E24_SIZE);
     const searchCalls = 1000;
     const attempts = condition?.representation === "direct" ? 0 : 30;
     if (!condition || !run || typeof condition.id !== "string" || typeof condition.label !== "string" ||
@@ -1284,29 +1337,31 @@ function checkReplay(id, data) {
     const solvable = run.solvable ?? 0, distinct = run.distinct ?? 0;
     if (![...counts, solvable, distinct].every(n => Number.isInteger(n) && n >= 0 && n <= attempts) ||
         counts[0] > counts[1] || counts[1] > counts[2] || distinct > solvable) throw new Error("Invalid recorded counts.");
-    if (i >= plan.size) {
+    if (seed !== E24_ARCHIVED_SEED) {
       if (run.search || run.samples || run.input || run.level) throw new Error("Unexpected extra replay frames.");
-      continue;
-    }
-    const [size, maxTile] = condition.domain === "maze" ? [8, 1] : [16, 7];
-    const points = run.search ?? [], samples = run.samples ?? [];
-    if (!Array.isArray(points) || points.length !== searchCalls / 100 ||
-        !points.every((p, j) => p?.calls === (j + 1) * 100 && finiteScore(p.score)) ||
-        !validGrid(run.input, 4, maxTile) || !validGrid(run.level, size, maxTile) ||
-        !Array.isArray(samples) || (attempts ? samples.at(-1)?.at !== attempts : samples.length !== 0)) {
-      throw new Error("Invalid search or validation frames.");
-    }
-    if (!samples.every((s, j) => s && Number.isInteger(s.at) && s.at > (samples[j - 1]?.at ?? 0) &&
-        s.seed === 30 + s.at - 1 && finiteScore(s.score) && typeof s.status === "string" &&
-        validGrid(s.raw, size, maxTile) && validGrid(s.level, size, maxTile))) throw new Error("Invalid validation sample.");
-    if ((!points.every(p => validGrid(p.level, size, maxTile) &&
-        (attempts ? p.input && validGrid(p.input, 4, maxTile) && (p.level || p.score === 0) : p.level && !p.input)) ||
-        (attempts && !run.input) || samples.length !== attempts ||
-        !samples.every((s, j) => s.at === j + 1 && (s.status === "success" ? Boolean(s.level) : !s.level && s.score === 0)))) {
-      throw new Error("Invalid Table 3 map recording.");
-    }
+    } else checkE24Frames(condition, run, seed);
   }
   return data;
+}
+
+function checkE24Frames(condition, run, seed) {
+  const { searchCalls, attempts } = condition;
+  const [size, maxTile] = condition.domain === "maze" ? [8, 1] : [16, 7];
+  const validGrid = (grid, width) => grid === undefined || (Array.isArray(grid) && grid.length === width &&
+    grid.every(row => Array.isArray(row) && row.length === width && row.every(tile => Number.isInteger(tile) && tile >= 0 && tile <= maxTile)));
+  if (run?.condition !== condition.id || run.seed !== seed || run.searchCalls !== searchCalls || run.attempts !== attempts ||
+      !finiteScore((run.scoreSum ?? 0) / (attempts || 1))) throw new Error("Invalid Table 3 search result.");
+  const points = run.search, samples = run.samples ?? [];
+  if (!Array.isArray(points) || points.length !== searchCalls / 100 ||
+      !points.every((p, j) => p?.calls === (j + 1) * 100 && finiteScore(p.score) && validGrid(p.level, size) &&
+        (attempts ? p.input && validGrid(p.input, 4) && (p.level || p.score === 0) : p.level && !p.input)) ||
+      !validGrid(run.input, 4) || (attempts && !run.input) || !validGrid(run.level, size) ||
+      !Array.isArray(samples) || samples.length !== attempts || !samples.every((s, j) =>
+        s?.at === j + 1 && s.seed === 30 + j && finiteScore(s.score) && typeof s.status === "string" &&
+        validGrid(s.raw, size) && validGrid(s.level, size) && (s.status === "success" ? Boolean(s.level) : !s.level && s.score === 0))) {
+    throw new Error("Invalid Table 3 search or validation frames.");
+  }
+  return run;
 }
 
 function pauseReplay() {
@@ -1315,9 +1370,14 @@ function pauseReplay() {
 }
 
 function openReplay(id) {
-  const replay = replayStates[id] ??= { position: 0 };
+  const replay = replayStates[id] ??= { position: 0, cache: new Map() };
+  if (replay.data) {
+    const { domain = "maze", representation = "wfc_symmetry8", seed = E24_ARCHIVED_SEED } = replay.e24 ?? {};
+    setE24Group(replay, domain, representation, seed);
+    return;
+  }
   renderReplay(id);
-  if (replay.data || replay.loading || replay.error) return;
+  if (replay.loading || replay.error) return;
   replay.loading = true;
   const version = scriptVersion ? `?v=${encodeURIComponent(scriptVersion)}` : "";
   fetch(`replays/${id}.json${version}`).then(response => {
@@ -1325,7 +1385,7 @@ function openReplay(id) {
     return response.json();
   }).then(body => {
     replay.data = checkReplay(id, body);
-    setE24Group(replay, "maze", "wfc_symmetry8");
+    if (activeCase === id) setE24Group(replay, "maze", "wfc_symmetry8", E24_ARCHIVED_SEED);
   }).catch(err => {
     replay.data = null;
     replay.error = err.message;
@@ -1370,23 +1430,60 @@ function playReplay() {
   renderReplay(id);
 }
 
-function setE24Group(replay, domain, representation) {
+function setE24Group(replay, domain, representation, seed) {
+  pauseReplay();
+  if ($("zoom").open) $("zoom").close();
+  if (replay.e24?.computing && replay.e24.token === runToken) cancelSearch();
   const data = replay.data;
   const first = data.conditions.findIndex(c => c.domain === domain && c.representation === representation);
   const count = E24_ALGORITHMS.length;
   const conditions = data.conditions.slice(first, first + count);
-  const runs = data.runs.slice(first, first + count); // Detailed witnesses all come from search seed 0.
   const means = conditions.map(c => {
     const rows = data.runs.filter(run => run.condition === c.id);
     return rows.reduce((sum, row) => sum + (row.scoreSum ?? 0) / (row.attempts || 1), 0) / rows.length;
   });
-  const search = runs[0].search;
-  replay.e24 = { domain, representation, conditions, runs, means, views: null, finalPosition: search.length - 1 };
-  replay.frames = [
-    ...search.map(({ calls }) => ({ stage: "search", calls, at: 0 })),
-    ...(runs[0].samples ?? []).map(({ at, seed }) => ({ stage: "validation", calls: 1000, at, seed })),
-  ];
+  const group = replay.e24 = { domain, representation, seed, conditions, means, views: null, completed: 0 };
+  replay.frames = null;
   replay.position = 0;
+  replay.error = "";
+  const finish = runs => {
+    group.computing = false;
+    group.runs = runs;
+    // The slider covers search checkpoints; held-out maps appear with the last one.
+    replay.frames = runs[0].search.map(({ calls }) => ({ calls }));
+    replay.position = group.target ?? replay.frames.length - 1;
+    renderReplay("e24");
+  };
+  if (seed === E24_ARCHIVED_SEED) {
+    finish(data.runs.slice(first, first + count));
+    return;
+  }
+  const key = `${domain}/${representation}/${seed}`;
+  const cached = replay.cache.get(key);
+  if (cached) { finish(cached); return; }
+  const token = group.token = ++runToken;
+  const isCurrent = () => activeCase === "e24" && token === runToken && replay.e24 === group;
+  group.computing = true;
+  renderReplay("e24");
+  Promise.all(conditions.map(async (condition, k) => {
+    const run = await searchIn(k, { case: "e24", condition: condition.id, seed }, () => {}, token);
+    const checked = checkE24Frames(condition, run, seed);
+    if (isCurrent()) {
+      group.completed++;
+      renderReplay("e24");
+    }
+    return checked;
+  })).then(runs => {
+    if (!isCurrent()) return;
+    replay.cache.set(key, runs);
+    finish(runs);
+  }).catch(err => {
+    if (!isCurrent()) return;
+    cancelSearch();
+    group.computing = false;
+    replay.error = err.message;
+    renderReplay("e24");
+  });
 }
 
 function selectE24Group(button) {
@@ -1395,10 +1492,7 @@ function selectE24Group(button) {
   const domain = button.dataset.e24Domain ?? replay.e24.domain;
   const representation = button.dataset.e24Rep ?? replay.e24.representation;
   if (domain === replay.e24.domain && representation === replay.e24.representation) return;
-  pauseReplay();
-  if ($("zoom").open) $("zoom").close();
-  setE24Group(replay, domain, representation);
-  renderReplay("e24");
+  setE24Group(replay, domain, representation, replay.e24.seed);
 }
 
 function e24MapPart(className, size, title) {
@@ -1429,10 +1523,11 @@ function buildE24Views(group, scene) {
     input.wrapper.hidden = arrow.hidden = direct;
     button.append(input.wrapper, arrow, level.wrapper);
     const meta = el("p", "e24-map-meta");
+    const heldOut = direct ? null : buildE24HeldOut(group, i, size);
     const mean = el("p", "e24-table-mean", `Table 3 mean ${fmt(group.means[i])} · 30 seeds`);
-    card.append(name, button, meta, mean);
+    card.append(name, button, meta, ...(heldOut ? [heldOut] : []), mean);
     grid.append(card);
-    const v = { card, swatch, button, input, level, meta, size, current: null };
+    const v = { card, swatch, button, input, level, meta, heldOut, size, current: null };
     button.addEventListener("click", () => {
       if (!v.current?.level) return;
       pauseReplay();
@@ -1446,26 +1541,47 @@ function buildE24Views(group, scene) {
   return { heading, cards };
 }
 
+// The 30 maps the final input generates on the held-out WFC seeds; their mean is this seed's Table 3 entry.
+function buildE24HeldOut(group, i, size) {
+  const run = group.runs[i], condition = group.conditions[i], domain = group.domain, samples = run.samples;
+  const section = el("div", "e24-held-out"), wall = el("div", "level-wall");
+  wall.append(...samples.map((sample, k) => {
+    const canvas = newCanvas(size);
+    canvas.dataset.k = k;
+    canvas.title = e24SampleText(sample);
+    drawGrid(canvas, sample.level, domain, size === 8 ? 3 : 2);
+    return canvas;
+  }));
+  wall.addEventListener("click", e => {
+    const sample = samples[e.target.dataset.k];
+    if (!sample) return;
+    paintZoom({ title: `${condition.label} · held-out seed ${sample.seed}`, domain, size, input: run.input,
+      level: sample.level, scoreText: e24SampleText(sample) });
+    $("zoom").showModal();
+  });
+  section.append(el("p", "e24-map-meta", `Held-out maps · WFC seeds ${samples[0].seed}–${samples.at(-1).seed}`), wall,
+    el("p", "e24-held-out-mean", `Held-out mean ${fmt(run.scoreSum / run.attempts)} · this seed`));
+  return section;
+}
+
+function e24SampleText(sample) {
+  return `Seed ${sample.seed} · ${sample.level ? "" : `WFC ${sample.status} · `}score ${fmt(sample.score)}`;
+}
+
 function e24FrameLabel(frame) {
-  return frame.at ? `Held-out seed ${frame.seed} · ${frame.at} / 30` : `${number(frame.calls)} / 1,000 evaluations`;
+  return `${number(frame.calls)} / 1,000 evaluations`;
 }
 
 function renderE24Scene(replay, frame, scene) {
   const group = replay.e24;
   const views = group.views && scene.children[0] === group.views.heading ? group.views :
     (group.views = buildE24Views(group, scene));
-  const domain = group.domain, validation = frame.at > 0;
+  const domain = group.domain, done = replay.position === replay.frames.length - 1;
   for (const [i, v] of views.cards.entries()) {
-    const run = group.runs[i], condition = group.conditions[i];
-    const point = run.search[frame.calls / 100 - 1];
-    const sample = validation ? run.samples[frame.at - 1] : null;
-    const input = sample ? run.input : point.input;
-    const level = sample ? sample.level : point.level;
-    const status = sample?.status ?? (level ? "success" : "unavailable");
-    const label = !level ? "No map generated" : sample ? "Held-out map" : input ? "Search output" : "Best map";
-    const scoreText = sample ? level ? `Held-out score ${fmt(sample.score)}` : `WFC ${status} · score ${fmt(sample.score)}` :
-      `Best search score ${fmt(point.score)}`;
-    v.card.dataset.status = status;
+    const condition = group.conditions[i], point = group.runs[i].search[replay.position];
+    const { input, level } = point;
+    const label = !level ? "No map generated" : input ? "Search output" : "Best map";
+    const scoreText = `Best search score ${fmt(point.score)}`;
     v.swatch.style.background = palette[REPLAY_COLORS[i]];
     v.button.disabled = !level;
     v.button.setAttribute("aria-label", condition.label + (level ? ` · enlarge ${label.toLowerCase()}` : ` · ${label}`));
@@ -1473,37 +1589,42 @@ function renderE24Scene(replay, frame, scene) {
     if (input) drawGrid(v.input.canvas, input, domain, 11);
     drawGrid(v.level.canvas, level, domain, 160 / v.size);
     v.meta.textContent = scoreText;
+    if (v.heldOut) v.heldOut.hidden = !done;
     v.current = { title: `${condition.label} · ${e24FrameLabel(frame)}`, domain, size: v.size, input, level, scoreText };
   }
-  scene.dataset.stage = frame.stage;
 }
 
 function renderReplay(id) {
   const replay = replayStates[id], frame = replay.frames?.[replay.position];
-  const done = Boolean(frame && replay.position === replay.frames.length - 1);
+  const group = replay.e24, canSeek = Boolean(frame || group?.computing);
   const playing = replayTimer != null;
   const play = $("replayPlay"), scrub = $("replayScrub"), scene = $("replayScene");
-  $("e24Final").disabled = !frame || replay.position === replay.e24.finalPosition;
+  const seed = group?.seed ?? E24_ARCHIVED_SEED, recorded = seed === E24_ARCHIVED_SEED;
+  setCaseMode(recorded, recorded ? "loaded from the report's recording" : "computed in your browser");
+  $("e24Seed").value = String(seed);
+  $("e24Seed").disabled = !replay.data;
+  $("e24Final").disabled = !canSeek;
   for (const button of e24Buttons) {
-    button.disabled = !frame;
+    button.disabled = !replay.data;
     const { e24Domain, e24Rep } = button.dataset;
-    const selected = e24Domain ? e24Domain === (replay.e24?.domain ?? "maze") :
-      e24Rep === (replay.e24?.representation ?? "wfc_symmetry8");
+    const selected = e24Domain ? e24Domain === (group?.domain ?? "maze") :
+      e24Rep === (group?.representation ?? "wfc_symmetry8");
     button.setAttribute("aria-pressed", String(selected));
   }
   play.disabled = !frame && !replay.error;
-  play.textContent = replay.error ? "Retry" : playing ? "Pause" : done ? "Replay" : "Play";
-  $("replayStep").disabled = !frame || done;
+  play.textContent = replay.error ? "Retry" : playing ? "Pause" : "Play";
+  $("replayStep").disabled = !canSeek;
   scrub.disabled = !frame;
   scrub.max = frame ? replay.frames.length - 1 : 0;
   scrub.value = String(replay.position);
   $("replayError").hidden = !replay.error;
-  $("replayError").textContent = replay.error ? `Could not load the recorded experiment. ${replay.error}` : "";
-  $("replayStatus").textContent = frame ? `Recorded replay · Search seed 0 · ${e24FrameLabel(frame)}` :
-    (replay.error ? `Recording unavailable · ${replay.error}` : "Loading recorded experiment…");
+  $("replayError").textContent = replay.error ?
+    `${replay.data ? "Could not run the selected experiment." : "Could not load the recorded experiment."} ${replay.error}` : "";
+  $("replayStatus").textContent = frame ? `Search seed ${seed} · ${e24FrameLabel(frame)}` :
+    group?.computing ? `Running search seed ${seed} · ${group.completed} / ${group.conditions.length} algorithms complete` :
+      replay.error ? "Experiment unavailable" : "Loading recorded experiment…";
   if (!frame) {
     scene.replaceChildren();
-    delete scene.dataset.stage;
     scrub.removeAttribute("aria-valuetext");
     return;
   }
@@ -1512,9 +1633,21 @@ function renderReplay(id) {
 }
 
 $("replayPlay").addEventListener("click", playReplay);
-$("replayStep").addEventListener("click", () => seekReplay((replayStates[activeCase]?.position ?? 0) + 1));
+function stepOrFinishReplay(final) {
+  const replay = replayStates[activeCase];
+  if (replay?.frames) seekReplay(final ? replay.frames.length - 1 : (replay.position + 1) % replay.frames.length);
+  else if (replay?.e24?.computing) replay.e24.target = final ? null : 0;
+}
+$("replayStep").addEventListener("click", () => stepOrFinishReplay(false));
 $("replayScrub").addEventListener("input", e => seekReplay(Number(e.target.value)));
-$("e24Final").addEventListener("click", () => { if (activeCase === "e24") seekReplay(replayStates.e24.e24?.finalPosition ?? 0); });
+$("e24Final").addEventListener("click", () => stepOrFinishReplay(true));
+$("e24Seed").replaceChildren(...seedOptions("e24"));
+$("e24Seed").addEventListener("change", e => {
+  const replay = replayStates.e24, seed = decimal(e.target.value, ...seedRange("e24"));
+  if (activeCase === "e24" && replay?.data && seed != null && seed !== replay.e24.seed) {
+    setE24Group(replay, replay.e24.domain, replay.e24.representation, seed);
+  }
+});
 for (const button of e24Buttons) button.addEventListener("click", () => selectE24Group(button));
 
 const showSpeed = () => {
@@ -1546,15 +1679,18 @@ $("measures").addEventListener("click", e => {
   measure = key;
   renderReport();
 });
-$("seedMatrix").addEventListener("click", e => {
-  const seed = e.target.closest("[data-seed]")?.dataset.seed;
-  if (seed == null || Number(seed) === state.params?.seed) return;
+function selectReportSeed(value) {
+  if (!CASES[activeCase]?.table) return;
+  const seed = decimal(value, ...seedRange(activeCase));
+  if (seed == null || seed === state.params?.seed) return;
   history.pushState(null, "", `${location.pathname}${location.search}${runHash({ domain: activeCase, seed })}`);
   loadLabLink();
-});
+}
+$("reportSeed").addEventListener("change", e => selectReportSeed(e.target.value));
+$("seedMatrix").addEventListener("click", e => selectReportSeed(e.target.closest("[data-seed]")?.dataset.seed));
 
 $("play").addEventListener("click", e => toggleLivePlayback(e.isTrusted));
-$("step").addEventListener("click", () => stepTo((paint?.gen ?? state.gen) + 1));
+$("step").addEventListener("click", stepLive);
 $("end").addEventListener("click", seekEnd);
 $("scrub").addEventListener("input", e => stepTo(Number(e.target.value)));
 $("chartLegend").addEventListener("click", e => {
@@ -1590,11 +1726,12 @@ $("zoom").addEventListener("click", e => { if (e.target === e.currentTarget) e.c
 document.addEventListener("keydown", e => {
   if (!CASES[activeCase]?.domain || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey ||
     document.activeElement?.closest("input, select, button, summary, textarea, a")) return;
-  if (e.key !== " " && !state.views) return;
+  const reportAction = CASES[activeCase].table && (e.key === "ArrowRight" || e.key === "End");
+  if (e.key !== " " && !state.views && !reportAction) return;
   const gen = paint?.gen ?? state.gen;
   switch (e.key) {
     case " ": if (!e.repeat) toggleLivePlayback(e.isTrusted); break;
-    case "ArrowRight": stepTo(gen + 1); break;
+    case "ArrowRight": stepLive(); break;
     case "ArrowLeft": stepTo(gen - 1); break;
     case "Home": stepTo(0); break;
     case "End": seekEnd(); break;
