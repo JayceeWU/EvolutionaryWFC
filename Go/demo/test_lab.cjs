@@ -359,12 +359,11 @@ test("run settings have no summary block and the error alert starts hidden", () 
   a.flush();
   assert.equal(a.get("runError").hidden, true);
 
-  a.change("seed", "-1", "input");
-  pressPlay(a);
-  a.flush();
-  assert.equal(a.workers.length, 0);
+  a.change("seed", "-1");
+  assert.equal(a.workers.length, 2, "an invalid seed starts no new search");
+  assert.equal(a.run("state.params.seed"), 25);
   assert.equal(a.get("runError").hidden, false);
-  assert.match(a.get("runError").textContent, /Seed must be a whole number/);
+  assert.match(a.get("runError").textContent, /Seed must be a whole number from 0 to/);
 
   a.change("seed", "25", "input");
   assert.equal(a.get("runError").hidden, true);
@@ -382,15 +381,18 @@ test("Best so far sits between the population and the chart", () => {
   assert.ok(order.every((at, i) => at > 0 && (i === 0 || at > order[i - 1])));
 });
 
-test("the lab starts in Maze without running; switching cases keeps their seed choices separate", () => {
+test("the lab opens Maze on its final check; switching cases keeps their seed choices separate", () => {
   const a = lab();
   a.flush();
-  assert.equal(a.get("play").disabled, false);
   assert.equal(a.get("liveCase").hidden, false);
   assert.equal(a.get("replayCase").hidden, true);
   assert.equal(a.buttons.maze.getAttribute("aria-current"), "true");
   assert.equal(Number(a.get("seed").value), 25);
-  assert.equal(a.workers.length, 0);
+  assert.equal(a.workers.length, 2);
+  assert.equal(a.run("state.pending?.final"), true);
+  assert.equal(a.get("popNote").textContent, "Computing the final check…");
+  assert.equal(a.get("seed").disabled, false, "the seed can change while the search runs");
+  for (const id of ["play", "step", "end"]) assert.equal(a.get(id).disabled, false, id);
 
   a.change("seed", "77", "input");
   a.pick("zelda");
@@ -402,7 +404,28 @@ test("the lab starts in Maze without running; switching cases keeps their seed c
   assert.equal(Number(a.get("seed").value), 77);
   a.pick("zelda");
   assert.equal(Number(a.get("seed").value), 55);
-  assert.equal(a.workers.length, 0);
+  assert.equal(a.run("JSON.stringify(state.params)"), JSON.stringify({ domain: "zelda", seed: 55 }));
+  assert.equal(a.run("state.pending?.final"), true);
+});
+
+test("committing a Case 1 or 2 seed runs it to the final check without Play", async () => {
+  const a = lab("#case=maze");
+  a.flush();
+  const workers = [...a.workers];
+  for (const worker of workers) worker.send({ type: "ready" });
+  await a.settle();
+  for (const worker of workers) {
+    worker.send({ type: "generation", generation: { generation: 0 } });
+    worker.send({ type: "result", run: { evaluations: 1000, final: { scores: Array(30).fill(1) } } });
+  }
+  await a.settle();
+  a.change("seed", "31");
+  await a.settle();
+  assert.equal(new URLSearchParams(a.location.hash.slice(1)).get("seed"), "31");
+  assert.deepEqual(a.workers, workers, "the idle workers are reused");
+  assert.ok(workers.every(worker => worker.request.seed === 31 && worker.posted.length === 2));
+  assert.equal(a.run("state.pending?.final"), true);
+  assert.equal(a.timers.size, 0);
 });
 
 test("only compatible links may restore a case, an allowed seed and a zero-based position", async () => {
@@ -419,13 +442,12 @@ test("only compatible links may restore a case, an allowed seed and a zero-based
   }
   a.navigate("#case=zelda&seed=42");
   assert.equal(a.get("runError").hidden, true);
-  assert.equal(a.workers.length, 0);
   assert.equal(Number(a.get("seed").value), 42);
-  pressPlay(a);
-  for (const worker of a.workers) worker.send({ type: "ready" });
+  const workers = a.workers.filter(worker => !worker.terminated);
+  for (const worker of workers) worker.send({ type: "ready" });
   await a.settle();
-  assert.deepEqual(a.workers.map(worker => worker.request.method), ["ea", "random"]);
-  for (const { request } of a.workers) {
+  assert.deepEqual(workers.map(worker => worker.request.method), ["ea", "random"]);
+  for (const { request } of workers) {
     assert.equal(request.domain, "zelda");
     assert.equal(request.seed, 42);
     assert.equal(request.symmetry, 8);
@@ -436,20 +458,17 @@ test("only compatible links may restore a case, an allowed seed and a zero-based
   }
 });
 
-test("Case 1 requires a deliberate Play click and can pause before both first generations arrive", async () => {
+test("Case 1 opens on the final check, and Play can still show it from the start and pause before both first generations arrive", async () => {
   const a = lab("#case=maze&seed=25");
   a.flush();
-  assert.equal(a.workers.length, 0);
-  assert.equal(a.get("step").disabled, true);
-  assert.equal(a.get("end").disabled, true);
-  pressPlay(a, false);
-  assert.equal(a.workers.length, 0);
+  assert.equal(a.workers.length, 2);
+  assert.equal(a.run("state.pending?.final"), true);
+  assert.equal(a.timers.size, 0);
   pressPlay(a);
   assert.equal(a.workers.length, 2);
+  assert.equal(a.run("state.pending"), null);
   assert.equal(a.get("play").textContent, "Pause");
   assert.equal(a.get("play").disabled, false);
-  assert.equal(a.get("seed").disabled, true);
-  assert.equal(new URLSearchParams(a.location.hash.slice(1)).has("gen"), false);
   assert.equal(a.timers.size, 1, "Play starts listening even before WASM is ready");
   a.tick();
   assert.equal(a.run("available()"), 0);
@@ -464,7 +483,6 @@ test("Case 1 requires a deliberate Play click and can pause before both first ge
   assert.equal(a.run("available()"), 0);
   pressPlay(a);
   assert.equal(a.get("play").textContent, "Play");
-  assert.equal(a.get("seed").disabled, true);
   assert.equal(a.timers.size, 0);
   assert.ok(workers.every(worker => !worker.terminated));
   workers[1].send({ type: "generation", generation: { generation: 0 } });
@@ -509,16 +527,14 @@ test("pausing pins the displayed generation while both searches finish, and Play
   assert.equal(a.get("genLabel").textContent, "Generation 2 / 100");
   pressPlay(a);
   assert.equal(a.get("play").textContent, "Play");
-  assert.equal(a.get("seed").disabled, true);
   assert.equal(a.timers.size, 0);
 
   sendGenerations(3, 100);
   workers[0].send(done);
   await a.settle();
-  assert.equal(a.get("seed").disabled, true, "both search methods must finish");
+  assert.equal(a.run("complete()"), false, "both search methods must finish");
   workers[1].send(done);
   await a.settle();
-  assert.equal(a.get("seed").disabled, false);
   assert.equal(a.run("complete()"), true);
   assert.equal(a.get("genLabel").textContent, "Generation 2 / 100");
   assert.equal(a.timers.size, 0);
@@ -542,10 +558,8 @@ test("a shared final generation waits for both held-out results", async () => {
   const a = lab("#case=maze&seed=7&gen=99");
   a.flush();
   assert.equal(Number(a.get("seed").value), 7);
-  assert.equal(a.workers.length, 0);
-  assert.equal(a.run("draftTarget"), 99);
+  assert.equal(a.workers.length, 2);
   assert.equal(a.get("runError").hidden, true);
-  pressPlay(a);
   const [ea, random] = a.workers;
   for (const worker of a.workers) worker.send({ type: "ready" });
   await a.settle();
@@ -907,7 +921,7 @@ test("Case 5 seeks real checkpoints and opens on final maps when changing groups
   a.flush();
   assert.equal(replayPosition(a), 0);
   assert.equal(a.get("replayPlay").textContent, "Pause");
-  assert.equal(a.workers.length, 0);
+  assert.ok(a.workers.every(worker => worker.terminated), "only the Case 2 visit started a search");
 });
 
 test("Case 5 can step or jump to the final maps without pressing Play", async () => {
@@ -1116,12 +1130,11 @@ test("a failed static replay request can be retried without starting a worker", 
   assert.equal(a.get("replayError").hidden, true);
   assert.match(a.get("caseMode").textContent, /^Recorded replay/);
   assert.match(a.get("replayStatus").textContent, /^Search seed 0 · /);
-  a.pick("maze");
   assert.equal(a.workers.length, 0);
 });
 
 test("the lab loads reference data lazily and retries a failed request", async () => {
-  const a = lab();
+  const a = lab("#case=e24");
   assert.equal(a.scripts.length, 0);
   const first = a.run("loadReference()");
   assert.equal(a.run("loadReference()"), first);
@@ -1284,8 +1297,8 @@ const reportCases = [
   { id: "e38", seed: 4100, workers: 2 },
 ];
 
-test("Cases 3 and 4 can use Step while the automatic final check is running", async () => {
-  for (const { id, seed, workers } of reportCases) {
+test("Cases 1 to 4 can use Step while the automatic final check is running", async () => {
+  for (const { id, seed, workers } of [{ id: "maze", seed: 25, workers: 2 }, { id: "zelda", seed: 7, workers: 2 }, ...reportCases]) {
     const a = lab(`#case=${id}`);
     a.flush();
     assert.equal(a.workers.length, workers);

@@ -20,16 +20,14 @@ on seed 0, which loads the report's recorded maps.
 
 **Cases 1–2.** The two methods share one search seed and the fixed [E17 settings](../../doc/EXPERIMENTS.md#e17-main-reproduction-with-symmetry-8).
 Each method evaluates 10 candidates once per generation for 100 generations, using WFC symmetry 8 with periodic input
-and non-periodic output. Click **Play** to start. The chart distinguishes this run from the saved 30-run reference
-statistics and the original paper's traces. **Final check** shows performance on held-out seeds 30–59.
+and non-periodic output. The chart distinguishes this run from the saved 30-run reference statistics and the original
+paper's traces. **Final check** shows performance on held-out seeds 30–59. Type any seed and press Enter to run it.
 
-**Pause** freezes the displayed generation while the search and held-out evaluation continue. **Play** resumes the
-display without starting another search. Once a run finishes, change the seed and click **Play** for a new search.
-Space plays or pauses, arrow keys step, and Home and End jump to the first and last generation.
-
-**Cases 3–5.** Choose a report search seed from the dropdown. When the selected results are ready, the view opens at
-**Final check**. Use **Step** to move through the search one frame at a time, or **Final check** to return to the end.
-Neither action requires **Play**.
+**All cases.** Opening a case, or choosing another seed, runs the search and opens the view at **Final check** when
+the results are ready. Use **Step** to move through the search one frame at a time, or **Final check** to return to
+the end. Neither action requires **Play**, which instead plays the search from its first frame. **Pause** freezes the
+displayed frame while the search and held-out evaluation continue. In Cases 1–4, Space plays or pauses, arrow keys
+step, and Home and End jump to the first and last frame. Cases 3–5 offer their report search seeds in a dropdown.
 
 **Cases 3–4.** Case 3 offers seeds 4000–4029 and compares three strategies on a shared WFC-call axis. Single evaluation
 runs 100 generations, fixed five scores each input five times for 20 generations, and racing re-scores the leading inputs
@@ -75,9 +73,9 @@ Open http://127.0.0.1:8000/ in a browser. `wasm_exec.js` must come from the same
 All five cases work from the static files and do not require an API server.
 
 Share a case with `#case=maze`, `#case=zelda`, `#case=e39`, `#case=e38`, or `#case=e24`. For Cases 1–4, a link can also
-set the seed and the playback position, such as `#case=maze&seed=25&gen=99` or `#case=e39&seed=4007`. Use **Play** to
-start Cases 1–2. Cases 3–4 start automatically. The interface counts from 1, while `gen=99` is the zero-based index of
-the last of the 100 playback steps.
+set the seed and the playback position, such as `#case=maze&seed=25&gen=40` or `#case=e39&seed=4007`. The search
+starts when the link opens and shows the linked position, or **Final check** when none is given. The interface counts
+from 1, while `gen=99` is the zero-based index of the last of the 100 playback steps.
 Legacy links are accepted only when their settings match one of the fixed live comparisons.
 
 ## Reference data and engine

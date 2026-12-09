@@ -940,7 +940,6 @@ function resetLive() {
   pause(false);
   state = emptyRun();
   clearRunViews();
-  setRunning(false);
 }
 
 function seedOptions(id) {
@@ -1004,15 +1003,16 @@ function selectCase(id, seed = null, gen = null) {
     requestProgress();
     if (changed) measure = spec.checks[0];
     openTable(id);
-    if (spec.table) launchDraft(gen ?? LIVE_GENERATIONS - 1);
+    launchDraft(gen ?? LIVE_GENERATIONS - 1);
   } else if (changed) openReplay(id);
 }
 
 const seedControl = () => $(CASES[activeCase].table ? "reportSeed" : "seed");
+const seedError = () => `Seed must be a whole number from ${seedRange(activeCase).join(" to ")}.`;
 
 function draftParams() {
-  const [lo, hi] = seedRange(activeCase), seed = decimal(seedControl().value, lo, hi);
-  if (seed == null) throw new Error(`Seed must be a whole number from ${lo} to ${hi}.`);
+  const seed = decimal(seedControl().value, ...seedRange(activeCase));
+  if (seed == null) throw new Error(seedError());
   return { domain: activeCase, seed };
 }
 
@@ -1110,15 +1110,14 @@ function needsLiveRun() {
   return !state.running && (!state.params || state.cancelled || seed !== state.params.seed);
 }
 
-// In the live table cases, a manual action can start the search without starting playback.
+// Step and Final check can start the search without starting playback.
 function canStartManually() {
-  return Boolean(CASES[activeCase]?.table) && needsLiveRun();
+  return Boolean(CASES[activeCase]?.domain) && needsLiveRun();
 }
 
 function stepLive() {
   if (canStartManually()) { launchDraft(0); return; }
   const gen = paint?.gen ?? state.gen;
-  if (!CASES[activeCase]?.table) { stepTo(gen + 1); return; }
   const ready = available();
   const next = state.pending?.final || !ready || gen >= lastGen() ? 0 : gen + 1;
   if (next < ready) stepTo(next);
@@ -1140,15 +1139,11 @@ function seekEnd() {
   writeHash(lastGen());
 }
 
-function setRunning(running) {
-  $("seed").disabled = running;
-}
-
 function clearRunViews() {
   clearTimeout(revealTimer);
   for (const id of ["bests", "population", "chartLegend", "checkWalls"]) $(id).replaceChildren();
   $("popTitle").textContent = "Population";
-  $("popNote").textContent = "Press Play to start the search.";
+  $("popNote").textContent = "Press Play, Step, or Final check to start the search.";
   const canvas = $("chart");
   canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height);
   $("genLabel").textContent = "Generation –";
@@ -1162,16 +1157,14 @@ function clearRunViews() {
 // One update per frame even when the two Workers deliver many messages in a row.
 function renderProgress() {
   const ready = available(), first = !state.views && ready > 0;
-  const report = Boolean(CASES[activeCase]?.table);
   const manualStart = canStartManually();
-  $("chartPlaceholder").textContent = report ? "Search curves appear as the search runs." : "Press Play to compare both search curves.";
   if (first) {
     buildViews();
     paint = { gen: state.gen };
     if (!state.pending) writeHash(state.gen);
   } else if (!state.views) {
-    $("popNote").textContent = state.running ? (state.pending?.final && report ? "Computing the final check…" : "Computing the first generation…") :
-      manualStart ? "Press Play, Step, or Final check to start the search." : "Press Play to start the search.";
+    $("popNote").textContent = state.running ? (state.pending?.final ? "Computing the final check…" : "Computing the first generation…") :
+      "Press Play, Step, or Final check to start the search.";
   }
   const pending = state.pending;
   if (pending && ready > pending.gen && (!pending.final || complete())) {
@@ -1182,7 +1175,7 @@ function renderProgress() {
   $("scrub").max = Math.max(0, state.total - 1);
   $("scrub").disabled = ready === 0;
   paintScrub();
-  $("step").disabled = !manualStart && !(report && state.running) && (ready === 0 || lastGen() === 0);
+  $("step").disabled = !manualStart && !state.running && (ready === 0 || lastGen() === 0);
   const end = $("end");
   end.disabled = !manualStart && (!state.total || (ready === 0 && !state.running));
   const cancelled = state.cancelled && !manualStart;
@@ -1209,7 +1202,6 @@ async function start(params, target = null) {
   setRunError();
   clearRunViews();
   renderReport();
-  setRunning(true);
   requestProgress();
   writeHash(target);
   if (!pending) play();
@@ -1249,7 +1241,6 @@ async function start(params, target = null) {
   } finally {
     if (state === current) {
       current.running = false;
-      setRunning(false);
       requestProgress();
     }
   }
@@ -1679,15 +1670,18 @@ $("measures").addEventListener("click", e => {
   measure = key;
   renderReport();
 });
-function selectReportSeed(value) {
-  if (!CASES[activeCase]?.table) return;
+// Choosing a seed runs it to its final check, as opening the case does.
+function selectSeed(value) {
+  if (value == null) return;
   const seed = decimal(value, ...seedRange(activeCase));
-  if (seed == null || seed === state.params?.seed) return;
+  if (seed == null) { setRunError(seedError()); return; }
+  if (seed === state.params?.seed) return;
   history.pushState(null, "", `${location.pathname}${location.search}${runHash({ domain: activeCase, seed })}`);
   loadLabLink();
 }
-$("reportSeed").addEventListener("change", e => selectReportSeed(e.target.value));
-$("seedMatrix").addEventListener("click", e => selectReportSeed(e.target.closest("[data-seed]")?.dataset.seed));
+$("seed").addEventListener("change", e => selectSeed(e.target.value));
+$("reportSeed").addEventListener("change", e => selectSeed(e.target.value));
+$("seedMatrix").addEventListener("click", e => selectSeed(e.target.closest("[data-seed]")?.dataset.seed));
 
 $("play").addEventListener("click", e => toggleLivePlayback(e.isTrusted));
 $("step").addEventListener("click", stepLive);
@@ -1726,8 +1720,7 @@ $("zoom").addEventListener("click", e => { if (e.target === e.currentTarget) e.c
 document.addEventListener("keydown", e => {
   if (!CASES[activeCase]?.domain || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey ||
     document.activeElement?.closest("input, select, button, summary, textarea, a")) return;
-  const reportAction = CASES[activeCase].table && (e.key === "ArrowRight" || e.key === "End");
-  if (e.key !== " " && !state.views && !reportAction) return;
+  if (e.key !== " " && !state.views && e.key !== "ArrowRight" && e.key !== "End") return;
   const gen = paint?.gen ?? state.gen;
   switch (e.key) {
     case " ": if (!e.repeat) toggleLivePlayback(e.isTrusted); break;

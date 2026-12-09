@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>EWFC Live Lab</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="style.css?v=dashboard-41">
+  <link rel="stylesheet" href="style.css?v=dashboard-42">
 </head>
 <body>
   <main id="lab" aria-labelledby="labTitle">
@@ -68,7 +68,7 @@
           <section id="populationDetails" class="population-card" aria-labelledby="popTitle">
             <div class="population-heading">
               <h2 id="popTitle">Population</h2>
-              <p class="muted" id="popNote">Press Play to start the search.</p>
+              <p class="muted" id="popNote">Press Play, Step, or Final check to start the search.</p>
             </div>
             <div id="popCard">
               <div id="population" class="population"></div>
@@ -81,7 +81,7 @@
           </section>
           <section id="chartCard" class="chart-card" aria-labelledby="chartTitle">
             <h2 id="chartTitle">Fitness over generations</h2>
-            <p id="chartPlaceholder" class="empty-chart muted">Press Play to compare both search curves.</p>
+            <p class="empty-chart muted">Search curves appear as the search runs.</p>
             <canvas id="chart" width="640" height="420" aria-label="Fitness curves" role="img"></canvas>
             <div id="chartLegend" class="legend"></div>
           </section>
@@ -157,6 +157,6 @@
     </div>
   </dialog>
 
-  <script src="live-lab.js?v=dashboard-41" defer></script>
+  <script src="live-lab.js?v=dashboard-42" defer></script>
 </body>
 </html>
