@@ -1,6 +1,6 @@
 # Talk script: Reproducing and Extending Evolutionary WFC
 
-Speaker notes from `EWFC_demo_extensions_slides.pptx`, one section per slide. 738 words, about 5.5 minutes at 135 words per minute.
+Speaker notes from `EWFC_demo_extensions_slides.pptx`, one section per slide. 760 words, about 5.6 minutes at 135 words per minute.
 
 ## Slide 1. Reproducing and Extending Evolutionary WFC
 
@@ -16,9 +16,9 @@ Our web demo runs the paper's comparison live in the browser: Cases 1 and 2 evol
 
 ## Slide 3. Extension 1 · Selection bias
 
-*About 48 s*
+*About 51 s*
 
-Each evaluation uses a single random WFC output, so a search's best score may come from a lucky output. So for each selected example, we generate 30 levels from unseen seeds.
+Each evaluation uses a single random WFC output, so a search's best score may come from a lucky output. In the main comparison, we generate 30 levels from unseen seeds per selected example. Extensions use their own budgets.
 
 First, selection bias. The EA still beats random search on unseen seeds: 0.630 against 0.560 on Maze. But search scores overstate quality: on Maze, the EA's search scores exceed its scores on unseen seeds by 0.29 on average.
 
@@ -44,11 +44,11 @@ Case 4 does the same for Table 2's search seeds, with placement: here all 100 ne
 
 ## Slide 6. Extension 4 · Representation and cost (Table 3, demo Case 5)
 
-*About 55 s*
+*About 62 s*
 
 Fourth, representation and cost. We compare evolving a WFC example with evolving the level directly, and add the PCG Benchmark's GA and ES. Direct search scores higher on Maze. WFC wins on Zelda, but none of the directly evolved levels was solvable either.
 
-Reuse makes WFC cheaper, but its levels are worse: one 97-millisecond WFC search beats a new 10-millisecond direct search per level after about 10 levels, but every direct level has a path of at least 24, which fewer than 1 percent of WFC levels reach.
+Reuse makes WFC cheaper, but its levels are worse. If a Maze only needs to be connected, WFC breaks even after about 10 levels. That's 97 milliseconds for one WFC search versus 10 milliseconds per direct search. All direct EA levels are connected with paths of at least 24, but fewer than 1 percent of WFC levels meet both criteria.
 
 Case 5 shows the four algorithms' best maps for one Table 3 search seed: pick a domain, a representation and a seed. Seed 0 loads our recorded maps, and other seeds rerun in the browser.
 
