@@ -1,6 +1,6 @@
 # Talk script: Reproducing and Extending Evolutionary WFC
 
-Speaker notes from `EWFC_demo_extensions_slides.pptx`, one section per slide. 719 words, about 5.3 minutes at 135 words per minute.
+Speaker notes from `EWFC_demo_extensions_slides.pptx`, one section per slide. 738 words, about 5.5 minutes at 135 words per minute.
 
 ## Slide 1. Reproducing and Extending Evolutionary WFC
 
@@ -26,31 +26,31 @@ The cause is noise, not a hard landscape. We scored every possible 4-by-4 Maze i
 
 ## Slide 4. Extension 2 · Re-evaluation (Table 1, demo Case 3)
 
-*About 47 s*
+*About 49 s*
 
 Second, re-evaluation. To reduce this noise at the same budget, we use repeated scoring, which scores every candidate five times, or racing, which scores each candidate once and spends the remaining runs re-scoring the most promising ones. Both raise the share of connected Maze levels, from 57 to 77 and 85 percent. But long paths still never appear: paths of at least 16 stay near 23 percent, and none reaches 32. On Zelda, neither method clearly helps.
 
-Case 3 of the demo reruns one of Table 1's search seeds. Each best input generates 100 levels from new seeds, and the connected ones are framed in green.
+Case 3 of the demo reruns any of Table 1's 30 search seeds, picked from a dropdown. Each best input generates 100 levels from new seeds, and the connected ones are framed in green.
 
 ## Slide 5. Extension 3 · Post-processing (Table 2, demo Case 4)
 
-*About 45 s*
+*About 47 s*
 
 Third, post-processing. None of the Zelda levels from EA examples is solvable. Repair needs too many edits: WFC copies the player, key and door across the level, so removing the extras changes 34 to 41 of its 256 cells.
 
 Placement works, even without search: WFC generates only the terrain, then we place the player, key and door, and almost every level is solvable. Search still adds score and wall variety, but each level takes about 8 times as long, counting the search.
 
-Case 4 reruns one Table 2 seed with placement: here all 100 new levels from each best input are solvable.
+Case 4 does the same for Table 2's search seeds, with placement: here all 100 new levels from each best input are solvable.
 
 ## Slide 6. Extension 4 · Representation and cost (Table 3, demo Case 5)
 
-*About 50 s*
+*About 55 s*
 
 Fourth, representation and cost. We compare evolving a WFC example with evolving the level directly, and add the PCG Benchmark's GA and ES. Direct search scores higher on Maze. WFC wins on Zelda, but none of the directly evolved levels was solvable either.
 
 Reuse makes WFC cheaper, but its levels are worse: one 97-millisecond WFC search beats a new 10-millisecond direct search per level after about 10 levels, but every direct level has a path of at least 24, which fewer than 1 percent of WFC levels reach.
 
-Case 5 replays Table 3: pick a domain and a representation to compare the four algorithms' best maps, with each Table 3 mean underneath.
+Case 5 shows the four algorithms' best maps for one Table 3 search seed: pick a domain, a representation and a seed. Seed 0 loads our recorded maps, and other seeds rerun in the browser.
 
 ## Slide 7. Extension 5 · Generality
 
